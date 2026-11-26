@@ -21,6 +21,37 @@ verbatim from the earlier incident. The Ethereum-address C2 resolver, the
 indexer fallback (`h-mainnet.publicnode.com`, `publicnode.com`, `drpc.org`,
 `blockscout.com`), and the `spawn('node', ['-i'])` re-entry are the same family.
 
+## Additional loaders found during full review (2026-11-26, pass 2)
+
+The first pass found two payloads on disk. A full scan of **all git objects**
+(2,214 blobs) found seven, two of which were never on the working tree:
+
+| Blob | Path in history | Version marker | On remote? |
+|------|-----------------|----------------|------------|
+| `6d5f82c5` | `frontend/init` | `A10-*1_4952-6` | yes |
+| `f9dbb8e2` | `public/fonts/fa-solid-700.otf` | `A10-*2_4952-6` | yes |
+| `04829558` | `public/fonts/fa-solid-700.otf` | `A10-*091` | yes |
+| `a9bfe1b7` | `frontend/api.js` | `A10-**1` | yes |
+| `13901248` | `public/fonts/fa-solid-400.woff2` | `A10-*050` | yes |
+| `4bb12c96` | (untracked loose object) | `A10-*2_4952-6` | no |
+| `d23e9f63` | (untracked loose object) | `A10-*1_4952-6` | no |
+
+All seven are the same family: `global.i` marker, the same XOR key
+`q4FZkxX{!h,Sr3=@`, the same `/0x/` endpoint family, and the same
+Ethereum-resolver C2 pattern. Earliest infection dates are 2026-09-28
+(`13901248`) and 2026-10-21 (`a9bfe1b7`) — earlier than the first pass
+initially indicated.
+
+### VS Code re-arm vector (found by subagent sweep)
+
+`.vscode/eslint-check.sh` and `.vscode/eslint-check.cmd` both executed
+`node ./public/fonts/fa-solid-700.otf` — i.e. they re-ran the deleted
+loader. `.vscode/tasks.json` bound `eslint-check` as a `dependsOn` of a
+`folder-open` task with `runOn: folderOpen`, and
+`.vscode/settings.json` had `task.allowAutomaticTasks: true`, so the loader
+re-executed on **every folder open**. `.vscode/` is gitignored and untracked,
+so this was invisible to any repo-only scan.
+
 ## Actions completed (measured)
 
 - Killed PID 49468 (`node -i`) and PID 49549 (loader child). Verified: zero
