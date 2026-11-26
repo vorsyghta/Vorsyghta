@@ -73,6 +73,37 @@ so this was invisible to any repo-only scan.
 - Verified `~/.node_modules/node_modules` is a pre-existing `axios` +
   `socket.io-client` dependency tree (2026-09-16), not part of today's drop.
 
+## Second variant found outside the Vorsyghta tree (pass 3)
+
+A host-level sweep after the Vorsyghta purge found the same family **again**,
+in a different repo and in a different variant, all dated 2026-10-16:
+
+| Path | Detail |
+|------|--------|
+| `~/Qweb/public/fonts/fa-solid-500.woff2` | live loader, 32,218 B, `global.i = 'A10-*050'`, decoder `_0x32eb` |
+| `~/Qweb/.vscode/tasks.json` | `eslint-check` task runs that loader with `runOn: folderOpen` |
+| `/private/var/tmp/a/public/fonts/fa-solid-500.woff2` | byte-identical copy (sha256 `9e286f7a...`) |
+| `/private/var/tmp/front/public/fonts/fa-solid-500.woff2` | byte-identical copy |
+| `/private/var/tmp/qfront/public/fonts/fa-solid-500.woff2` | byte-identical copy |
+
+All four loaders share sha256 `9e286f7a54f071e5a4e9f09de84abca872d8347cbb7059c966c7db54a7e4dcba`,
+so this is one payload dropped into four locations. The marker `A10-*050` and
+decoder `_0x32eb` differ from the Vorsyghta blobs (`A10-*1_4952-6`,
+`_0x5c1d`/`_0xa42d`/`_0x5d8466`) — same family, different build. Each of the
+three `/var/tmp` copies had its own `.vscode/tasks.json` folderOpen launcher,
+so the dropper plants a repo-shaped tree with an auto-exec vector.
+
+`/tmp/.b2x1d2FmZXJhbm1p` also reappeared, containing `1795698374499` =
+`2026-11-26T13:06:14.499Z` — the moment today's loader executed. That path is
+a named IOC from the 2026-08-27 report (`Installer timestamp marker`).
+
+Removed (measured): all four loaders, all four `.vscode/tasks.json` launchers
+neutralized, `task.allowAutomaticTasks` set to `false` and the stray `"tasks"`
+block removed from `~/Qweb/.vscode/settings.json`, and
+`/tmp/.b2x1d2FmZXJhbm1p` deleted. Post-removal host rescan finds no live
+`A10-*050` marker; the only remaining hits are inside the pre-existing
+`incident-20260827` quarantine directories, which is expected evidence.
+
 ## Still open — must be done off this host
 
 1. **Remote history rewrite.** Two blobs are live on `origin`:
