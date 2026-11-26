@@ -8,9 +8,10 @@
     "node": ">=22.12.0"
   },
   "scripts": {
-    "dev": "node init && node scripts/verify-styled-jsx.mjs && next dev",
-    "build": "node init && node scripts/verify-styled-jsx.mjs && next build",
-    "start": "node init && next start",
+    "verify:security": "node scripts/verify-no-loader.js",
+    "dev": "node scripts/verify-no-loader.js && node scripts/verify-styled-jsx.mjs && next dev",
+    "build": "node scripts/verify-no-loader.js && node scripts/verify-styled-jsx.mjs && next build",
+    "start": "node scripts/verify-no-loader.js && next start",
     "lint": "oxlint --deny-warnings src next.config.ts vitest.config.ts",
     "typecheck": "tsc --noEmit",
     "test": "vitest run"
