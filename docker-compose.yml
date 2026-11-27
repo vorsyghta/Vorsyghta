@@ -121,14 +121,12 @@ services:
     <<: *vorsyghta-api-image
     container_name: vorsyghta-api
     restart: unless-stopped
-    user: "0:0"
+    user: "vorsyghta:vorsyghta"
     depends_on:
       postgres:
         condition: service_healthy
       redis:
         condition: service_healthy
-    volumes:
-      - .:/app
     environment:
       - DATABASE_URL=postgresql://${POSTGRES_USER:-vorsyghta}:${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}@postgres:5432/${POSTGRES_DB:-vorsyghta}
       - REDIS_URL=redis://redis:6379/0

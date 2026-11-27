@@ -79,6 +79,4 @@ repos:
         entry: pytest
         language: system
         pass_filenames: false
-        always_run: false
-        args: [--tb=short]
-        stages: [manual]
+        stages: [commit]

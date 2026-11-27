@@ -9,6 +9,9 @@ on:
 jobs:
   frontend:
     runs-on: ubuntu-latest
+    env:
+      VORSYGHTA_API_URL: http://127.0.0.1:8001
+      NEXT_PUBLIC_VORSYGHTA_API_URL: http://127.0.0.1:8001
 
     steps:
     - uses: actions/checkout@v4
@@ -80,15 +83,12 @@ jobs:
     - name: Security scan with bandit
       run: bandit -r vorsyghta/ -c pyproject.toml --severity-level medium
 
-  deployment-validation:
-    runs-on: ubuntu-latest
-
     env:
-      DATABASE_URL: postgresql://vorsyghta:ci-password@localhost:5432/vorsyghta
-      POSTGRES_PASSWORD: ci-postgres-password
-      VORSYGHTA_SECRET_KEY: 0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef
-      GRAFANA_ADMIN_PASSWORD: ci-grafana-password
-      PGADMIN_PASSWORD: ci-pgadmin-password
+      DATABASE_URL: postgresql://vorsyghta:${{ secrets.POSTGRES_PASSWORD }}@localhost:5432/vorsyghta
+      POSTGRES_PASSWORD: ${{ secrets.POSTGRES_PASSWORD }}
+      VORSYGHTA_SECRET_KEY: ${{ secrets.VORSYGHTA_SECRET_KEY }}
+      GRAFANA_ADMIN_PASSWORD: ${{ secrets.GRAFANA_ADMIN_PASSWORD }}
+      PGADMIN_PASSWORD: ${{ secrets.PGADMIN_PASSWORD }}
       VORSYGHTA_BILLING_REQUIRED: "false"
       STRIPE_EXPECTED_LIVEMODE: "false"
 
