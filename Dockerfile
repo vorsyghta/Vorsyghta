@@ -68,6 +68,8 @@ COPY --chown=vorsyghta:vorsyghta config.yaml /app/
 COPY --chown=vorsyghta:vorsyghta pyproject.toml /app/
 COPY --chown=vorsyghta:vorsyghta migrations/ /app/migrations/
 COPY --chown=vorsyghta:vorsyghta alembic.ini /app/
+COPY --chown=vorsyghta:vorsyghta manage.py /app/
+COPY --chown=vorsyghta:vorsyghta server/ /app/server/
 
 # Create necessary directories
 RUN mkdir -p /app/data /app/logs /app/generated_content /app/reports /app/output && \

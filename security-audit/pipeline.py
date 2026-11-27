@@ -20,6 +20,7 @@ import argparse
 import json
 import subprocess
 import sys
+import yaml
 from datetime import datetime
 from pathlib import Path
 from typing import Any, Dict, List, Optional
@@ -258,7 +259,7 @@ class SecurityAuditPipeline:
         validation_patterns = [
             "pydantic.BaseModel",
             "validator",
-            "Field(",
+            r"Field\(",
             "@validate",
             "validate_"
         ]

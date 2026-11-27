@@ -297,14 +297,13 @@ class LLMManager:
                 ollama_config = dict(self.config.get('ollama', {}))
                 # Honor OLLAMA_BASE_URL / OLLAMA_MODEL env vars (set by
                 # docker-compose when Ollama runs as a separate container on
-                # the Docker network, e.g. http://ollama:11434). Without this
-                # the provider defaults to http://localhost:11434 which is
-                # wrong inside a container.
+                # the Docker network, e.g. http://vorsyghta-ollama:11434).
+                # Environment variables take precedence over config file.
                 env_base_url = os.getenv('OLLAMA_BASE_URL')
-                if env_base_url and not ollama_config.get('base_url'):
+                if env_base_url:
                     ollama_config['base_url'] = env_base_url
                 env_model = os.getenv('OLLAMA_MODEL')
-                if env_model and not ollama_config.get('model'):
+                if env_model:
                     ollama_config['model'] = env_model
                 if ollama_config or self._auto_detect_ollama():
                     try:

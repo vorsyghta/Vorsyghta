@@ -28,7 +28,7 @@ class OllamaProvider(LocalLLMProvider):
             config: Configuration dictionary with Ollama settings
         """
         super().__init__(config)
-        self.base_url = config.get('base_url', 'http://localhost:11434')
+        self.base_url = config.get('base_url', 'http://vorsyghta-ollama:11434')
         self.model_name = config.get('model', 'llama2')
         self.keep_alive = config.get('keep_alive', '5m')  # Keep model in memory
         self.timeout = config.get('timeout', 300)  # 5 minutes for generation

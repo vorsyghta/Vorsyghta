@@ -10,7 +10,7 @@
 #   * sets DEFAULT_LLM_PROVIDER=nvidia so the API uses NVIDIA for LLM output
 #     while Ollama remains available for local fallback.
 #   * passes OLLAMA_BASE_URL + OLLAMA_MODEL through to the API container
-#     (the manager reads these env vars to point at http://ollama:11434)
+#     (the manager reads these env vars to point at http://vorsyghta-ollama:11434)
 #   * sets VORSYGHTA_SECRET_KEY explicitly (the JWT signer reads
 #     VORSYGHTA_SECRET_KEY, not SECRET_KEY)
 #   * exposes only the API on the host (port 8001) — auxiliary host ports are
@@ -56,7 +56,7 @@ services:
   vorsyghta-api:
     environment:
       # ---- Ollama as the real LLM provider (in-network, no cloud keys) ----
-      - OLLAMA_BASE_URL=http://ollama:11434
+      - OLLAMA_BASE_URL=http://vorsyghta-ollama:11434
       - OLLAMA_MODEL=${OLLAMA_MODEL:-llama3.1:8b}
       - DEFAULT_LLM_PROVIDER=nvidia
       # ---- Stable JWT secret (rbac.py reads VORSYGHTA_SECRET_KEY) ----
@@ -68,7 +68,7 @@ services:
       - SEED_ANALYST_ROLE=${SEED_ANALYST_ROLE:-analyst}
       # ---- Make it clear this is an integration run ----
       - ENVIRONMENT=integration
-    # Wait for migrations to complete before starting the API.
+      - VORSYGHTA_TOOL_SERVER_URL=http://vorsyghta-tool-server:9090    # Wait for migrations to complete before starting the API.
     depends_on:
       postgres:
         condition: service_healthy

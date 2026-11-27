@@ -117,6 +117,7 @@ class VMSafetyController:
             "localdomain",
             "vorsyghta.local",
             "juice-shop",  # sanctioned target service name
+            "bank-vuln",   # Altoro Mutual banking target service name
         ])
 
         # Rate limiting

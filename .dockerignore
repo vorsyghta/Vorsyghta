@@ -10,6 +10,9 @@
 !pyproject.toml
 !alembic.ini
 !config.yaml
+!manage.py
+!server/
+!server/**
 
 !vorsyghta/
 !vorsyghta/**

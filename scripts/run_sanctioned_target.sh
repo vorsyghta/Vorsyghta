@@ -164,7 +164,7 @@ for i in $(seq 1 60); do
     STATUS=$(curl -s --max-time 5 "$API_BASE/api/health/" 2>/dev/null | python3 -c "import sys,json
 try: print(json.load(sys.stdin).get('status',''))
 except Exception: print('')" 2>/dev/null || true)
-    if [ "$STATUS" = "healthy" ]; then
+    if [ "$STATUS" = "ok" ]; then
         API_HEALTHY=1
         info "Vorsyghta API healthy after ${i}0s."
         break
@@ -178,14 +178,14 @@ if [ "$API_HEALTHY" -eq 0 ]; then
 fi
 
 # ---- Wait for sanctioned target health ------------------------------------
-TARGET_BASE="http://localhost:${TARGET_HOST_PORT}"
-info "Waiting for sanctioned target ($TARGET_NAME) at $TARGET_BASE$TARGET_HEALTH_PATH ..."
+# Check from API container since host port mapping may not work
+info "Waiting for sanctioned target ($TARGET_NAME) at http://bank-vuln:8080$TARGET_HEALTH_PATH ..."
 TARGET_HEALTHY=0
 for i in $(seq 1 30); do
-    CODE=$(curl -s -o /dev/null -w "%{http_code}" --max-time 5 "$TARGET_BASE$TARGET_HEALTH_PATH" 2>/dev/null || true)
+    CODE=$("${COMPOSE[@]}" exec -T vorsyghta-api curl -s -o /dev/null -w "%{http_code}" --max-time 5 "http://bank-vuln:8080$TARGET_HEALTH_PATH" 2>/dev/null || true)
     if [ "$CODE" = "200" ]; then
         TARGET_HEALTHY=1
-        info "$TARGET_NAME healthy after ${i}0s (HTTP $CODE)."
+        info "$TARGET_NAME healthy after ${i}0s (HTTP $CODE from API container)."
         break
     fi
     sleep 10
@@ -196,9 +196,12 @@ if [ "$TARGET_HEALTHY" -eq 0 ]; then
     die "Sanctioned target is not healthy."
 fi
 
-# Save a target snapshot as a proven artifact.
-curl -s "$TARGET_BASE/" > "$RUN_DIR/target_index.html" 2>/dev/null || true
+# Save a target snapshot as a proven artifact (from API container).
+"${COMPOSE[@]}" exec -T vorsyghta-api curl -s "http://bank-vuln:8080/" > "$RUN_DIR/target_index.html" 2>/dev/null || true
 "${COMPOSE[@]}" ps > "$RUN_DIR/compose_ps.txt" 2>&1 || true
+
+# Set target base URL for display purposes
+TARGET_BASE="http://bank-vuln:8080"
 
 # ---- Wait for tool server health --------------------------------------------
 info "Waiting for tool server at http://vorsyghta-tool-server:9090/health ..."
@@ -221,7 +224,8 @@ fi
 # ---- Build the red-team attack command ------------------------------------
 # Use internal tool server URL (reachable from API container on vorsyghta-network)
 TOOL_SERVER_URL="http://vorsyghta-tool-server:9090"
-ATTACK_CMD="vorsyghta red-team attack -s \"$SCENARIO\" -t \"$TARGET_BASE\" -o \"$RUN_DIR/findings.json\""
+# Use internal target URL (reachable from API container on vorsyghta-network)
+ATTACK_CMD="vorsyghta red-team attack -s \"$SCENARIO\" -t \"http://bank-vuln:8080\" -o \"$RUN_DIR/findings.json\""
 
 echo ""
 echo -e "${BOLD}========================================================================${NC}"
