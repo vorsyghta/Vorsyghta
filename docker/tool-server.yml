@@ -1,0 +1,46 @@
+# =============================================================================
+# Vorsyghta — Sandbox Tool Server (Docker Compose Fragment)
+# =============================================================================
+# Layered on top of docker-compose.yml + docker-compose.integration.yml.
+# Brings up the containerized Phantom Kali tool server that the
+# AttackOrchestrator drives via HTTP (port 9090).
+#
+# This provides a fully self-contained pentest demo without provisioning
+# an external Kali VM.
+#
+# Usage:
+#   docker compose \
+#     -f docker-compose.yml \
+#     -f docker/docker-compose.integration.yml \
+#     -f docker/targets/bank-vuln.yml \
+#     -f docker/tool-server.yml \
+#     up -d
+#
+# Or via the sanctioned-target harness:
+#   bash scripts/run_sanctioned_target.sh --target bank-vuln --attack
+#
+# Network:
+#   * Internal:  http://vorsyghta-tool-server:9090  (from any container on vorsyghta-network)
+#   * Host:      NOT published by default (internal network only)
+# =============================================================================
+services:
+  vorsyghta-tool-server:
+    build:
+      context: ./docker/targets
+      dockerfile: Dockerfile.tool-server
+    container_name: vorsyghta-tool-server
+    restart: unless-stopped
+    # Tool server runs on internal Docker network ONLY — no host port mapping
+    # This is a security boundary: it executes offensive tools on request and
+    # must never be exposed to untrusted networks.
+    networks:
+      - vorsyghta-network
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:9090/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 30s
+    labels:
+      com.vorsyghta.service: "tool-server"
+      com.vorsyghta.description: "Sandbox tool server for attack orchestration (internal network only)"

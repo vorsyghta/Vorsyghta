@@ -1,0 +1,46 @@
+# ================================
+# Vorsyghta Sandbox Tool Server — Working Kali Base
+# ================================
+# Base: kalilinux/kali-rolling (100+ tools pre-installed)
+# Just adds Python venv + FastAPI server
+# This is the LAST KNOWN WORKING version
+#
+# Build:
+#   docker build -t vorsyghta-tool-server -f docker/targets/Dockerfile.tool-server docker/targets/
+#
+# Run (internal network only — no host port by default):
+#   docker run -d --name vorsyghta-tool-server vorsyghta-tool-server
+# ================================
+
+FROM kalilinux/kali-rolling
+
+LABEL maintainer="Vorsyghta Team"
+LABEL description="Vorsyghta sandbox tool server — 100+ offensive tools (sanctioned targets only)"
+
+# ---- Prevent interactive prompts during build ---------------------------------
+ENV DEBIAN_FRONTEND=noninteractive
+ENV DEBCONF_NONINTERACTIVE_SEEN=true
+
+# ---- Install only Python venv (Kali already has all tools) --------------------
+RUN apt-get update && apt-get install -y --no-install-recommends \
+        python3 \
+        python3-pip \
+        python3-venv \
+    && rm -rf /var/lib/apt/lists/*
+
+# ---- Python tool server runtime (in venv) ------------------------------------
+RUN python3 -m venv /opt/tool-server/venv && \
+    /opt/tool-server/venv/bin/pip install --no-cache-dir --upgrade pip && \
+    /opt/tool-server/venv/bin/pip install --no-cache-dir \
+        fastapi \
+        uvicorn \
+        pydantic \
+        httpx
+
+WORKDIR /opt/tool-server
+
+COPY tool_server.py /opt/tool-server/tool_server.py
+
+EXPOSE 9090
+
+CMD ["/opt/tool-server/venv/bin/python", "-m", "uvicorn", "tool_server:app", "--host", "0.0.0.0", "--port", "9090", "--workers", "1"]

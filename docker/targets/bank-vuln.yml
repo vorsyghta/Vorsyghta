@@ -1,0 +1,64 @@
+# =============================================================================
+# Vorsyghta — Sanctioned Pentest Target: Altoro Mutual (Vulnerable Banking App)
+# =============================================================================
+# OPTIONAL layer, applied on top of the integration stack:
+#   docker-compose.yml
+#   docker/docker-compose.integration.yml
+#   docker/targets/bank-vuln.yml            <-- THIS FILE
+#
+# Brings up Altoro Mutual (eystsen/altoro), a deliberately vulnerable
+# online banking application published by IBM/Watchfire for security training.
+# It simulates a realistic banking web application with intentional vulnerabilities
+# including SQL injection, XSS, authentication bypass, and more.
+#
+# Why Altoro Mutual as a sanctioned banking target:
+#   * Specifically designed as a VULNERABLE BANKING APPLICATION (not e-commerce)
+#   * Realistic banking flows: login, account summary, transfer funds, bill pay, admin
+#   * Published explicitly for authorized security training — no authorization ambiguity
+#   * Java/J2EE stack (IBM WebSphere heritage) -> different tech surface than Juice Shop
+#   * Known vulnerability classes: SQLi, XSS, path traversal, auth bypass, info disclosure
+#   * Single container -> slots into existing docker-compose harness
+#
+# Network reachability:
+#   * Internal:  http://bank-vuln:8080  (from any container on vorsyghta-network)
+#   * Host:      http://localhost:${BANK_VULN_PORT:-8080}
+#
+# Usage:
+#   docker compose \
+#     -f docker-compose.yml \
+#     -f docker/docker-compose.integration.yml \
+#     -f docker/targets/bank-vuln.yml \
+#     up -d
+#
+# Or via the sanctioned-target harness:
+#   bash scripts/run_sanctioned_target.sh --target bank-vuln
+#
+# Optional .env entries:
+#   BANK_VULN_PORT=8080            (host port for the banking target)
+#   BANK_VULN_IMAGE_TAG=latest     (image tag to pull)
+# =============================================================================
+services:
+  bank-vuln:
+    image: eystsen/altoro:${BANK_VULN_IMAGE_TAG:-latest}
+    pull_policy: always
+    container_name: vorsyghta-target-bank-vuln
+    # Altoro Mutual is a SANCTIONED training target — label it so the safety /
+    # audit layer can distinguish it from production surfaces.
+    labels:
+      com.vorsyghta.role: "sanctioned-target"
+      com.vorsyghta.target: "bank-vuln"
+      com.vorsyghta.authorization: "training-use-only"
+    environment:
+      # JVM/IBM WebSphere config - reduce noise
+      - JAVA_OPTS=-Xms512m -Xmx1024m
+    ports:
+      - "${BANK_VULN_PORT:-8080}:8080"
+    networks:
+      - vorsyghta-network
+    restart: "no"
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8080/"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 60s

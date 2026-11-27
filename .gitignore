@@ -1,0 +1,79 @@
+# Professional gitignore for code/documentation repos
+# https://github.com/github/gitignore
+
+# Node
+node_modules/
+pnpm-lock.yaml
+yarn.lock
+package-lock.lock
+
+# Python
+.venv/
+venv/
+env/
+ENV/
+env.bak/
+venv.cfg
+.pytest_cache/
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*.git/
+
+# Build/dist
+dist/
+build/
+.coverage
+.hypothesis/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Media (left on device - stored elsewhere)
+*.png
+*.jpg
+*.jpeg
+*.gif
+*.svg
+*.webp
+*.mp3
+*.mp4
+*.mov
+*.avi
+*.wmv
+*.flv
+*.zip
+*.tar
+*.gz
+*.rar
+*.7z
+*.pdf
+*.doc
+*.docx
+
+# Environment
+.env.local
+.env.*.local
+
+# Secrets - never commit real environment files
+.env
+.env.production
+.env.*.local
+# AI/ML models (large - stored separately)
+*.onnx
+*.h5
+*.hdf5
+*.pt
+*.pth
+*.pickle
+*.joblib
+
+# Python bytecode
+__pycache__/
+*.py[cod]
+*.sqlite
+*.sqlite3

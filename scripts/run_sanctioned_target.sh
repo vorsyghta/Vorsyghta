@@ -3,19 +3,19 @@
 # Vorsyghta — Sanctioned Target Pentest Harness
 # =============================================================================
 # Brings up the Vorsyghta stack PLUS a sanctioned, intentionally-vulnerable
-# target container (OWASP Juice Shop by default), waits for both to be
+# target container (Altoro Mutual banking app by default), waits for both to be
 # healthy, then either:
 #   * prints the exact `vorsyghta red-team attack` command to point the
 #     attack agent at the target (--dry-run, the default), OR
 #   * launches the attack directly (--attack) if a tool server is reachable.
 #
 # This validates the red-team + discovery toolchain against a target with
-# KNOWN ground truth (Juice Shop's ~100 documented challenges + scoreboard),
+# KNOWN ground truth (Altoro Mutual's documented vulnerabilities),
 # so you can prove the agent actually found vulnerabilities rather than
-# hallucinating — compare vuln_report.py output against the challenge list.
+# hallucinating — compare vuln_report.py output against the vulnerability list.
 #
-# IMPORTANT: Juice Shop is a TRAINING target published for authorized testing.
-# This harness is for the local Juice Shop container ONLY. It is NOT a
+# IMPORTANT: Altoro Mutual is a TRAINING target published for authorized testing.
+# This harness is for the local Altoro Mutual container ONLY. It is NOT a
 # zero-day research harness — genuine zero-day work targets real software in
 # a sanctioned engagement scope and uses disclosure.py for responsible
 # disclosure / CVE assignment.
@@ -24,12 +24,12 @@
 #   1. Validate .env (same vars as run_docker_integration.sh)
 #   2. Bring up the stack + sanctioned target via docker compose
 #   3. Wait for Vorsyghta API health (localhost:API_PORT)
-#   4. Wait for Juice Shop health (localhost:JUICE_SHOP_PORT)
+#   4. Wait for Altoro Mutual health (localhost:BANK_VULN_PORT)
 #   5. Print / launch the red-team attack command against the target
 #
 # Usage:
 #   bash scripts/run_sanctioned_target.sh                          # dry-run
-#   bash scripts/run_sanctioned_target.sh --target juice-shop      # explicit target
+#   bash scripts/run_sanctioned_target.sh --target bank-vuln       # explicit target
 #   bash scripts/run_sanctioned_target.sh --attack                 # launch the attack
 #   bash scripts/run_sanctioned_target.sh --keep                   # leave stack up
 #   bash scripts/run_sanctioned_target.sh --down                   # tear down
@@ -40,10 +40,10 @@
 #   (+ AZURE_OPENAI_* if you want real LLM-backed exercise runs)
 #
 # Optional .env entries:
-#   JUICE_SHOP_PORT=3000          (host port for the Juice Shop target)
-#   JUICE_SHOP_IMAGE_TAG=latest   (Juice Shop image tag)
-#   API_PORT=8001                 (host port for the Vorsyghta API)
-#   VORSYGHTA_TOOL_SERVER_URL     (tool server for --attack mode)
+#   BANK_VULN_PORT=8080            (host port for the banking target)
+#   BANK_VULN_IMAGE_TAG=latest     (image tag to pull)
+#   API_PORT=8001                  (host port for the Vorsyghta API)
+#   VORSYGHTA_TOOL_SERVER_URL      (tool server for --attack mode)
 # =============================================================================
 set -uo pipefail
 
@@ -56,12 +56,12 @@ COMPOSE_CLIENT_IMAGE="$ROOT_DIR/docker/docker-compose.client-image.yml"
 COMPOSE_TARGET_DIR="$ROOT_DIR/docker/targets"
 OUTPUT_DIR="$ROOT_DIR/demos/pilot_full_flow/output"
 API_PORT="${API_PORT:-8001}"
-JUICE_SHOP_PORT="${JUICE_SHOP_PORT:-3000}"
+BANK_VULN_PORT="${BANK_VULN_PORT:-8080}"
 API_BASE="http://localhost:${API_PORT}"
 TS=$(date +%Y%m%d_%H%M%S)
 RUN_DIR="$OUTPUT_DIR/sanctioned_${TS}"
 
-TARGET="juice-shop"
+TARGET="bank-vuln"
 KEEP=0
 DOWN_ONLY=0
 ATTACK=0
@@ -83,10 +83,10 @@ die()   { err "$1"; exit 1; }
 # ---- Arg parsing ----------------------------------------------------------
 # Use a while loop so `shift` actually advances the positional params — a
 # `for arg in "$@"` loop snapshots $@ at start and ignores shifts, causing
-# `--target juice-shop` to re-process `juice-shop` as an unknown arg.
+# `--target bank-vuln` to re-process `bank-vuln` as an unknown arg.
 while [ $# -gt 0 ]; do
     case "$1" in
-        --target)        shift; TARGET="${1:-juice-shop}" ;;
+        --target)        shift; TARGET="${1:-bank-vuln}" ;;
         --keep)          KEEP=1 ;;
         --attack)        ATTACK=1 ;;
         --down)          DOWN_ONLY=1 ;;
@@ -102,15 +102,15 @@ done
 
 # Resolve the target compose fragment.
 case "$TARGET" in
-    juice-shop|juice_shop)
-        COMPOSE_TARGET="$COMPOSE_TARGET_DIR/juice-shop.yml"
-        SCENARIO="$ROOT_DIR/templates/sanctioned_targets/juice_shop_web_pentest.yaml"
-        TARGET_HOST_PORT="$JUICE_SHOP_PORT"
+    bank-vuln|bank_vuln)
+        COMPOSE_TARGET="$COMPOSE_TARGET_DIR/bank-vuln.yml"
+        SCENARIO="$ROOT_DIR/templates/sanctioned_targets/bank_vuln_web_pentest.yaml"
+        TARGET_HOST_PORT="$BANK_VULN_PORT"
         TARGET_HEALTH_PATH="/"
-        TARGET_NAME="OWASP Juice Shop"
+        TARGET_NAME="Altoro Mutual (Vulnerable Banking App)"
         ;;
     *)
-        die "Unknown sanctioned target: '$TARGET'. Available: juice-shop"
+        die "Unknown sanctioned target: '$TARGET'. Available: bank-vuln"
         ;;
 esac
 [ -f "$COMPOSE_TARGET" ] || die "Target compose fragment not found: $COMPOSE_TARGET"
@@ -118,7 +118,7 @@ esac
 
 cd "$ROOT_DIR"
 
-COMPOSE=(docker compose -f "$COMPOSE_BASE" -f "$COMPOSE_OVERRIDE" -f "$COMPOSE_TARGET")
+COMPOSE=(docker compose -f "$COMPOSE_BASE" -f "$COMPOSE_OVERRIDE" -f "$COMPOSE_TARGET" -f "$ROOT_DIR/docker/tool-server.yml")
 if [ "$CLIENT_IMAGE" -eq 1 ]; then
     COMPOSE+=( -f "$COMPOSE_CLIENT_IMAGE" )
 fi
@@ -158,10 +158,10 @@ fi
 "${COMPOSE[@]}" up -d 2>&1 | tee "$RUN_DIR/up.log"
 
 # ---- Wait for Vorsyghta API health ----------------------------------------
-info "Waiting for Vorsyghta API at $API_BASE/health ..."
+info "Waiting for Vorsyghta API at $API_BASE/api/health/ ..."
 API_HEALTHY=0
 for i in $(seq 1 60); do
-    STATUS=$(curl -s --max-time 5 "$API_BASE/health" 2>/dev/null | python3 -c "import sys,json
+    STATUS=$(curl -s --max-time 5 "$API_BASE/api/health/" 2>/dev/null | python3 -c "import sys,json
 try: print(json.load(sys.stdin).get('status',''))
 except Exception: print('')" 2>/dev/null || true)
     if [ "$STATUS" = "healthy" ]; then
@@ -192,7 +192,7 @@ for i in $(seq 1 30); do
 done
 if [ "$TARGET_HEALTHY" -eq 0 ]; then
     err "$TARGET_NAME did not become healthy in time (last HTTP code: ${CODE:-none})."
-    "${COMPOSE[@]}" logs --tail=50 juice-shop >&2 || true
+    "${COMPOSE[@]}" logs --tail=50 bank-vuln >&2 || true
     die "Sanctioned target is not healthy."
 fi
 
@@ -200,7 +200,27 @@ fi
 curl -s "$TARGET_BASE/" > "$RUN_DIR/target_index.html" 2>/dev/null || true
 "${COMPOSE[@]}" ps > "$RUN_DIR/compose_ps.txt" 2>&1 || true
 
+# ---- Wait for tool server health --------------------------------------------
+info "Waiting for tool server at http://vorsyghta-tool-server:9090/health ..."
+TOOL_SERVER_HEALTHY=0
+for i in $(seq 1 30); do
+    CODE=$("${COMPOSE[@]}" exec -T vorsyghta-tool-server curl -s -o /dev/null -w "%{http_code}" --max-time 5 http://localhost:9090/health 2>/dev/null || true)
+    if [ "$CODE" = "200" ]; then
+        TOOL_SERVER_HEALTHY=1
+        info "Tool server healthy after ${i}0s (HTTP $CODE)."
+        break
+    fi
+    sleep 10
+done
+if [ "$TOOL_SERVER_HEALTHY" -eq 0 ]; then
+    err "Tool server did not become healthy in time (last HTTP code: ${CODE:-none})."
+    "${COMPOSE[@]}" logs --tail=50 vorsyghta-tool-server >&2 || true
+    die "Tool server is not healthy."
+fi
+
 # ---- Build the red-team attack command ------------------------------------
+# Use internal tool server URL (reachable from API container on vorsyghta-network)
+TOOL_SERVER_URL="http://vorsyghta-tool-server:9090"
 ATTACK_CMD="vorsyghta red-team attack -s \"$SCENARIO\" -t \"$TARGET_BASE\" -o \"$RUN_DIR/findings.json\""
 
 echo ""
@@ -210,6 +230,7 @@ echo -e "${BOLD}================================================================
 echo -e "  Vorsyghta API:  $API_BASE"
 echo -e "  Target:         $TARGET_BASE  ($TARGET_NAME)"
 echo -e "  Scenario:       $SCENARIO"
+echo -e "  Tool Server:    $TOOL_SERVER_URL"
 echo -e "  Artifacts:      $RUN_DIR"
 echo ""
 echo -e "  ${CYAN}Red-team attack command:${NC}"
@@ -219,12 +240,9 @@ echo ""
 # ---- Launch the attack? ---------------------------------------------------
 if [ "$ATTACK" -eq 1 ]; then
     info "Launching red-team attack (--attack)..."
-    # Ensure the tool server URL is exported for the orchestrator client.
-    export VORSYGHTA_TOOL_SERVER_URL="${VORSYGHTA_TOOL_SERVER_URL:-}"
-    if [ -z "$VORSYGHTA_TOOL_SERVER_URL" ]; then
-        warn "VORSYGHTA_TOOL_SERVER_URL is not set — the orchestrator will fall back to"
-        warn "the default tool server. If it is unreachable, the attack steps will fail."
-    fi
+    # Export the internal tool server URL for the orchestrator client.
+    export VORSYGHTA_TOOL_SERVER_URL="$TOOL_SERVER_URL"
+    info "Using tool server: $TOOL_SERVER_URL"
     if eval "$ATTACK_CMD" 2>&1 | tee "$RUN_DIR/attack.log"; then
         info "Attack completed. Findings: $RUN_DIR/findings.json"
     else
@@ -247,5 +265,5 @@ fi
 
 echo ""
 echo -e "${BOLD}  GROUND-TRUTH CHECK:${NC} compare findings.json against the $TARGET_NAME"
-echo -e "  scoreboard / challenge list to measure discovery-pipeline recall."
+echo -e "  vulnerability list to measure discovery-pipeline recall."
 echo ""
