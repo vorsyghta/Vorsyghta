@@ -352,7 +352,29 @@ export const onboardingReviewSchema = z.object({
   terms_accepted: z.literal(true),
   acceptable_use_accepted: z.literal(true),
 });
-
+export const onboardingDataSchema = z.object({
+  profile: z.object({
+    industry: z.string().optional(),
+    company_size: z.string().optional(),
+    regions: z.string().optional(),
+    security_maturity: z.string().optional(),
+    compliance_frameworks: z.array(z.string()).optional(),
+  }).optional(),
+  use_cases: z.object({
+    capabilities: z.array(z.string()).optional(),
+    success_criteria: z.string().optional(),
+  }).optional(),
+  environments: z.object({
+    adapter_categories: z.array(z.string()).optional(),
+    cloud_providers: z.array(z.string()).optional(),
+    sanctioned_targets_only: z.boolean().optional(),
+  }).optional(),
+  review: z.object({
+    terms_accepted: z.boolean().optional(),
+    acceptable_use_accepted: z.boolean().optional(),
+    activated_at: z.string().optional(),
+  }).optional(),
+});
 // --- Exercise console (read-only view of completed colour-team exercises) ----
 
 export const exerciseSummarySchema = z.object({
@@ -386,7 +408,6 @@ export const disclosureRecordSchema = z.object({
   product: z.string().min(1).max(256),
   status: z.string().min(1).max(64),
   vendor_response: z.string().max(64),
-  notified_at: z.string().max(64).nullable(),
   patch_released_at: z.string().max(64).nullable(),
   public_disclosure_date: z.string().max(64).nullable(),
   embargo_end_date: z.string().max(64).nullable(),
@@ -411,6 +432,7 @@ export type FindingList = z.infer<typeof findingListSchema>;
 export type OnboardingProfile = z.infer<typeof onboardingProfileSchema>;
 export type OnboardingUseCases = z.infer<typeof onboardingUseCasesSchema>;
 export type OnboardingEnvironments = z.infer<typeof onboardingEnvironmentsSchema>;
+export type OnboardingData = z.infer<typeof onboardingDataSchema>;
 export type ExerciseSummary = z.infer<typeof exerciseSummarySchema>;
 export type ExerciseList = z.infer<typeof exerciseListSchema>;
 export type DisclosureRecord = z.infer<typeof disclosureRecordSchema>;

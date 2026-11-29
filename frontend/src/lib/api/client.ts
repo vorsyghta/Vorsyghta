@@ -12,6 +12,7 @@ import {
   findingListSchema,
   healthSchema,
   hostedUrlSchema,
+  onboardingDataSchema,
   registrationResponseSchema,
   templateCatalogSchema,
   templateDetailSchema,
@@ -47,7 +48,7 @@ export type ApiResult<T> =
   | { ok: false; kind: ApiFailureKind; status: number | null };
 
 type RequestOptions = {
-  method?: "GET" | "POST";
+  method?: "GET" | "POST" | "PATCH";
   token?: string;
   body?: URLSearchParams;
   json?: unknown;
@@ -233,6 +234,17 @@ export function completeOnboarding(token: string) {
   return apiRequest("/auth/complete-onboarding/", z.object({ message: z.string() }), {
     method: "POST",
     token,
+  });
+}
+export function fetchOnboarding(token: string) {
+  return apiRequest("/auth/onboarding/", onboardingDataSchema, { token });
+}
+
+export function saveOnboarding(token: string, data: unknown) {
+  return apiRequest("/auth/onboarding/", onboardingDataSchema, {
+    method: "PATCH",
+    token,
+    json: data,
   });
 }
 
