@@ -22,6 +22,9 @@ class Tenant(models.Model):
     tenant_id = models.CharField(max_length=255, unique=True, null=True, blank=True)
     is_active = models.BooleanField(default=True)
     created_at = models.DateTimeField(auto_now_add=True)
+    # Onboarding data captured during the setup wizard (profile, use-cases, environments).
+    onboarding_data = models.JSONField(null=True, blank=True, default=None)
+    onboarding_activated_at = models.DateTimeField(null=True, blank=True)
 
     class Meta:
         db_table = "tenants"

@@ -7,9 +7,10 @@ import {
   fetchAttackStats,
   fetchBillingStatus,
   fetchHealth,
+  fetchOnboarding,
   fetchRecentToolUsage,
 } from "@/lib/api/client";
-import type { AttackStats, Health, ToolUsage } from "@/lib/api/schemas";
+import type { AttackStats, Health, OnboardingData, ToolUsage } from "@/lib/api/schemas";
 import { billingStatusLabel, hasProductAccess } from "@/lib/billing";
 import { formatDateTime, formatDuration } from "@/lib/format";
 import { canViewRawActivity, classifyActivityProvenance } from "@/lib/provenance";
@@ -159,14 +160,19 @@ export default async function AppOverviewPage() {
   if (!hasProductAccess(billing.data)) redirect("/start-trial?reason=not-entitled");
 
   const mayViewRawActivity = canViewRawActivity(session.user.role);
-  const [health, stats, activity] = await Promise.all([
+  const [health, stats, activity, onboarding] = await Promise.all([
     fetchHealth(),
     fetchAttackStats(session.token),
-    mayViewRawActivity ? fetchRecentToolUsage(session.token) : Promise.resolve(null),
+    mayViewRawActivity
+      ? (fetchRecentToolUsage(session.token) as Promise<ApiResult<ToolUsage[]>>)
+      : (Promise.resolve(null) as Promise<ApiResult<ToolUsage[]> | null>),
+    fetchOnboarding(session.token),
   ]);
   if (hasAuthFailure(stats) || (activity !== null && hasAuthFailure(activity))) {
     redirect("/sign-in?next=%2Fapp");
   }
+
+  const onboardingData = onboarding.ok ? (onboarding.data as OnboardingData) : null;
 
   return (
     <main className="app-main" id="main-content">
@@ -183,6 +189,7 @@ export default async function AppOverviewPage() {
           <div><dt>Billing</dt><dd className="capitalize">{billingStatusLabel(billing.data.status)}</dd></div>
         </dl>
       </div>
+      <OnboardingPanel data={onboardingData} />
       <div className="dashboard-grid reveal-stagger">
         <HealthPanel result={health} />
         <StatsPanel result={stats} />
@@ -216,6 +223,63 @@ export default async function AppOverviewPage() {
         )}
       </div>
     </main>
+  );
+}
+
+function OnboardingPanel({ data }: { data: OnboardingData | null }) {
+  if (!data) return null;
+  const profile = data.profile;
+  const review = data.review;
+
+  const hasProfile = Boolean(profile && (profile.industry || profile.company_size || profile.regions));
+  const hasUseCases = Boolean(data.use_cases?.capabilities?.length);
+  const hasEnvironments = Boolean(data.environments?.adapter_categories?.length);
+  const activated = Boolean(review && review.terms_accepted && review.acceptable_use_accepted);
+  const activatedAt = review?.activated_at ? new Date(review.activated_at).toLocaleDateString() : null;
+
+  if (!hasProfile && !hasUseCases && !hasEnvironments && !activated) return null;
+
+  return (
+    <section className="data-panel onboarding-panel" aria-labelledby="onboarding-heading">
+      <h3 id="onboarding-heading">Onboarding profile</h3>
+      {activated && (
+        <p className="panel-footnote">
+          Workspace activated{activatedAt ? ` on ${activatedAt}` : ""}. Profile data below is reflected from your onboarding answers.
+        </p>
+      )}
+      {hasProfile && (
+        <div className="onboarding-section">
+          <h4>Organization</h4>
+          <dl className="onboarding-details">
+            <div><dt>Industry</dt><dd>{profile?.industry ?? "—"}</dd></div>
+            <div><dt>Size</dt><dd>{profile?.company_size ?? "—"}</dd></div>
+            <div><dt>Regions</dt><dd>{profile?.regions ?? "—"}</dd></div>
+            <div><dt>Security maturity</dt><dd className="capitalize">{profile?.security_maturity ?? "—"}</dd></div>
+            {profile?.compliance_frameworks?.length && (
+              <div><dt>Compliance frameworks</dt><dd>{profile.compliance_frameworks.join(", ").replaceAll("_", " ")}</dd></div>
+            )}
+          </dl>
+        </div>
+      )}
+      {hasUseCases && (
+        <div className="onboarding-section">
+          <h4>Use cases</h4>
+          <dl className="onboarding-details">
+            <div><dt>Capabilities</dt><dd>{(data.use_cases?.capabilities ?? []).join(", ").replaceAll("_", " ")}</dd></div>
+            {data.use_cases?.success_criteria && <div><dt>Success criteria</dt><dd>{data.use_cases?.success_criteria ?? "—"}</dd></div>}
+          </dl>
+        </div>
+      )}
+      {hasEnvironments && (
+        <div className="onboarding-section">
+          <h4>Environment intent</h4>
+          <dl className="onboarding-details">
+            <div><dt>Adapter categories</dt><dd>{(data.environments?.adapter_categories ?? []).join(", ").replaceAll("_", " ")}</dd></div>
+            <div><dt>Cloud providers</dt><dd>{(data.environments?.cloud_providers ?? []).join(", ")}</dd></div>
+          </dl>
+        </div>
+      )}
+    </section>
   );
 }
 

@@ -167,6 +167,53 @@ class CompleteOnboardingView(APIView):
         user.onboarding_complete = True
         user.save(update_fields=["onboarding_complete"])
         return Response({"message": "Onboarding completed", "onboarding_complete": True}, status=status.HTTP_200_OK)
+
+class OnboardingView(APIView):
+    """GET/PATCH /auth/onboarding/ — read and update tenant onboarding profile.
+
+    The wizard (profile → use-cases → environments → review) writes here so the
+    dashboard can reflect the captured organization data after login.
+    """
+    permission_classes = [IsAuthenticated]
+    authentication_classes = [JWTAuthentication]
+
+    def get(self, request):
+        tenant = getattr(request.user, "tenant", None)
+        if not tenant:
+            return Response({"detail": "No tenant associated with this user."}, status=status.HTTP_404_NOT_FOUND)
+        return Response({
+            "onboarding_complete": getattr(request.user, "onboarding_complete", False),
+            "onboarding_data": tenant.onboarding_data,
+            "onboarding_activated_at": tenant.onboarding_activated_at,
+        }, status=status.HTTP_200_OK)
+
+    def patch(self, request):
+        tenant = getattr(request.user, "tenant", None)
+        if not tenant:
+            return Response({"detail": "No tenant associated with this user."}, status=status.HTTP_404_NOT_FOUND)
+        data = request.data or {}
+        allowed = {"onboarding_data", "onboarding_activated_at", "onboarding_complete"}
+        updates = {}
+        if "onboarding_data" in data and isinstance(data["onboarding_data"], dict):
+            merged = dict(tenant.onboarding_data or {})
+            merged.update(data["onboarding_data"])
+            updates["onboarding_data"] = merged
+        if "onboarding_activated_at" in data:
+            updates["onboarding_activated_at"] = data["onboarding_activated_at"]
+        if "onboarding_complete" in data:
+            request.user.onboarding_complete = bool(data["onboarding_complete"])
+            request.user.save(update_fields=["onboarding_complete"])
+        if updates:
+            for field, value in updates.items():
+                setattr(tenant, field, value)
+            tenant.save(update_fields=list(updates.keys()))
+        return Response({
+            "onboarding_complete": getattr(request.user, "onboarding_complete", False),
+            "onboarding_data": tenant.onboarding_data,
+            "onboarding_activated_at": tenant.onboarding_activated_at,
+        }, status=status.HTTP_200_OK)
+
+
 class RequestResetView(APIView):
     permission_classes = []
     authentication_classes = []

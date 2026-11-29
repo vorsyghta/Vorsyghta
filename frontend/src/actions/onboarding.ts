@@ -8,14 +8,21 @@ import {
   onboardingReviewSchema,
   onboardingUseCasesSchema,
 } from "@/lib/api/schemas";
-import { updateUserRole } from "@/lib/api/client";
+import {
+  completeOnboarding,
+  saveOnboarding,
+  updateUserRole,
+} from "@/lib/api/client";
 import type { ActionState } from "@/lib/action-state";
 import { requireSession } from "@/lib/session";
 
-async function persistStep(): Promise<ActionState> {
-  // Onboarding data is not persisted via a knowledge service in this release.
-  // Do not claim success when nothing was written.
-  return { status: "idle", message: null };
+/** Persist a single onboarding step's data to the tenant record. */
+async function persistOnboardingStep(
+  sessionToken: string,
+  stepKey: string,
+  data: Record<string, unknown>,
+): Promise<void> {
+  await saveOnboarding(sessionToken, { [stepKey]: data });
 }
 
 export async function saveOnboardingProfileAction(
@@ -49,16 +56,9 @@ export async function saveOnboardingProfileAction(
   if (!parsed.success) {
     return { status: "error", message: "Complete every field: industry, size, regions, maturity." };
   }
-  const step = {
-    title: "Onboarding — organization profile",
-    content: JSON.stringify(parsed.data),
-    category: "compliance",
-    tags: ["onboarding", "org-profile", industry.toLowerCase()],
-  };
-  // Audit log only – onboarding steps are no longer persisted via knowledge service
-  console.log("[onboarding] profile step", step);
-  const state = await persistStep();
-  if (state.status === "error") return state;
+
+  // Persist profile data to tenant record
+  await persistOnboardingStep(session.token, "profile", parsed.data);
   // Persist role to UserRecord
   await updateUserRole(session.token, persona);
   redirect("/onboarding/use-cases");
@@ -87,17 +87,9 @@ export async function saveOnboardingUseCasesAction(
   if (!parsed.success) {
     return { status: "error", message: "Select at least one capability and a persona." };
   }
-  const step = {
-    title: "Onboarding — use cases",
-    content: JSON.stringify(parsed.data),
-    category: "best_practice",
-    tags: ["onboarding", "use-cases"],
-  };
-  console.log("[onboarding] use cases step", step);
-  const state = await persistStep();
-  if (state.status === "error") return state;
-  // Store tenant selection - for multi-tenant, we track the current/primary tenant
-  // In a full implementation, this would update a user_tenants junction table
+
+  // Persist use-cases data to tenant record
+  await persistOnboardingStep(session.token, "use_cases", parsed.data);
   redirect("/onboarding/environments");
 }
 
@@ -121,16 +113,9 @@ export async function saveOnboardingEnvironmentsAction(
   if (!parsed.success || !parsed.data.sanctioned_targets_only) {
     return { status: "error", message: "Confirm sanctioned/lab targets only to continue." };
   }
-  const step = {
-    title: "Onboarding — environment intent",
-    content: JSON.stringify(parsed.data),
-    category: "tool_config",
-    tags: ["onboarding", "environments", ...parsed.data.cloud_providers],
-  };
-  console.log("[onboarding] environments step", step);
-  const state = await persistStep();
-  if (state.status === "error") return state;
-  // Persist role to UserRecord and redirect to review
+
+  // Persist environment intent to tenant record
+  await persistOnboardingStep(session.token, "environments", parsed.data);
   redirect("/onboarding/review");
 }
 
@@ -149,18 +134,14 @@ export async function activateOnboardingAction(
   if (!parsed.success) {
     return { status: "error", message: "Accept the terms and acceptable-use policy to activate." };
   }
-  const step = {
-    title: "Onboarding — activated",
-    content: JSON.stringify({ ...parsed.data, activated_at: new Date().toISOString() }),
-    category: "training",
-    tags: ["onboarding", "activated"],
-  };
-  console.log("[onboarding] activate step", step);
-  const state = await persistStep();
-  if (state.status === "error") return state;
+
+  // Persist activation record to tenant record
+  await persistOnboardingStep(session.token, "review", {
+    ...parsed.data,
+    activated_at: new Date().toISOString(),
+  });
   // Mark onboarding complete in DB
-  const { completeOnboarding } = await import("@/lib/api/client");
   await completeOnboarding(session.token);
-  // Persist role to UserRecord and redirect to app
+  // Redirect to app
   redirect("/app");
 }
