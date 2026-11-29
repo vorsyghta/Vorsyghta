@@ -1,26 +1,106 @@
 import { AnalystActions } from "@/components/analyst-actions";
+import { ChartBar } from "@/components/chart-bar";
+import { ChartDonut, CHART_COLORS } from "@/components/chart-donut";
 import Link from "next/link";
 import { redirect } from "next/navigation";
-
 import type { ApiResult } from "@/lib/api/client";
 import {
   fetchAttackStats,
   fetchBillingStatus,
+  fetchExercises,
   fetchHealth,
   fetchOnboarding,
   fetchRecentToolUsage,
 } from "@/lib/api/client";
-import type { AttackStats, Health, OnboardingData, ToolUsage } from "@/lib/api/schemas";
+import type {
+  AttackStats,
+  ExerciseSummary,
+  Health,
+  OnboardingData,
+  ToolUsage,
+} from "@/lib/api/schemas";
+import {
+  billingMetric,
+  exerciseDetailMetrics,
+  exerciseMetrics,
+  healthMetric,
+  onboardingMetrics,
+  toolMetrics,
+} from "@/lib/metrics";
 import { billingStatusLabel, hasProductAccess } from "@/lib/billing";
 import { formatDateTime, formatDuration } from "@/lib/format";
 import { canViewRawActivity, classifyActivityProvenance } from "@/lib/provenance";
 import { requireSession } from "@/lib/session";
 
-
 export const dynamic = "force-dynamic";
+
+export type MetricCard = {
+  label: string;
+  value: string;
+  subtitle?: string;
+  provenance: "Measured" | "Simulated" | "Generated" | "Validated" | "Unavailable";
+  available: boolean;
+};
 
 function hasAuthFailure<T>(result: ApiResult<T>): boolean {
   return !result.ok && (result.kind === "unauthorized" || result.kind === "forbidden");
+}
+
+function ProvenanceTag({ provenance }: { provenance: MetricCard["provenance"] }) {
+  const label = provenance === "Unavailable" ? "Unavailable" : `[${provenance}]`;
+  const tone = provenance === "Unavailable" ? "status-chip--warn" : "status-chip--good";
+  return (
+    <span className={`status-chip ${tone}`} style={{ fontSize: "0.75rem", marginLeft: "0.5rem" }}>
+      {label}
+    </span>
+  );
+}
+
+function MetricCardView({ card }: { card: MetricCard }) {
+  if (!card.available) {
+    return (
+      <section className="data-panel data-panel--unavailable" aria-labelledby={card.label}>
+        <div className="data-panel__heading">
+          <p className="card-kicker">{card.label}</p>
+          <h2 id={card.label.replaceAll(" ", "-")}>{card.value}</h2>
+        </div>
+        <p className="panel-footnote">{card.subtitle ?? "Not available from current data."}</p>
+        <ProvenanceTag provenance="Unavailable" />
+      </section>
+    );
+  }
+  return (
+    <section className="data-panel" aria-labelledby={card.label}>
+      <div className="data-panel__heading">
+        <p className="card-kicker">{card.label}</p>
+        <h2 id={card.label.replaceAll(" ", "-")}>{card.value}</h2>
+        <ProvenanceTag provenance={card.provenance} />
+      </div>
+      {card.subtitle && <p className="panel-footnote">{card.subtitle}</p>}
+    </section>
+  );
+}
+
+function RoleMetricGroup({
+  role,
+  cards,
+}: {
+  role: string;
+  cards: MetricCard[];
+}) {
+  const availableCards = cards.filter((c) => c.available);
+  if (availableCards.length === 0) return null;
+  return (
+    <section className="data-panel role-metric-group" aria-labelledby={`role-metrics-${role}`}>
+      <div className="data-panel__heading">
+        <div>
+          <p className="card-kicker">Role metrics — {role.charAt(0).toUpperCase() + role.slice(1)}</p>
+          <h2 id={`role-metrics-${role}`}>{role.charAt(0).toUpperCase() + role.slice(1)} KPIs</h2>
+        </div>
+      </div>
+      <div className="stat-grid">{availableCards.map((card) => <MetricCardView key={card.label} card={card} />)}</div>
+    </section>
+  );
 }
 
 function HealthPanel({ result }: { result: ApiResult<Health> }) {
@@ -160,19 +240,26 @@ export default async function AppOverviewPage() {
   if (!hasProductAccess(billing.data)) redirect("/start-trial?reason=not-entitled");
 
   const mayViewRawActivity = canViewRawActivity(session.user.role);
-  const [health, stats, activity, onboarding] = await Promise.all([
+  const role = session.user.role;
+  const [health, stats, activity, onboarding, exercises] = await Promise.all([
     fetchHealth(),
     fetchAttackStats(session.token),
     mayViewRawActivity
       ? (fetchRecentToolUsage(session.token) as Promise<ApiResult<ToolUsage[]>>)
       : (Promise.resolve(null) as Promise<ApiResult<ToolUsage[]> | null>),
     fetchOnboarding(session.token),
+    mayViewRawActivity ? fetchExercises(session.token) : Promise.resolve(null),
   ]);
   if (hasAuthFailure(stats) || (activity !== null && hasAuthFailure(activity))) {
     redirect("/sign-in?next=%2Fapp");
   }
 
   const onboardingData = onboarding.ok ? (onboarding.data as OnboardingData) : null;
+  const exerciseList = exercises?.ok ? (exercises.data.exercises as ExerciseSummary[]) : [];
+  const exerciseCards = stats.ok ? exerciseMetrics(stats.data) : [];
+  const toolCards = stats.ok && activity?.ok ? toolMetrics(stats.data, activity.data) : [];
+  const detailCards =
+    stats.ok && activity?.ok && exercises?.ok ? exerciseDetailMetrics(exerciseList) : [];
 
   return (
     <main className="app-main" id="main-content">
@@ -185,14 +272,26 @@ export default async function AppOverviewPage() {
         <dl className="identity-card">
           <div><dt>Identity</dt><dd>{session.user.email ?? session.user.user_id}</dd></div>
           <div><dt>Tenant</dt><dd>{session.user.tenant?.name ?? session.user.tenant_id}</dd></div>
-          <div><dt>Role</dt><dd className="capitalize">{session.user.role.replaceAll("_", " ")}</dd></div>
+          <div><dt>Role</dt><dd className="capitalize">{role.replaceAll("_", " ")}</dd></div>
           <div><dt>Billing</dt><dd className="capitalize">{billingStatusLabel(billing.data.status)}</dd></div>
         </dl>
       </div>
-      <OnboardingPanel data={onboardingData} />
+      <ProvenanceBanner stats={stats} activity={activity} />
       <div className="dashboard-grid reveal-stagger">
         <HealthPanel result={health} />
         <StatsPanel result={stats} />
+        <ChartsPanel stats={stats} activity={activity} />
+        <RoleMetricGroup
+          role={role}
+          cards={[
+            ...exerciseCards,
+            ...toolCards,
+            ...detailCards,
+            ...onboardingMetrics(onboardingData),
+            healthMetric(health.ok ? health.data : null),
+            billingMetric(billing.data),
+          ]}
+        />
         {session.user.role !== "viewer" && (
           activity === null ? <ActivityScopePanel /> : <ActivityPanel result={activity} />
         )}
@@ -223,6 +322,65 @@ export default async function AppOverviewPage() {
         )}
       </div>
     </main>
+  );
+}
+
+function ProvenanceBanner({ stats, activity }: { stats: ApiResult<AttackStats>; activity: ApiResult<ToolUsage[]> | null }) {
+  if (!stats.ok) return null;
+  const total = stats.data.total_tool_usage;
+  const withProv = activity?.ok ? activity.data.filter((r) => r.invocation_source || r.simulation_id).length : 0;
+  const pctWithProv = total > 0 ? Math.round((withProv / total) * 100) : 0;
+  return (
+    <section className="data-panel provenance-banner" aria-labelledby="provenance-heading">
+      <div className="data-panel__heading">
+        <p className="card-kicker">Evidence contract</p>
+        <h2 id="provenance-heading">Provenance coverage</h2>
+      </div>
+      <dl className="stat-grid">
+        <div><dt>Records with provenance</dt><dd>{withProv} / {total}</dd></div>
+        <div><dt>Provenance rate</dt><dd>{total > 0 ? `${pctWithProv}%` : "—"}</dd></div>
+      </dl>
+      <p className="panel-footnote">
+        Every metric card carries a provenance tag — [Measured], [Simulated], [Generated], [Validated], or [Unavailable].
+        Counts without provenance are not assurance scores.
+      </p>
+    </section>
+  );
+}
+function ChartsPanel({ stats, activity }: { stats: ApiResult<AttackStats>; activity: ApiResult<ToolUsage[]> | null }) {
+  if (!stats.ok) return null;
+  const sequencesByStatus = [
+    { label: "Pending", value: stats.data.sequences_pending, color: CHART_COLORS[2] },
+    { label: "Running", value: stats.data.sequences_running, color: CHART_COLORS[4] },
+    { label: "Completed", value: stats.data.sequences_completed, color: CHART_COLORS[1] },
+    { label: "Failed", value: stats.data.sequences_failed, color: CHART_COLORS[3] },
+    { label: "Aborted", value: stats.data.sequences_aborted, color: CHART_COLORS[5] },
+  ];
+  const toolSuccess = activity?.ok
+    ? [
+        { label: "Succeeded", value: activity.data.filter((r) => r.success).length, color: CHART_COLORS[1] },
+        { label: "Failed", value: activity.data.filter((r) => !r.success).length, color: CHART_COLORS[3] },
+      ]
+    : [];
+  return (
+    <section className="data-panel charts-panel" aria-labelledby="charts-heading">
+      <div className="data-panel__heading">
+        <p className="card-kicker">Recorded events</p>
+        <h2 id="charts-heading">Sequences and tool outcomes</h2>
+      </div>
+      <div className="chart-row">
+        <div>
+          <ChartDonut segments={sequencesByStatus.filter((s) => s.value > 0)} size={140} />
+        </div>
+        <div>
+          {toolSuccess.length > 0 ? (
+            <ChartBar bars={toolSuccess.filter((b) => b.value > 0)} size={{ width: 180, height: 140 }} />
+          ) : (
+            <p className="empty-state">No tool outcome data</p>
+          )}
+        </div>
+      </div>
+    </section>
   );
 }
 
