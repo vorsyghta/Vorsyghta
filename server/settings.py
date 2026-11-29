@@ -49,6 +49,7 @@ INSTALLED_APPS = [
     "vorsyghta.django_apps.operations",
     "vorsyghta.django_apps.exercises",
     "vorsyghta.django_apps.billing",
+    "vorsyghta.django_apps.attack_tracking",
 
 
 

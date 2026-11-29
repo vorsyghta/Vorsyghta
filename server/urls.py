@@ -28,6 +28,7 @@ urlpatterns = [
 
 
     path("api/billing/", include("vorsyghta.django_apps.billing.urls")),
+    path("api/", include("vorsyghta.django_apps.attack_tracking.urls")),
     path("api/knowledge/", include("vorsyghta.django_apps.knowledge.urls")),
     path("teams/", include("vorsyghta.django_apps.teams.urls")),
     path("audit/", include("vorsyghta.django_apps.audit.urls")),
