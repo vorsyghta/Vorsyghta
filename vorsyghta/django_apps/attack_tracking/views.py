@@ -114,9 +114,12 @@ def list_tool_usage(request):
 @api_view(["GET"])
 @permission_classes([IsAuthenticated])
 def list_sequences(request):
-    """GET /api/attack-tracking/sequences — attack sequences.
+    """GET /api/attack-tracking/sequences — findings register.
 
-    Mirrors FastAPI list_sequences response (array of sequence summaries).
+    Mirrors FastAPI findingListSchema (array of findingRecordSchema):
+    {sequence_id, name, description, status, total_steps, completed_steps,
+     successful_steps, failed_steps, overall_success, target_system,
+     exercise_id, created_at}
     """
     tenant_id = _tenant_id_for(request)
     records = []
@@ -126,14 +129,17 @@ def list_sequences(request):
             records.append(
                 {
                     "sequence_id": str(row.id),
-                    "scenario_name": row.scenario_name,
+                    "name": row.scenario_name,
+                    "description": None,
                     "status": row.status,
-                    "red_team_stages": row.red_team_stages,
-                    "blue_team_alerts": row.blue_team_alerts,
-                    "has_aar": row.has_aar,
-                    "has_score": row.has_score,
-                    "start_time": row.start_time.isoformat() if row.start_time else None,
-                    "end_time": row.end_time.isoformat() if row.end_time else None,
+                    "total_steps": row.red_team_stages,
+                    "completed_steps": row.blue_team_alerts,
+                    "successful_steps": 0,
+                    "failed_steps": max(0, row.red_team_stages - row.blue_team_alerts),
+                    "overall_success": None,
+                    "target_system": None,
+                    "exercise_id": str(row.id),
+                    "created_at": row.start_time.isoformat() if row.start_time else None,
                 }
             )
     return Response(records)
