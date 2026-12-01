@@ -44,7 +44,7 @@ export default function HomePage() {
                 Prove your controls. Simulate real adversaries. Keep <mark>auditable evidence.</mark>
               </h1>
               <p className="hero__lead">
-                Vorsyghta is the production-ready agentic platform for authorized red team exercises, threat intelligence, and zero-day research. Scope, execute, detect, and report with explicit provenance — self-hostable, MITRE-mapped, and built for regulated environments.
+                Vorsyghta is the production-ready agentic platform for authorized red team exercises, threat intelligence, and zero-day research. Scope, execute, detect, and report with explicit provenance. Self-hostable, MITRE-mapped, and built for regulated environments.
               </p>
               <div className="button-row">
                 <Link className="button button--light" href="/start-trial">Start trial</Link>
@@ -107,7 +107,7 @@ export default function HomePage() {
               <p className="eyebrow">A vocabulary for proof</p>
               <h2>Every result is labelled. No ambiguity for auditors.</h2>
               <p>
-                Vorsyghta classifies every finding as Measured, Simulated, Generated, Validated or Unavailable — so reports remain defensible and audit-ready.
+                Vorsyghta classifies every finding as Measured, Simulated, Generated, Validated or Unavailable. So reports remain defensible and audit-ready.
               </p>
             </div>
             <div className="provenance-list reveal-stagger">
@@ -153,7 +153,7 @@ export default function HomePage() {
             </div>
             <div className="reveal-slide-left">
               <p>
-                Vorsyghta runs only on authorized scopes and lab networks. All actions are logged, scoped and human-approved — with no hidden attack controls in the UI.
+                Vorsyghta runs only on authorized scopes and lab networks. All actions are logged, scoped and human-approved. No hidden attack controls in the UI.
               </p>
               <ul className="check-list">
                 <li>Human approval for every exercise</li>
