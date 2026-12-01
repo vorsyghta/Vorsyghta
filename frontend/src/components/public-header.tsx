@@ -6,7 +6,7 @@ const navigation = [
   { href: "/#safety", label: "Safety" },
   { href: "/pricing", label: "Pricing" },
   {
-    href: "https://github.com/QuantmindSSI/Vorsyghta/tree/master/docs",
+    href: "https://docs.vorsyghta.io",
     label: "Docs",
   },
 ];
@@ -48,7 +48,9 @@ export function PublicHeader() {
           <nav aria-label="Mobile navigation">
             <NavigationLinks />
             <Link href="/sign-in">Sign in</Link>
-            <Link href="/start-trial">Start trial</Link>
+            <Link className="button button--small button--light" href="/start-trial">
+              Start trial
+            </Link>
           </nav>
         </details>
       </div>
