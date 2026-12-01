@@ -52,10 +52,6 @@ export default function HomePage() {
                   Request demo
                 </a>
               </div>
-              <div className="hero__links">
-                <a href="https://github.com/QuantmindSSI/Vorsyghta">View source on GitHub</a>
-                <a href="https://github.com/QuantmindSSI/Vorsyghta/tree/master/docs">Read documentation</a>
-              </div>
             </div>
 
             <aside className="evidence-contract" aria-label="Evidence contract">
@@ -81,7 +77,6 @@ export default function HomePage() {
             <span>Self-hostable</span>
             <span>Local model support</span>
             <span>MITRE ATT&amp;CK mapping</span>
-            <span>Open-core repository</span>
           </div>
         </section>
 

@@ -12,8 +12,7 @@ export function PublicFooter() {
         <nav aria-label="Footer navigation">
           <Link href="/pricing">Pricing</Link>
           <a href="mailto:commercial@vorsyghta.io">Request demo</a>
-          <a href="https://github.com/QuantmindSSI/Vorsyghta/tree/master/docs">Documentation</a>
-          <a href="https://github.com/QuantmindSSI/Vorsyghta">GitHub</a>
+          <a href="https://docs.vorsyghta.io">Documentation</a>
         </nav>
       </div>
     </footer>
