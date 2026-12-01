@@ -1355,18 +1355,11 @@ a:hover {
 }
 
 
-/* Brand moodboard crops */
-.principle-strip {
-  background-image: url('/backgrounds/principles-strip.jpg');
-  background-size: cover;
-  background-position: center;
-  position: relative;
-}
 .principle-strip::before {
   content: '';
   position: absolute;
   inset: 0;
-  background: rgba(255,122,26,0.12);
+  background: rgba(255,122,26,0.55);
 }
 .capability-section {
   background-image: url('/backgrounds/moodboard-grid.jpg');
@@ -1706,6 +1699,8 @@ td {
 
 /* Brand moodboard crops */
 .principle-strip {
+  background-color: var(--midnight);
+  color: var(--white);
   background-image: url('/backgrounds/principles-strip.jpg');
   background-size: cover;
   background-position: center;
@@ -1715,7 +1710,7 @@ td {
   content: '';
   position: absolute;
   inset: 0;
-  background: rgba(255,122,26,0.12);
+  background: rgba(255,122,26,0.55);
 }
 .capability-section {
   background-image: url('/backgrounds/moodboard-grid.jpg');
