@@ -6,7 +6,7 @@ const navigation = [
   { href: "/#safety", label: "Safety" },
   { href: "/pricing", label: "Pricing" },
   {
-    href: "https://docs.vorsyghta.io",
+    href: "https://vorsyghta.com/docs",
     label: "Docs",
   },
 ];

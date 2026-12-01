@@ -12,7 +12,7 @@ export function PublicFooter() {
         <nav aria-label="Footer navigation">
           <Link href="/pricing">Pricing</Link>
           <a href="mailto:commercial@vorsyghta.io">Request demo</a>
-          <a href="https://docs.vorsyghta.io">Documentation</a>
+          <a href="https://vorsyghta.com/docs">Documentation</a>
         </nav>
       </div>
     </footer>
