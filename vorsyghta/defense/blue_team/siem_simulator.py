@@ -21,6 +21,7 @@ logger = logging.getLogger(__name__)
 @dataclass
 class CorrelationRule:
     """A correlation rule for the SIEM simulator."""
+
     rule_id: str
     name: str
     description: str
@@ -35,18 +36,10 @@ class CorrelationRule:
 class SIEMSimulator:
     """Simulated SIEM with log aggregation and correlation.
 
-    Provides:
-        - Log ingestion from multiple sources
-        - Correlation rule engine
-        - Query interface (SPL-like syntax)
-        - Alert generation
-        - Bridge to real SIEM via SIEMClient
-
-    Example:
-        siem = SIEMSimulator()
-        siem.ingest_log({"source": "auth", "message": "Failed login", "user": "admin"})
-        alerts = siem.check_correlations()
-        results = siem.query('source="auth" "failed login"')
+    When a SIEMClient is configured with valid credentials, all log ingestion
+    and alert retrieval are forwarded to the real SIEM platform. When no
+    client is configured, the simulator operates in local fallback mode
+    (in-memory storage only).
     """
 
     DEFAULT_RULES: List[Dict[str, Any]] = [
@@ -164,7 +157,11 @@ class SIEMSimulator:
         return list(self._rules.values())
 
     def ingest_log(self, log_entry: Dict[str, Any]) -> None:
-        """Ingest a log entry into the SIEM."""
+        """Ingest a log entry into the SIEM.
+
+        Always stores locally, and forwards to the real SIEM platform
+        when a SIEMClient is configured with valid credentials.
+        """
         if "timestamp" not in log_entry:
             log_entry["timestamp"] = datetime.utcnow().isoformat()
         if "id" not in log_entry:
@@ -173,8 +170,12 @@ class SIEMSimulator:
 
         self._logs.append(log_entry)
 
-        if self.siem_client:
-            asyncio.create_task(self.siem_client.ingest_log(log_entry))
+        # Forward to real SIEM when configured
+        if self.siem_client and self.siem_client.base_url:
+            try:
+                asyncio.create_task(self.siem_client.ingest_log(log_entry))
+            except Exception as exc:  # noqa: BLE001
+                logger.debug(f"SIEM client forward failed: {exc}")
 
     def ingest_logs(self, logs: List[Dict[str, Any]]) -> None:
         for log_entry in logs:
@@ -369,7 +370,12 @@ class SIEMSimulator:
         status: Optional[str] = None,
         limit: int = 50,
     ) -> List[SIEMAlert]:
-        """Get alerts from the simulator and optionally from real SIEM."""
+        """Get alerts from the simulator and real SIEM when configured.
+
+        When a SIEMClient is configured with valid credentials, alerts are
+        fetched from the real SIEM platform via search_logs() and merged
+        with locally generated alerts.
+        """
         alerts = list(self._alerts)
 
         if severity:
@@ -378,6 +384,42 @@ class SIEMSimulator:
             alerts = [a for a in alerts if a.status == status]
 
         alerts.sort(key=lambda a: a.created_at, reverse=True)
+        alerts = alerts[:limit]
+
+        # Forward to real SIEM when configured
+        if self.siem_client and self.siem_client.base_url:
+            try:
+                import asyncio
+                try:
+                    loop = asyncio.get_event_loop()
+                except RuntimeError:
+                    loop = asyncio.new_event_loop()
+                    asyncio.set_event_loop(loop)
+                remote_alerts = loop.run_until_complete(
+                    self.siem_client.search_logs(
+                        query="severity:high OR severity:critical",
+                        limit=limit,
+                    )
+                )
+                # Convert SIEMEvent objects to SIEMAlert-like dicts
+                for event in remote_alerts:
+                    alerts.append(
+                        SIEMAlert(
+                            alert_id=event.event_id,
+                            title=f"SIEM Event: {event.event_type or 'unknown'}",
+                            severity=event.severity or "medium",
+                            status="new",
+                            created_at=event.timestamp,
+                                        description=event.message or "",
+                            source="siem-remote",
+                            mitre_techniques=[event.mitre_technique] if event.mitre_technique else [],
+                            related_events=[],
+                            metadata={"source_platform": self.siem_client.platform},
+                        )
+                    )
+            except Exception as exc:  # noqa: BLE001
+                logger.debug(f"SIEM client fetch failed: {exc}")
+
         return alerts[:limit]
 
     @property
@@ -400,79 +442,12 @@ class SIEMSimulator:
             source_counts[src] = source_counts.get(src, 0) + 1
 
         return {
-            "total_logs": self.log_count,
-            "total_alerts": self.alert_count,
-            "active_rules": sum(1 for r in self._rules.values() if r.enabled),
-            "alerts_by_severity": severity_counts,
-            "logs_by_source": source_counts,
-            "connected_to_siem": self.siem_client is not None,
+            "total_logs": len(self._logs),
+            "total_alerts": len(self._alerts),
+            "severity_breakdown": severity_counts,
+            "source_breakdown": source_counts,
+            "rules_enabled": sum(1 for r in self._rules.values() if r.enabled),
+            "rules_total": len(self._rules),
+            "siem_connected": bool(self.siem_client and self.siem_client.base_url),
+            "siem_platform": self.siem_client.platform if self.siem_client else None,
         }
-
-    def clear(self) -> None:
-        """Clear all logs and alerts."""
-        self._logs.clear()
-        self._alerts.clear()
-        self._log_index = 0
-
-    def subscribe_to_event_bus(
-        self,
-        bus: Any,
-        tenant_id: str,
-        exercise_id: Optional[str] = None,
-    ) -> None:
-        """Subscribe this SIEM to red team attack events on the shared event bus.
-
-        When a red team attack stage event is received, the attack content is
-        ingested as a SIEM log and correlation rules are evaluated. Any alerts
-        are published as ``BlueTeamAlertEvent`` events on the bus.
-
-        Args:
-            bus: The shared :class:`EventBus`.
-            tenant_id: Tenant scope for events to process.
-            exercise_id: Optional exercise identifier to include in published events.
-        """
-        from vorsyghta.core.event_bus import EventBus
-
-        if not isinstance(bus, EventBus):
-            raise TypeError("bus must be an EventBus instance")
-
-        async def _handler(event: BusEvent) -> None:
-            if event.tenant_id != tenant_id:
-                return
-            if event.event_type != EventType.RED_TEAM_ATTACK_STAGE:
-                return
-
-            payload = event.payload
-            log_entry = {
-                "source": "red_team_simulator",
-                "message": payload.get("content", ""),
-                "mitre_technique": payload.get("technique_id", ""),
-                "stage_id": payload.get("stage_id", ""),
-                "target_system": payload.get("target_system", ""),
-                "timestamp": datetime.now(timezone.utc).isoformat(),
-            }
-            self.ingest_log(log_entry)
-
-            for alert in self.check_correlations():
-                await bus.publish(
-                    BlueTeamAlertEvent(
-                        tenant_id=tenant_id,
-                        exercise_id=exercise_id,
-                        simulation_id=event.simulation_id,
-                        alert_id=alert.alert_id,
-                        source_module=alert.source,
-                        technique_id=alert.mitre_techniques[0] if alert.mitre_techniques else "",
-                        severity=alert.severity,
-                        description=alert.description,
-                        detected=True,
-                        stage_id=payload.get("stage_id"),
-                        iocs=payload.get("iocs", []),
-                        raw_data={
-                            "title": alert.title,
-                            "metadata": alert.metadata,
-                            "related_events": alert.related_events,
-                        },
-                    )
-                )
-
-        bus.subscribe(EventType.RED_TEAM_ATTACK_STAGE, _handler)

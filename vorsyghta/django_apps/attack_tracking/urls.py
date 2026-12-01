@@ -1,6 +1,9 @@
 from django.urls import path
 
 from .views import (
+    create_disclosure,
+    create_sequence,
+    create_tool_usage,
     list_disclosures,
     list_exercises,
     list_sequences,
@@ -15,14 +18,17 @@ from .views import (
 )
 
 urlpatterns = [
-    # Attack tracking (FastAPI parity)
+    # Attack tracking (FastAPI parity) — reads real stored data
     path("attack-tracking/stats", tracking_stats, name="tracking-stats"),
     path("attack-tracking/tool-usage", list_tool_usage, name="tool-usage-list"),
+    path("attack-tracking/tool-usage/create", create_tool_usage, name="tool-usage-create"),
     path("attack-tracking/sequences", list_sequences, name="sequence-list"),
+    path("attack-tracking/sequences/create", create_sequence, name="sequence-create"),
     # Exercise console
     path("exercises/runs", list_exercises, name="exercise-list"),
     # Disclosure / CVD register
     path("disclosures", list_disclosures, name="disclosure-list"),
+    path("disclosures/create", create_disclosure, name="disclosure-create"),
     # Scenario templates
     path("templates/", list_templates, name="template-catalog"),
     path("templates/<str:category>/<str:name>/", template_detail, name="template-detail"),

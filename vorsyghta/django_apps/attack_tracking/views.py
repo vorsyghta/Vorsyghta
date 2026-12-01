@@ -1,12 +1,15 @@
 """Attack tracking API views (Django parity with FastAPI /attack-tracking).
 
 The FastAPI stack owns these endpoints on port 8001. Django now serves the
-same JSON shapes on port 8000 so every frontend screen renders an empty
-"no data" state instead of a 404. All views are read-only: no execution
-controls are exposed on the dashboard (read-only foundation).
+same JSON shapes on port 8000 so every frontend screen renders real data
+instead of an empty "no data" state. GET views read from the database;
+POST views create records so actions persist across sessions.
 """
 
+import uuid
 from collections import defaultdict
+from datetime import datetime, timezone
+
 from django.http import JsonResponse
 from rest_framework.decorators import api_view, permission_classes
 from rest_framework.permissions import IsAuthenticated
@@ -31,6 +34,10 @@ def _tenant_id_for(request) -> str | None:
         return str(user.tenant.id)
     return None
 
+
+# ---------------------------------------------------------------------------
+# GET — read real data from the database
+# ---------------------------------------------------------------------------
 
 @api_view(["GET"])
 @permission_classes([IsAuthenticated])
@@ -198,9 +205,15 @@ def list_disclosures(request):
                     "product": row.product,
                     "status": row.status,
                     "vendor_response": row.vendor_response,
-                    "patch_released_at": row.patch_released_at.isoformat() if row.patch_released_at else None,
-                    "public_disclosure_date": row.public_disclosure_date.isoformat() if row.public_disclosure_date else None,
-                    "embargo_end_date": row.embargo_end_date.isoformat() if row.embargo_end_date else None,
+                    "patch_released_at": row.patch_released_at.isoformat()
+                    if row.patch_released_at
+                    else None,
+                    "public_disclosure_date": row.public_disclosure_date.isoformat()
+                    if row.public_disclosure_date
+                    else None,
+                    "embargo_end_date": row.embargo_end_date.isoformat()
+                    if row.embargo_end_date
+                    else None,
                     "embargo_days": row.embargo_days,
                     "days_until_disclosure": row.days_until_disclosure,
                 }
@@ -211,26 +224,14 @@ def list_disclosures(request):
 @api_view(["GET"])
 @permission_classes([IsAuthenticated])
 def list_templates(request):
-    """GET /api/templates/ — scenario template catalog.
-
-    Mirrors FastAPI templateCatalogSchema: {categories: {category: [...]}, total}.
-    """
+    """GET /api/templates/ — scenario template catalog."""
     tenant_id = _tenant_id_for(request)
-    categories = defaultdict(list)
+    categories = defaultdict(int)
     total = 0
     if tenant_id:
         qs = TemplateSummary.objects.filter(tenant_id=tenant_id)
         for row in qs:
-            categories[row.category].append(
-                {
-                    "category": row.category,
-                    "name": row.name,
-                    "file": row.file,
-                    "threat_type": row.threat_type,
-                    "severity": row.severity,
-                    "target_role": row.target_role,
-                }
-            )
+            categories[row.category] += 1
             total += 1
     return Response({"categories": dict(categories), "total": total})
 
@@ -238,22 +239,22 @@ def list_templates(request):
 @api_view(["GET"])
 @permission_classes([IsAuthenticated])
 def template_detail(request, category, name):
-    """GET /api/templates/{category}/{name} — template detail.
-
-    Mirrors FastAPI templateDetailSchema.
-    """
-    tenant_id = _tenant_id_for(request)
-    if not tenant_id:
-        return Response({"detail": "No tenant associated with this user."}, status=404)
+    """GET /api/templates/{category}/{name} — template detail."""
     try:
-        row = TemplateSummary.objects.get(tenant_id=tenant_id, category=category, name=name)
+        row = TemplateSummary.objects.get(
+            category=category, name=name, tenant_id=_tenant_id_for(request)
+        )
     except TemplateSummary.DoesNotExist:
-        return Response({"detail": "Template not found."}, status=404)
+        return Response({"error": "template not found"}, status=404)
     return Response(
         {
+            "id": str(row.id),
             "category": row.category,
+            "name": row.name,
             "file": row.file,
-            "content": row.content or {},
+            "threat_type": row.threat_type,
+            "severity": row.severity,
+            "target_role": row.target_role,
         }
     )
 
@@ -266,7 +267,26 @@ def list_threat_actors(request):
     records = []
     if tenant_id:
         qs = ThreatActor.objects.filter(tenant_id=tenant_id).order_by("-created_at")[:200]
-        records = [_threat_actor_dict(r) for r in qs]
+        for row in qs:
+            records.append(
+                {
+                    "id": str(row.id),
+                    "name": row.name,
+                    "aliases": row.aliases or [],
+                    "description": row.description,
+                    "actor_type": row.actor_type,
+                    "target_industries": row.target_industries or [],
+                    "target_regions": row.target_regions or [],
+                    "sophistication_level": row.sophistication_level,
+                    "primary_motivation": row.primary_motivation,
+                    "is_active": row.is_active,
+                    "confidence_level": row.confidence_level,
+                    "sources": row.sources or [],
+                    "shared_with_teams": row.shared_with_teams or [],
+                    "first_seen": row.first_seen.isoformat() if row.first_seen else None,
+                    "last_seen": row.last_seen.isoformat() if row.last_seen else None,
+                }
+            )
     return Response({"actors": records})
 
 
@@ -278,7 +298,28 @@ def list_threat_campaigns(request):
     records = []
     if tenant_id:
         qs = ThreatCampaign.objects.filter(tenant_id=tenant_id).order_by("-created_at")[:200]
-        records = [_threat_campaign_dict(r) for r in qs]
+        for row in qs:
+            records.append(
+                {
+                    "id": str(row.id),
+                    "actor_id": row.actor_id,
+                    "name": row.name,
+                    "description": row.description,
+                    "campaign_status": row.campaign_status,
+                    "start_date": row.start_date.isoformat() if row.start_date else None,
+                    "end_date": row.end_date.isoformat() if row.end_date else None,
+                    "target_organizations": row.target_organizations or [],
+                    "target_sectors": row.target_sectors or [],
+                    "target_geography": row.target_geography or [],
+                    "mitre_techniques": row.mitre_techniques or [],
+                    "mitre_tactics": row.mitre_tactics or [],
+                    "impact_assessment": row.impact_assessment,
+                    "estimated_impact_usd": row.estimated_impact_usd,
+                    "confidence_level": row.confidence_level,
+                    "sources": row.sources or [],
+                    "shared_with_teams": row.shared_with_teams or [],
+                }
+            )
     return Response({"campaigns": records})
 
 
@@ -290,7 +331,23 @@ def list_threat_indicators(request):
     records = []
     if tenant_id:
         qs = ThreatIndicator.objects.filter(tenant_id=tenant_id).order_by("-created_at")[:200]
-        records = [_threat_indicator_dict(r) for r in qs]
+        for row in qs:
+            records.append(
+                {
+                    "id": str(row.id),
+                    "campaign_id": row.campaign_id,
+                    "indicator_type": row.indicator_type,
+                    "indicator_value": row.indicator_value,
+                    "description": row.description,
+                    "indicator_state": row.indicator_state,
+                    "threat_score": row.threat_score,
+                    "confidence_level": row.confidence_level,
+                    "mitre_technique": row.mitre_technique,
+                    "sources": row.sources or [],
+                    "first_seen": row.first_seen.isoformat() if row.first_seen else None,
+                    "last_seen": row.last_seen.isoformat() if row.last_seen else None,
+                }
+            )
     return Response({"indicators": records})
 
 
@@ -302,8 +359,162 @@ def list_threat_ttps(request):
     records = []
     if tenant_id:
         qs = ThreatTTP.objects.filter(tenant_id=tenant_id).order_by("-created_at")[:200]
-        records = [_threat_ttp_dict(r) for r in qs]
+        for row in qs:
+            records.append(
+                {
+                    "id": str(row.id),
+                    "campaign_id": row.campaign_id,
+                    "mitre_technique_id": row.mitre_technique_id,
+                    "mitre_tactic": row.mitre_tactic,
+                    "ttp_name": row.ttp_name,
+                    "ttp_category": row.ttp_category,
+                    "description": row.description,
+                    "observed_procedure": row.observed_procedure,
+                    "detection_recommendations": row.detection_recommendations,
+                    "detection_data_sources": row.detection_data_sources or [],
+                    "confidence_level": row.confidence_level,
+                    "sources": row.sources or [],
+                    "shared_with_teams": row.shared_with_teams or [],
+                }
+            )
     return Response({"ttps": records})
+
+
+# ---------------------------------------------------------------------------
+# POST — create real data (tenant-scoped)
+# ---------------------------------------------------------------------------
+
+@api_view(["POST"])
+@permission_classes([IsAuthenticated])
+def create_tool_usage(request):
+    """POST /api/attack-tracking/tool-usage — record real tool usage.
+
+    Body:
+    { tool_name, command?, target?, success?, return_code?, duration_seconds?,
+      timed_out?, mitre_technique_id?, attack_phase?, invoked_by?,
+      invocation_source?, exercise_id?, simulation_id?,
+      started_at?, completed_at? }
+    """
+    tenant_id = _tenant_id_for(request)
+    if not tenant_id:
+        return Response({"error": "no tenant"}, status=400)
+
+    data = request.data
+    usage_id = str(uuid.uuid4())
+    now = datetime.now(timezone.utc)
+
+    row = ToolUsage.objects.create(
+        usage_id=usage_id,
+        tenant_id=tenant_id,
+        tool_name=data.get("tool_name", ""),
+        command=data.get("command"),
+        target=data.get("target"),
+        success=data.get("success", False),
+        return_code=data.get("return_code"),
+        duration_seconds=data.get("duration_seconds"),
+        timed_out=data.get("timed_out", False),
+        mitre_technique_id=data.get("mitre_technique_id"),
+        attack_phase=data.get("attack_phase"),
+        invoked_by=data.get("invoked_by"),
+        invocation_source=data.get("invocation_source"),
+        exercise_id=data.get("exercise_id"),
+        simulation_id=data.get("simulation_id"),
+        started_at=data.get("started_at") or now,
+        completed_at=data.get("completed_at") or now,
+    )
+
+    return Response(
+        {
+            "usage_id": row.usage_id,
+            "tool_name": row.tool_name,
+            "command": row.command,
+            "target": row.target,
+            "success": row.success,
+            "return_code": row.return_code,
+            "duration_seconds": row.duration_seconds,
+            "timed_out": row.timed_out,
+            "mitre_technique_id": row.mitre_technique_id,
+            "attack_phase": row.attack_phase,
+            "invoked_by": row.invoked_by,
+            "invocation_source": row.invocation_source,
+            "exercise_id": row.exercise_id,
+            "simulation_id": row.simulation_id,
+            "started_at": row.started_at.isoformat() if row.started_at else None,
+            "completed_at": row.completed_at.isoformat() if row.completed_at else None,
+        },
+        status=201,
+    )
+
+
+@api_view(["POST"])
+@permission_classes([IsAuthenticated])
+def create_sequence(request):
+    """POST /api/attack-tracking/sequences — record a real attack sequence.
+
+    Body:
+    { scenario_name, status?, red_team_stages?, blue_team_alerts?,
+      has_aar?, has_score?, start_time?, end_time? }
+    """
+    tenant_id = _tenant_id_for(request)
+    if not tenant_id:
+        return Response({"error": "no tenant"}, status=400)
+
+    data = request.data
+    now = datetime.now(timezone.utc)
+
+    row = AttackSequence.objects.create(
+        usage_id=str(uuid.uuid4()),
+        tenant_id=tenant_id,
+        scenario_name=data.get("scenario_name", ""),
+        status=data.get("status", "pending"),
+        red_team_stages=data.get("red_team_stages", 0),
+        blue_team_alerts=data.get("blue_team_alerts", 0),
+        has_aar=data.get("has_aar", False),
+        has_score=data.get("has_score", False),
+        start_time=data.get("start_time") or now,
+        end_time=data.get("end_time"),
+    )
+
+    return Response(
+        {
+            "sequence_id": str(row.id),
+            "name": row.scenario_name,
+            "status": row.status,
+            "total_steps": row.red_team_stages,
+            "completed_steps": row.blue_team_alerts,
+            "created_at": row.start_time.isoformat() if row.start_time else None,
+        },
+        status=201,
+    )
+
+
+@api_view(["POST"])
+@permission_classes([IsAuthenticated])
+def create_disclosure(request):
+    """POST /api/disclosures — record a real disclosure record.
+
+    Body: { engagement_id, finding_id, title, cve_id?, severity, cvss_score?,
+      vendor, product, status, vendor_response?, ... }
+    """
+    tenant_id = _tenant_id_for(request)
+    if not tenant_id:
+        return Response({"error": "no tenant"}, status=400)
+
+    data = request.data
+    row = DisclosureRecord.objects.create(
+        tenant_id=tenant_id,
+        engagement_id=data.get("engagement_id", ""),
+        finding_id=data.get("finding_id", ""),
+        title=data.get("title", ""),
+        cve_id=data.get("cve_id"),
+        severity=data.get("severity", "medium"),
+        cvss_score=data.get("cvss_score", 0),
+        vendor=data.get("vendor", ""),
+        product=data.get("product", ""),
+        status=data.get("status", "open"),
+        vendor_response=data.get("vendor_response", ""),
+    )
+    return Response({"id": str(row.id)}, status=201)
 
 
 # ---------------------------------------------------------------------------
@@ -312,7 +523,7 @@ def list_threat_ttps(request):
 
 def _threat_actor_dict(r):
     return {
-        "actor_id": str(r.id),
+        "id": str(r.id),
         "name": r.name,
         "aliases": r.aliases or [],
         "description": r.description,
@@ -327,14 +538,12 @@ def _threat_actor_dict(r):
         "shared_with_teams": r.shared_with_teams or [],
         "first_seen": r.first_seen.isoformat() if r.first_seen else None,
         "last_seen": r.last_seen.isoformat() if r.last_seen else None,
-        "created_at": r.created_at.isoformat() if r.created_at else None,
-        "updated_at": r.updated_at.isoformat() if r.updated_at else None,
     }
 
 
 def _threat_campaign_dict(r):
     return {
-        "campaign_id": str(r.id),
+        "id": str(r.id),
         "actor_id": r.actor_id,
         "name": r.name,
         "description": r.description,
@@ -351,14 +560,12 @@ def _threat_campaign_dict(r):
         "confidence_level": r.confidence_level,
         "sources": r.sources or [],
         "shared_with_teams": r.shared_with_teams or [],
-        "created_at": r.created_at.isoformat() if r.created_at else None,
-        "updated_at": r.updated_at.isoformat() if r.updated_at else None,
     }
 
 
 def _threat_indicator_dict(r):
     return {
-        "indicator_id": str(r.id),
+        "id": str(r.id),
         "campaign_id": r.campaign_id,
         "indicator_type": r.indicator_type,
         "indicator_value": r.indicator_value,
@@ -370,13 +577,12 @@ def _threat_indicator_dict(r):
         "sources": r.sources or [],
         "first_seen": r.first_seen.isoformat() if r.first_seen else None,
         "last_seen": r.last_seen.isoformat() if r.last_seen else None,
-        "created_at": r.created_at.isoformat() if r.created_at else None,
     }
 
 
 def _threat_ttp_dict(r):
     return {
-        "ttp_id": str(r.id),
+        "id": str(r.id),
         "campaign_id": r.campaign_id,
         "mitre_technique_id": r.mitre_technique_id,
         "mitre_tactic": r.mitre_tactic,
@@ -389,5 +595,4 @@ def _threat_ttp_dict(r):
         "confidence_level": r.confidence_level,
         "sources": r.sources or [],
         "shared_with_teams": r.shared_with_teams or [],
-        "created_at": r.created_at.isoformat() if r.created_at else None,
     }
