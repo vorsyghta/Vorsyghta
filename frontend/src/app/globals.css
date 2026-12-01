@@ -418,6 +418,7 @@ a:hover {
 .hero h1 {
   max-width: 900px;
   font-size: clamp(3.5rem, 7.7vw, 7.2rem);
+  color: var(--white);
 }
 
 .hero mark {
@@ -432,7 +433,7 @@ a:hover {
 .hero__lead {
   max-width: 670px;
   margin: 2rem 0;
-  color: var(--muted-dark);
+  color: var(--white);
   font-size: clamp(1.05rem, 2vw, 1.3rem);
   line-height: 1.65;
 }
