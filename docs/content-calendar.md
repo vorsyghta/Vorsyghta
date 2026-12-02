@@ -148,11 +148,36 @@ Slide 7: CTA.
 
 ## 7. Measurement & KPIs (per month)
 
-- LinkedIn: impressions, engagement rate, CTA clicks (trial/demo requests)
-- X: impressions, profile visits, link clicks to repo/docs
-- GitHub: stars, fork, discussion participation, issue volume
-- Dev.to: reads, comments, referral traffic to vorsyghta repo
-- Quality gate: every reported metric must carry a provenance tag; do not report vanity numbers as proof of security effectiveness.
+### LinkedIn
+- Impressions: reach of content in LinkedIn feed
+- Engagement rate: (likes + comments + shares) / impressions
+- CTA clicks: trial requests, demo requests, repo visits
+- Quality gate: provenance tag on every reported metric
+
+### X (Twitter)
+- Impressions: total tweet reach
+- Profile visits: users who visited Vorsyghta profile
+- Link clicks: to repository, documentation, trial sign-up
+- Quality gate: provenance tag on every reported metric
+
+### GitHub
+- Stars: repository stars gained
+- Forks: repository forks created
+- Discussion participation: active thread involvement
+- Issue volume: bug reports, feature requests
+- Quality gate: provenance tag on every reported metric
+
+### Dev.to
+- Reads: article reads from Dev.to platform
+- Comments: reader comments and discussions
+- Referral traffic: visitors redirected to vorsyghta repository
+- Quality gate: provenance tag on every reported metric
+
+### Quality Gate (ALL platforms)
+- Every reported metric must carry a provenance tag: [Measured], [Simulated], [Generated], [Validated], or [Unavailable]
+- Do not report vanity numbers as proof of security effectiveness
+- Monthly review: compare actuals vs. targets, adjust strategy
+- Cross-reference with SOC 2, ISO 27001 audit metrics where applicable.
 
 ---
 
@@ -179,6 +204,19 @@ Slide 7: CTA.
 - [ ] Platform-specific length respected (LinkedIn ~100–300 words; X ≤280 per tweet)
 
 ---
+
+
+
+### Cryptocurrency Content Guidelines (NEW)
+
+Given the new "cryptocurrency" pillar of Vorsyghta's quantum threat module, ensure:
+
+- [ ] Cryptocurrency algorithm references use the new `CryptoCurrencyType` enum (BITCOIN_ECDSA, ETHEREUM_SECP256K1, etc.)
+- [ ] Any quantum risk assessment for crypto currencies carries `[Measured]` provenance from actual scanner output, not generated speculation
+- [ ] Quantum vulnerability claims about cryptocurrency consensus mechanisms reference NIST PQC standards (CRYSTALS-Kyber, CRYSTALS-Dilithium, etc.)
+- [ ] Mixed crypto/TLS hybrid validation references the `HybridCryptoValidator` output
+- [ ] Timeline simulator Y2Q estimates for cryptocurrency risk are based on actual quantum hardware progress data, not speculation
+- [ ] Cryptocurrency migration items in the PQC migration planner reference the correct `CryptoCurrencyType`
 
 **Maintained by:** Product & Brand  
 **Next review:** 2026-12-08 (aligns with brand identity review)  
