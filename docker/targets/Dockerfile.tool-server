@@ -1,9 +1,8 @@
 # ================================
-# Vorsyghta Sandbox Tool Server — Working Kali Base
+# Vorsyghta Sandbox Tool Server — Minimal Kali Base
 # ================================
-# Base: kalilinux/kali-rolling (100+ tools pre-installed)
-# Just adds Python venv + FastAPI server
-# This is the LAST KNOWN WORKING version
+# Base: kalilinux/kali-rolling (has most tools pre-installed)
+# Just ensures Python venv + FastAPI server
 #
 # Build:
 #   docker build -t vorsyghta-tool-server -f docker/targets/Dockerfile.tool-server docker/targets/
@@ -15,19 +14,17 @@
 FROM kalilinux/kali-rolling
 
 LABEL maintainer="Vorsyghta Team"
-LABEL description="Vorsyghta sandbox tool server — 100+ offensive tools (sanctioned targets only)"
+LABEL description="Vorsyghta sandbox tool server — essential offensive tools (sanctioned targets only)"
 
 # ---- Prevent interactive prompts during build ---------------------------------
 ENV DEBIAN_FRONTEND=noninteractive
 ENV DEBCONF_NONINTERACTIVE_SEEN=true
 
-# ---- Install Python venv and curl/wget for health checks --------------------
+# ---- Install only Python venv (Kali already has most tools) --------------------
 RUN apt-get update && apt-get install -y --no-install-recommends \
         python3 \
         python3-pip \
         python3-venv \
-        curl \
-        wget \
     && rm -rf /var/lib/apt/lists/*
 
 # ---- Python tool server runtime (in venv) ------------------------------------

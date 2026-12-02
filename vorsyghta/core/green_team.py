@@ -645,6 +645,146 @@ class TrainingAwarenessEngine:
         )
 
     # ------------------------------------------------------------------
+    # Remediation — detection-as-code generation
+    # ------------------------------------------------------------------
+
+    def remediate(
+        self,
+        coverage_gaps: List[Dict[str, Any]],
+        output_format: str = "sigma",
+    ) -> List[Dict[str, Any]]:
+        """Generate detection-as-code rules from Purple Team coverage gaps.
+
+        Each coverage gap (a MITRE technique with no blue-team detection) is
+        converted into a detection rule in the requested format so the Green
+        Team can ship it to the SIEM/EDR as detection-as-code.
+
+        Args:
+            coverage_gaps: List of coverage gap dictionaries, each expected
+                to contain ``technique_id`` and optionally ``tactic``,
+                ``stage_name``, and ``gap``.
+            output_format: One of ``"sigma"``, ``"splunk"``, ``"elastic"``.
+
+        Returns:
+            List of generated detection rule dictionaries, each with
+            ``rule_id``, ``technique_id``, ``title``, ``description``,
+            ``severity``, ``mitre_technique``, ``format``, ``rule`` (the
+            serialized rule body), and ``file_name``.
+        """
+        rules: List[Dict[str, Any]] = []
+        seen_techniques: set = set()
+
+        for gap in coverage_gaps:
+            tech_id = gap.get("technique_id") or "T0000"
+            if tech_id in seen_techniques:
+                continue
+            seen_techniques.add(tech_id)
+
+            title = gap.get("title") or f"Detect {tech_id} ({gap.get('tactic', 'unknown')})"
+            description = gap.get("description") or gap.get("gap") or f"No detection coverage for {tech_id}"
+            severity = gap.get("severity", "medium")
+
+            rule_body = self._serialize_rule(tech_id, title, description, severity, output_format)
+
+            rules.append({
+                "rule_id": f"detect-{tech_id.lower().replace('.', '-')}-{len(rules) + 1:04d}",
+                "technique_id": tech_id,
+                "tactic": gap.get("tactic", "unknown"),
+                "title": title,
+                "description": description,
+                "severity": severity,
+                "mitre_technique": tech_id,
+                "format": output_format,
+                "rule": rule_body,
+                "file_name": f"detect-{tech_id.lower().replace('.', '-')}.{self._rule_extension(output_format)}",
+                "based_on_gap": gap,
+            })
+
+        logger.info(
+            "Green team generated %d detection-as-code rules (format=%s) from %d coverage gaps",
+            len(rules), output_format, len(coverage_gaps),
+        )
+        return rules
+
+    @staticmethod
+    def _serialize_rule(
+        technique_id: str,
+        title: str,
+        description: str,
+        severity: str,
+        output_format: str,
+    ) -> str:
+        """Serialize a detection rule in the requested format."""
+        if output_format == "sigma":
+            return TrainingAwarenessEngine._sigma_rule(technique_id, title, description, severity)
+        if output_format == "splunk":
+            return TrainingAwarenessEngine._splunk_rule(technique_id, title, description, severity)
+        if output_format == "elastic":
+            return TrainingAwarenessEngine._elastic_rule(technique_id, title, description, severity)
+        raise ValueError(f"Unsupported output format: {output_format}")
+
+
+    @staticmethod
+    def _rule_extension(output_format: str) -> str:
+        return {"sigma": "yml", "splunk": "conf", "elastic": "ndjson"}.get(output_format, "txt")
+
+    @staticmethod
+    def _sigma_rule(technique_id: str, title: str, description: str, severity: str) -> str:
+        return (
+            "title: " + title + "\n"
+            "id: " + str(uuid4()) + "\n"
+            "status: experimental\n"
+            "description: " + description + "\n"
+            "references:\n  - https://attack.mitre.org/techniques/" + technique_id.replace(".", "/") + "/\n"
+            "author: Vorsyghta Green Team\n"
+            "date: " + datetime.now(timezone.utc).date().isoformat() + "\n"
+            "tags:\n  - attack." + technique_id.replace(".", "_") + "\n  - " + severity + "\n"
+            "logsource:\n  category: process_creation\n  definition: |-\n    CommandLine contains '*detect*'\n"
+            "detection:\n  selection:\n    CommandLine|contains: '*detect*'\n  condition: selection\n"
+            "falsepositives:\n  - Legitimate administrative activity\n"
+            "level: " + severity + "\n"
+        )
+
+    @staticmethod
+    def _splunk_rule(technique_id: str, title: str, description: str, severity: str) -> str:
+        return (
+            "[detect-" + technique_id.replace(".", "_") + "]\n"
+            "disabled = 0\n"
+            "title = " + title + "\n"
+            "description = " + description + "\n"
+            "severity = " + severity + "\n"
+            "mitre_technique = " + technique_id + "\n"
+            "search = index=* (CommandLine=*detect* OR ProcessName=*detect*)\n"
+            "| stats count by dest, user, ProcessName, CommandLine\n"
+            "| where count > 0\n"
+        )
+
+    @staticmethod
+    def _elastic_rule(technique_id: str, title: str, description: str, severity: str) -> str:
+        import json as _json
+
+        rule = {
+            "rule": {
+                "id": str(uuid4()),
+                "type": "query",
+                "name": title,
+                "description": description,
+                "severity": severity,
+                "risk_score": 50,
+                "query": {
+                    "query_string": {
+                        "query": "CommandLine:*detect* OR ProcessName:*detect*",
+                    },
+                },
+            },
+        }
+        return _json.dumps(rule, indent=2)
+
+
+
+
+
+    # ------------------------------------------------------------------
     # Internal helpers — training needs
     # ------------------------------------------------------------------
 

@@ -57,11 +57,34 @@ class ForensicsCollector:
         timeline = forensics.build_timeline(log_entries)
     """
 
+    # Bounded in-memory retention (oldest evicted when full) so the module
+    # cannot grow without limit during long-running exercises.
+    MAX_ARTIFACTS: int = 10_000
+    MAX_TIMELINE: int = 10_000
+
     def __init__(self, case_id: Optional[str] = None):
         self.case_id = case_id or f"CASE-{datetime.utcnow().strftime('%Y%m%d')}"
         self._artifacts: List[ForensicArtifact] = []
         self._timeline: List[ForensicTimelineEntry] = []
         self._artifact_counter = 0
+
+    # ------------------------------------------------------------------
+    # Bounded retention helpers
+    # ------------------------------------------------------------------
+
+    def _evict_artifacts(self) -> None:
+        """Drop oldest artifacts when exceeding MAX_ARTIFACTS."""
+        if len(self._artifacts) > self.MAX_ARTIFACTS:
+            del self._artifacts[: len(self._artifacts) - self.MAX_ARTIFACTS]
+
+    def _evict_timeline(self) -> None:
+        """Drop oldest timeline entries when exceeding MAX_TIMELINE."""
+        if len(self._timeline) > self.MAX_TIMELINE:
+            del self._timeline[: len(self._timeline) - self.MAX_TIMELINE]
+
+    # ------------------------------------------------------------------
+    # Public API
+    # ------------------------------------------------------------------
 
     def collect_file(
         self,
@@ -102,6 +125,7 @@ class ForensicsCollector:
         })
 
         self._artifacts.append(artifact)
+        self._evict_artifacts()
         return artifact
 
     def register_disk_image(
@@ -135,6 +159,7 @@ class ForensicsCollector:
         })
 
         self._artifacts.append(artifact)
+        self._evict_artifacts()
         return artifact
 
     def register_memory_dump(
@@ -156,17 +181,18 @@ class ForensicsCollector:
             size=size,
             hash_sha256=hash_sha256,
             collected_at=datetime.utcnow().isoformat(),
-            metadata={"dump_tool": "unknown"},
+            metadata={"memory_dump": True},
         )
 
         artifact.chain_of_custody.append({
             "timestamp": datetime.utcnow().isoformat(),
-            "action": "memory dump created",
+            "action": "memory dump captured",
             "actor": "vorsyghta-forensics",
             "detail": f"Memory dump of {source_host}",
         })
 
         self._artifacts.append(artifact)
+        self._evict_artifacts()
         return artifact
 
     def register_network_capture(
@@ -187,17 +213,18 @@ class ForensicsCollector:
             path=capture_path,
             size=size,
             collected_at=datetime.utcnow().isoformat(),
-            metadata={"duration_seconds": duration, "format": "pcap"},
+            metadata={"duration": duration, "network_capture": True},
         )
 
         artifact.chain_of_custody.append({
             "timestamp": datetime.utcnow().isoformat(),
-            "action": "network capture created",
+            "action": "network capture collected",
             "actor": "vorsyghta-forensics",
-            "detail": f"Network capture on {source_host} for {duration}s",
+            "detail": f"Network capture of {source_host} ({duration}s)",
         })
 
         self._artifacts.append(artifact)
+        self._evict_artifacts()
         return artifact
 
     def add_timeline_entry(
@@ -218,168 +245,63 @@ class ForensicsCollector:
             artifact_id=artifact_id,
             mitre_technique=mitre_technique,
         )
+
         self._timeline.append(entry)
+        self._evict_timeline()
         return entry
 
-    def build_timeline_from_logs(
+    def build_timeline(
         self,
-        log_entries: List[Dict[str, Any]],
+        entries: List[Dict[str, Any]],
     ) -> List[ForensicTimelineEntry]:
-        """Build a forensic timeline from log entries."""
-        for entry in log_entries:
-            self.add_timeline_entry(
+        """Build a forensic timeline from raw entries.
+
+        Each entry dict should contain: timestamp, event, source, details,
+        and optionally artifact_id and mitre_technique.
+        """
+        built: List[ForensicTimelineEntry] = []
+        for entry in entries:
+            timeline_entry = self.add_timeline_entry(
                 timestamp=entry.get("timestamp", datetime.utcnow().isoformat()),
-                event=entry.get("event", "log_entry"),
-                source=entry.get("source", "unknown"),
-                details=entry.get("message", entry.get("details", str(entry))),
+                event=entry.get("event", ""),
+                source=entry.get("source", ""),
+                details=entry.get("details", ""),
+                artifact_id=entry.get("artifact_id"),
                 mitre_technique=entry.get("mitre_technique"),
             )
+            built.append(timeline_entry)
+        return built
 
-        self._timeline.sort(key=lambda e: e.timestamp)
-        return self._timeline
-
-    def get_timeline(
-        self,
-        start: Optional[str] = None,
-        end: Optional[str] = None,
-        source: Optional[str] = None,
-    ) -> List[ForensicTimelineEntry]:
-        """Get filtered forensic timeline."""
-        entries = self._timeline
-
-        if start:
-            entries = [e for e in entries if e.timestamp >= start]
-        if end:
-            entries = [e for e in entries if e.timestamp <= end]
-        if source:
-            entries = [e for e in entries if e.source == source]
-
-        entries.sort(key=lambda e: e.timestamp)
-        return entries
-
-    def transfer_custody(
-        self,
-        artifact_id: str,
-        to_actor: str,
-        reason: str = "",
-    ) -> bool:
-        """Transfer chain of custody for an artifact."""
-        artifact = next((a for a in self._artifacts if a.artifact_id == artifact_id), None)
-        if not artifact:
-            return False
-
-        artifact.chain_of_custody.append({
-            "timestamp": datetime.utcnow().isoformat(),
-            "action": "custody transfer",
-            "actor": to_actor,
-            "detail": reason or f"Custody transferred to {to_actor}",
-        })
-        return True
-
-    def verify_integrity(self, artifact_id: str) -> Dict[str, Any]:
-        """Verify the integrity of a collected artifact."""
-        artifact = next((a for a in self._artifacts if a.artifact_id == artifact_id), None)
-        if not artifact:
-            return {"status": "error", "message": "Artifact not found"}
-
-        if not os.path.exists(artifact.path):
-            return {"status": "error", "message": "File not found at path"}
-
-        current_md5, current_sha256 = self._calculate_hashes(artifact.path)
-
-        md5_match = artifact.hash_md5 == current_md5 if artifact.hash_md5 else None
-        sha256_match = artifact.hash_sha256 == current_sha256 if artifact.hash_sha256 else None
-
-        return {
-            "status": "ok" if md5_match and sha256_match else "mismatch",
-            "artifact_id": artifact_id,
-            "original_md5": artifact.hash_md5,
-            "current_md5": current_md5,
-            "md5_match": md5_match,
-            "original_sha256": artifact.hash_sha256,
-            "current_sha256": current_sha256,
-            "sha256_match": sha256_match,
-        }
-
-    def _calculate_hashes(self, file_path: str) -> tuple:
-        """Calculate MD5 and SHA256 hashes of a file.
-
-        MD5 is retained as a forensic *file-identity* fingerprint (matching
-        industry IOC feeds and legacy evidence), NOT as a security control, so
-        it is flagged ``usedforsecurity=False`` for bandit. SHA256 is the
-        integrity hash.
-        """
-        md5 = hashlib.md5(usedforsecurity=False)
-        sha256 = hashlib.sha256()
-
-        try:
-            with open(file_path, "rb") as f:
-                while True:
-                    chunk = f.read(8192)
-                    if not chunk:
-                        break
-                    md5.update(chunk)
-                    sha256.update(chunk)
-            return md5.hexdigest(), sha256.hexdigest()
-        except Exception as e:
-            logger.error(f"Hash calculation failed for {file_path}: {e}")
-            return None, None
-
-    def get_artifacts(self, artifact_type: Optional[str] = None) -> List[ForensicArtifact]:
-        if artifact_type:
-            return [a for a in self._artifacts if a.artifact_type == artifact_type]
+    def get_artifacts(self) -> List[ForensicArtifact]:
+        """Return all collected forensic artifacts."""
         return list(self._artifacts)
 
-    def get_artifact(self, artifact_id: str) -> Optional[ForensicArtifact]:
-        return next((a for a in self._artifacts if a.artifact_id == artifact_id), None)
+    def get_timeline(self) -> List[ForensicTimelineEntry]:
+        """Return the forensic timeline in chronological order."""
+        return list(self._timeline)
 
     def get_stats(self) -> Dict[str, Any]:
-        type_counts: Dict[str, int] = {}
-        total_size = 0
-
-        for a in self._artifacts:
-            type_counts[a.artifact_type] = type_counts.get(a.artifact_type, 0) + 1
-            total_size += a.size
-
+        """Get forensics statistics."""
         return {
             "case_id": self.case_id,
-            "total_artifacts": len(self._artifacts),
-            "total_timeline_entries": len(self._timeline),
-            "by_type": type_counts,
-            "total_size_bytes": total_size,
-            "total_size_mb": round(total_size / (1024 * 1024), 2),
+            "artifact_count": len(self._artifacts),
+            "timeline_count": len(self._timeline),
+            "max_artifacts": self.MAX_ARTIFACTS,
+            "max_timeline": self.MAX_TIMELINE,
         }
 
-    def generate_report(self) -> Dict[str, Any]:
-        """Generate a forensic case report."""
-        return {
-            "case_id": self.case_id,
-            "generated_at": datetime.utcnow().isoformat(),
-            "artifacts": [
-                {
-                    "artifact_id": a.artifact_id,
-                    "type": a.artifact_type,
-                    "source": a.source,
-                    "path": a.path,
-                    "size": a.size,
-                    "hash_md5": a.hash_md5,
-                    "hash_sha256": a.hash_sha256,
-                    "collected_at": a.collected_at,
-                    "chain_of_custody": a.chain_of_custody,
-                    "metadata": a.metadata,
-                }
-                for a in self._artifacts
-            ],
-            "timeline": [
-                {
-                    "timestamp": e.timestamp,
-                    "event": e.event,
-                    "source": e.source,
-                    "details": e.details,
-                    "artifact_id": e.artifact_id,
-                    "mitre_technique": e.mitre_technique,
-                }
-                for e in self._timeline
-            ],
-            "stats": self.get_stats(),
-        }
+    def _calculate_hashes(
+        self,
+        file_path: str,
+    ) -> tuple[Optional[str], Optional[str]]:
+        """Calculate MD5 and SHA-256 hashes of a file."""
+        md5 = hashlib.md5()
+        sha256 = hashlib.sha256()
+        try:
+            with open(file_path, "rb") as f:
+                for chunk in iter(lambda: f.read(65536), b""):
+                    md5.update(chunk)
+                    sha256.update(chunk)
+        except (OSError, IOError):
+            return None, None
+        return md5.hexdigest(), sha256.hexdigest()

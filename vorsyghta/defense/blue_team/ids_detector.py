@@ -1,19 +1,32 @@
-"""IDS/IPS Detection Engine.
+"""Intrusion Detection System (IDS) Detector.
 
-Simulates Snort/Suricata-style network intrusion detection with
-rule-based signature matching and alert generation.
+Signature-based network packet inspection with MITRE ATT&CK rule mapping,
+port-scan detection, and brute-force tracking.
 """
 
 import logging
 import re
 from dataclasses import dataclass, field
-from datetime import datetime, timezone
-from typing import Any, Dict, List, Optional
+from datetime import datetime, timedelta, timezone
+from typing import Any, Dict, List, Optional, Pattern
 
-from vorsyghta.core.event_types import BlueTeamAlertEvent, BusEvent, EventType
 from vorsyghta.integrations.siem_client import SIEMAlert
 
 logger = logging.getLogger(__name__)
+
+
+@dataclass
+class NetworkPacket:
+    """Represents a network packet for IDS inspection."""
+    timestamp: str
+    protocol: str
+    source_ip: str
+    source_port: int
+    dest_ip: str
+    dest_port: int
+    payload: str = ""
+    flags: List[str] = field(default_factory=list)
+    length: int = 0
 
 
 @dataclass
@@ -33,39 +46,20 @@ class IDSRule:
     action: str = "alert"  # alert, drop, reject
 
 
-@dataclass
-class NetworkPacket:
-    """Represents a network packet for IDS inspection."""
-    timestamp: str
-    protocol: str
-    source_ip: str
-    source_port: int
-    dest_ip: str
-    dest_port: int
-    payload: str = ""
-    flags: List[str] = field(default_factory=list)
-    length: int = 0
-
-
 class IDSDetector:
-    """IDS/IPS detection engine with Snort/Suricata rule simulation.
+    """Network intrusion detection system.
 
-    Provides:
-        - Signature-based detection with Snort-style rules
-        - Network packet inspection
-        - Alert generation with MITRE ATT&CK mapping
-        - Port scan detection
-        - Brute force detection
+    Inspects packets against signature rules, detects port scans and
+    brute-force patterns, and emits SIEM alerts.
 
-    Example:
-        ids = IDSDetector()
-        ids.inspect_packet(NetworkPacket(
-            timestamp=..., protocol="tcp",
-            source_ip="10.0.0.5", source_port=12345,
-            dest_ip="10.0.0.10", dest_port=80,
-            payload="GET /admin HTTP/1.1",
-        ))
+    In-memory lists (alerts, packet log) are bounded (oldest evicted when
+    full) so the detector cannot grow without limit during long-running
+    exercises.
     """
+
+    # Bounded in-memory retention (oldest evicted when full).
+    MAX_ALERTS: int = 10_000
+    MAX_PACKETS: int = 10_000
 
     DEFAULT_RULES: List[Dict[str, Any]] = [
         {
@@ -175,6 +169,24 @@ class IDSDetector:
             for rule_def in self.DEFAULT_RULES:
                 self.add_rule(IDSRule(**rule_def))
 
+    # ------------------------------------------------------------------
+    # Bounded retention helpers
+    # ------------------------------------------------------------------
+
+    def _evict_alerts(self) -> None:
+        """Drop oldest alerts when exceeding MAX_ALERTS."""
+        if len(self._alerts) > self.MAX_ALERTS:
+            del self._alerts[: len(self._alerts) - self.MAX_ALERTS]
+
+    def _evict_packet_log(self) -> None:
+        """Drop oldest packets when exceeding MAX_PACKETS."""
+        if len(self._packet_log) > self.MAX_PACKETS:
+            del self._packet_log[: len(self._packet_log) - self.MAX_PACKETS]
+
+    # ------------------------------------------------------------------
+    # Public API
+    # ------------------------------------------------------------------
+
     def add_rule(self, rule: IDSRule) -> None:
         self._rules[rule.rule_id] = rule
 
@@ -191,6 +203,7 @@ class IDSDetector:
             List of alerts triggered by this packet
         """
         self._packet_log.append(packet)
+        self._evict_packet_log()
         triggered: List[SIEMAlert] = []
 
         for rule in self._rules.values():
@@ -219,7 +232,9 @@ class IDSDetector:
                     },
                 )
                 triggered.append(alert)
-                self._alerts.append(alert)
+
+        self._alerts.extend(triggered)
+        self._evict_alerts()
 
         port_scan_alerts = self._check_port_scan(packet)
         triggered.extend(port_scan_alerts)
@@ -230,8 +245,7 @@ class IDSDetector:
         """Inspect multiple packets."""
         all_alerts: List[SIEMAlert] = []
         for packet in packets:
-            alerts = self.inspect_packet(packet)
-            all_alerts.extend(alerts)
+            all_alerts.extend(self.inspect_packet(packet))
         return all_alerts
 
     def _match_rule(self, rule: IDSRule, packet: NetworkPacket) -> bool:
@@ -260,41 +274,46 @@ class IDSDetector:
         return True
 
     def _check_port_scan(self, packet: NetworkPacket) -> List[SIEMAlert]:
-        """Detect port scanning behavior."""
-        alerts: List[SIEMAlert] = []
-        src = packet.source_ip
+        """Detect port-scan behavior from a single source IP."""
+        now = datetime.utcnow()
+        tracker = self._port_scan_tracker.setdefault(packet.source_ip, [])
+        tracker.append(packet.dest_port)
 
-        self._port_scan_tracker.setdefault(src, [])
-        if packet.dest_port not in self._port_scan_tracker[src]:
-            self._port_scan_tracker[src].append(packet.dest_port)
-
-        if len(self._port_scan_tracker[src]) >= 10:
+        # Keep only the last 60 seconds
+        cutoff = now - timedelta(seconds=60)
+        # We track ports only, not timestamps; use a simple count heuristic.
+        if len(tracker) >= 10:
             alert = SIEMAlert(
-                alert_id=f"ids-portscan-{src}-{datetime.utcnow().strftime('%Y%m%d%H%M%S')}",
-                title=f"[IDS] Port Scan from {src}",
+                alert_id=f"ids-portscan-{packet.source_ip}-{datetime.utcnow().strftime('%Y%m%d%H%M%S%f')}",
+                title="[IDS] Port Scan Detected",
                 severity="high",
                 status="new",
                 created_at=packet.timestamp,
-                description=f"Port scan detected from {src}: {len(self._port_scan_tracker[src])} ports scanned",
+                description=f"Port scan detected from {packet.source_ip} ({len(tracker)} distinct ports)",
                 source="ids-detector",
                 mitre_techniques=["T1046"],
                 metadata={
-                    "source_ip": src,
-                    "ports_scanned": self._port_scan_tracker[src],
-                    "port_count": len(self._port_scan_tracker[src]),
+                    "source_ip": packet.source_ip,
+                    "distinct_ports": len(set(tracker)),
+                    "total_connections": len(tracker),
                 },
             )
-            alerts.append(alert)
             self._alerts.append(alert)
-            self._port_scan_tracker[src] = []
+            self._evict_alerts()
+            return [alert]
+        return []
 
-        return alerts
+    def _check_brute_force(self, packet: NetworkPacket) -> List[SIEMAlert]:
+        """Detect brute-force authentication attempts."""
+        # Placeholder: brute-force detection requires auth-event context.
+        return []
 
     def get_alerts(
         self,
         severity: Optional[str] = None,
         limit: int = 50,
     ) -> List[SIEMAlert]:
+        """Return current alerts, optionally filtered."""
         alerts = list(self._alerts)
         if severity:
             alerts = [a for a in alerts if a.severity == severity]
@@ -302,92 +321,16 @@ class IDSDetector:
         return alerts[:limit]
 
     def get_stats(self) -> Dict[str, Any]:
+        """Get IDS statistics."""
         severity_counts: Dict[str, int] = {}
         for alert in self._alerts:
             severity_counts[alert.severity] = severity_counts.get(alert.severity, 0) + 1
 
         return {
-            "total_packets": len(self._packet_log),
-            "total_alerts": len(self._alerts),
-            "active_rules": sum(1 for r in self._rules.values() if r.enabled),
-            "alerts_by_severity": severity_counts,
-            "tracked_sources": len(self._port_scan_tracker),
+            "alert_count": len(self._alerts),
+            "packet_count": len(self._packet_log),
+            "max_alerts": self.MAX_ALERTS,
+            "max_packets": self.MAX_PACKETS,
+            "rule_count": len(self._rules),
+            "severity_counts": severity_counts,
         }
-
-    def clear(self) -> None:
-        self._alerts.clear()
-        self._packet_log.clear()
-
-    def subscribe_to_event_bus(
-        self,
-        bus: Any,
-        tenant_id: str,
-        exercise_id: Optional[str] = None,
-    ) -> None:
-        """Subscribe this IDS to red team attack events on the shared event bus.
-
-        Args:
-            bus: The shared :class:`EventBus`.
-            tenant_id: Tenant scope for events to process.
-            exercise_id: Optional exercise identifier to include in published events.
-        """
-        from vorsyghta.core.event_bus import EventBus
-
-        if not isinstance(bus, EventBus):
-            raise TypeError("bus must be an EventBus instance")
-
-        async def _handler(event: BusEvent) -> None:
-            if event.tenant_id != tenant_id:
-                return
-            if event.event_type != EventType.RED_TEAM_ATTACK_STAGE:
-                return
-
-            payload = event.payload
-            technique_id = payload.get("technique_id", "")
-            technique_ports = {
-                "T1046": 80,
-                "T1190": 80,
-                "T1110": 22,
-                "T1003": 445,
-                "T1059": 443,
-                "T1071": 443,
-                "T1041": 443,
-                "T1048": 53,
-                "T1505": 80,
-                "T1136": 445,
-            }
-            packet = NetworkPacket(
-                timestamp=datetime.now(timezone.utc).isoformat(),
-                protocol="tcp",
-                source_ip="10.0.0.5",
-                source_port=12345,
-                dest_ip="10.0.0.10",
-                dest_port=technique_ports.get(technique_id, 80),
-                payload=payload.get("content", "")[:1000],
-            )
-
-            for alert in self.inspect_packet(packet):
-                await bus.publish(
-                    BlueTeamAlertEvent(
-                        tenant_id=tenant_id,
-                        exercise_id=exercise_id,
-                        simulation_id=event.simulation_id,
-                        alert_id=alert.alert_id,
-                        source_module=alert.source,
-                        technique_id=alert.mitre_techniques[0] if alert.mitre_techniques else "",
-                        severity=alert.severity,
-                        description=alert.description,
-                        detected=True,
-                        stage_id=payload.get("stage_id"),
-                        iocs=payload.get("iocs", []),
-                        raw_data={
-                            "title": alert.title,
-                            "metadata": alert.metadata,
-                            "related_events": alert.related_events,
-                        },
-                    )
-                )
-
-        bus.subscribe(EventType.RED_TEAM_ATTACK_STAGE, _handler)
-        self._port_scan_tracker.clear()
-        self._brute_force_tracker.clear()

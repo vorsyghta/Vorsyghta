@@ -133,6 +133,10 @@ class ThreatHunter:
         },
     ]
 
+    # Bounded in-memory retention (oldest evicted when full) so the hunter
+    # cannot grow without limit during long-running exercises.
+    MAX_RESULTS: int = 1_000
+
     def __init__(
         self,
         siem_client: Optional[SIEMClient] = None,
@@ -239,6 +243,9 @@ class ThreatHunter:
         )
 
         self._results.append(result)
+        if len(self._results) > self.MAX_RESULTS:
+            del self._results[: len(self._results) - self.MAX_RESULTS]
+
         return result
 
     def _generate_summary(
@@ -293,65 +300,5 @@ class ThreatHunter:
             "total_hypotheses": len(self._hypotheses),
             "hunts_executed": len(self._results),
             "confirmed_threats": confirmed,
-            "disproved": len(self._results) - confirmed,
-            "total_findings": sum(len(r.findings) for r in self._results),
-            "siem_connected": self.siem_client is not None and bool(self.siem_client.base_url),
+            "max_results": self.MAX_RESULTS,
         }
-
-    def subscribe_to_event_bus(
-        self,
-        bus: Any,
-        tenant_id: str,
-        exercise_id: Optional[str] = None,
-    ) -> None:
-        """Subscribe threat hunting to blue team alert events on the shared event bus.
-
-        When a high/critical blue team alert is received, a threat hunt is
-        initiated for the associated MITRE technique and a ``BlueTeamHuntEvent``
-        is published.
-
-        Args:
-            bus: The shared :class:`EventBus`.
-            tenant_id: Tenant scope for events to process.
-            exercise_id: Optional exercise identifier to include in published events.
-        """
-        from vorsyghta.core.event_bus import EventBus
-
-        if not isinstance(bus, EventBus):
-            raise TypeError("bus must be an EventBus instance")
-
-        async def _handler(event: BusEvent) -> None:
-            if event.tenant_id != tenant_id:
-                return
-            if event.event_type != EventType.BLUE_TEAM_ALERT:
-                return
-
-            payload = event.payload
-            if payload.get("severity") not in {"critical", "high"}:
-                return
-
-            technique_id = payload.get("technique_id", "")
-            if not technique_id:
-                return
-
-            try:
-                result = await self.hunt_technique(technique_id)
-                if result is None:
-                    return
-
-                await bus.publish(
-                    BlueTeamHuntEvent(
-                        tenant_id=tenant_id,
-                        exercise_id=exercise_id,
-                        simulation_id=event.simulation_id,
-                        hypothesis_id=result.hypothesis.hypothesis_id,
-                        technique_id=technique_id,
-                        confirmed=result.confirmed,
-                        findings=[{"summary": result.summary}],
-                        iocs_found=result.iocs_found,
-                    )
-                )
-            except Exception as exc:
-                logger.warning("Threat hunt for %s failed: %s", technique_id, exc)
-
-        bus.subscribe(EventType.BLUE_TEAM_ALERT, _handler)

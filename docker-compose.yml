@@ -127,19 +127,21 @@ services:
         condition: service_healthy
       redis:
         condition: service_healthy
+      migrate:
+        condition: service_completed_successfully
     environment:
       - DATABASE_URL=postgresql://${POSTGRES_USER:-vorsyghta}:${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}@postgres:5432/${POSTGRES_DB:-vorsyghta}
       - REDIS_URL=redis://redis:6379/0
       - DJANGO_SETTINGS_MODULE=server.settings
       - DEBUG=false
       - VORSYGHTA_SECRET_KEY=${VORSYGHTA_SECRET_KEY}
-      - SECURE_SSL_REDIRECT=false
-      - DJANGO_ALLOWED_HOSTS=localhost,127.0.0.1,vorsyghta-api,host.docker.internal
+      - SECURE_SSL_REDIRECT=${SECURE_SSL_REDIRECT:-true}
+      - DJANGO_ALLOWED_HOSTS=${DJANGO_ALLOWED_HOSTS:-vorsyghta-api,localhost,127.0.0.1}
       - EMAIL_HOST=mailpit
       - EMAIL_PORT=1025
       - VORSYGHTA_BILLING_REQUIRED=false
     working_dir: /app
-    command: ["bash", "-c", "python manage.py runserver 0.0.0.0:8000"]
+    command: ["bash", "-c", "python manage.py collectstatic --noinput && gunicorn server.wsgi:application --bind 0.0.0.0:8000 --workers 4"]
     ports:
       - "${DJANGO_PORT:-8000}:8000"
     networks:
@@ -185,22 +187,20 @@ services:
     depends_on:
       vorsyghta-api:
         condition: service_started
+    ports:
+      - "${WEB_PORT:-3002}:3000"
+    labels:
+      com.vorsyghta.service: "web"
     environment:
       - VORSYGHTA_API_URL=http://vorsyghta-api:8000
       - VORSYGHTA_ALLOW_INSECURE_INTERNAL_API=true
-    ports:
-      - "${WEB_PORT:-3002}:3000"
-    networks:
-      - vorsyghta-network
+      - NEXT_PUBLIC_VORSYGHTA_API_URL=http://vorsyghta-api:8000
     healthcheck:
       test: ["CMD", "wget", "--quiet", "--tries=1", "--spider", "http://127.0.0.1:3000/"]
       interval: 30s
       timeout: 10s
       retries: 3
-      start_period: 20s
-    labels:
-      com.vorsyghta.service: "web"
-      com.vorsyghta.description: "Vorsyghta public site and application"
+      start_period: 60s
 
   # ================================
   # Prometheus - Metrics Collection

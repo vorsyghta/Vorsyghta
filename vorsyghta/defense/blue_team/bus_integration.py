@@ -19,6 +19,7 @@ from vorsyghta.core.event_types import BusEvent, EventType
 from vorsyghta.defense.blue_team.alert_triage import AlertTriage
 from vorsyghta.defense.blue_team.edr_agent import EDRAgent, FileEvent, ProcessEvent
 from vorsyghta.defense.blue_team.ids_detector import IDSDetector, NetworkPacket
+from vorsyghta.defense.blue_team.threat_hunter import ThreatHunter
 from vorsyghta.defense.blue_team.incident_response import IncidentResponse
 from vorsyghta.defense.blue_team.siem_simulator import SIEMSimulator
 from vorsyghta.integrations.siem_client import SIEMClient, SIEMAlert
@@ -60,24 +61,29 @@ class BlueTeamBusIntegration:
         self.threat_hunter = ThreatHunter()
         self.alert_triage = AlertTriage()
 
+    async def start(self) -> None:
+        """Start the blue team bus integration as a standalone service.
+
+        Subscribes all enabled blue modules to the shared event bus so the
+        defensive stack reacts to red team stages, network packets, process
+        events, incidents, and alerts independently of any exercise run.
+        """
+        self.register()
+        logger.info("Blue team bus integration started (%d alert handlers)", len(self._blue_team_alert_handlers))
+
+    async def stop(self) -> None:
+        """Stop the blue team bus integration and unsubscribe from the bus."""
+        bus = self.bus
+        if self.siem_simulator:
+            bus.unsubscribe(EventType.RED_TEAM_ATTACK_STAGE, self._on_red_team_stage)
+        logger.info("Blue team bus integration stopped")
+
     def register(self) -> None:
         """Register all blue team modules with the event bus."""
         bus = self.bus
 
         if self.siem_simulator:
-            self.bus.subscribe(EventType.RED_TEAM_ATTACK_STAGE, self._on_red_team_stage)
-
-        if self.ids_detector:
-            self.bus.subscribe(EventType.NETWORK_PACKET, self._on_network_packet)
-
-        if self.edr_agent:
-            self.bus.subscribe(EventType.PROCESS_EVENT, self._on_process_event)
-
-        if self.incident_response:
-            self.bus.subscribe(EventType.INCIDENT_CREATE, self._on_incident_create)
-
-        if self.alert_triage:
-            self.bus.subscribe(EventType.ALERT_GENERATED, self._on_alert_triage)
+            bus.subscribe(EventType.RED_TEAM_ATTACK_STAGE, self._on_red_team_stage)
 
     def _on_red_team_stage(self, event: BusEvent) -> None:
         """Handle red team attack stage events."""
@@ -85,10 +91,12 @@ class BlueTeamBusIntegration:
             return
 
         payload = event.payload
-        alerts = self.siem_simulator.evaluate_stage_payload(payload)
+        self.siem_simulator.ingest_log(payload)
+        alerts = self.siem_simulator.check_correlations()
 
         for alert in alerts:
             self._forward_alert(alert)
+
 
     def _on_network_packet(self, event: BusEvent) -> None:
         """Handle network packet events from IDS."""

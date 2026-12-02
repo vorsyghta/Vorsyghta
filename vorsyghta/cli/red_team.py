@@ -9,8 +9,8 @@ API (requires VORSYGHTA_ATTACK_API_URL and VORSYGHTA_ATTACK_API_TOKEN).
 
 import asyncio
 import json
+import logging
 import os
-import sys
 from typing import Any, Optional
 
 import click
@@ -20,7 +20,9 @@ from rich.table import Table
 from rich.progress import Progress, SpinnerColumn, TextColumn
 from rich.markdown import Markdown
 
+logger = logging.getLogger(__name__)
 console = Console()
+
 
 
 def _get_integration():
@@ -77,8 +79,10 @@ async def _auto_generate_payloads(
             "attack_content": config_data.get("attack_content", {}),
         }
     except Exception as e:
+        logger.exception("Failed to load scenario for payload generation: %s", scenario_path, exc_info=e)
         console.print(f"[red]Failed to load scenario for payload generation: {e}[/red]")
         return None
+
 
     provider_manager = LLMProviderManager()
 
@@ -179,11 +183,11 @@ async def _auto_generate_payloads(
                 "model": result.model.value if hasattr(result.model, "value") else str(result.model),
             }
 
-        return payloads
-
     except Exception as e:
+        logger.exception("Payload generation error for content_type=%s", content_type, exc_info=e)
         console.print(f"[red]Payload generation error: {e}[/red]")
         return None
+
     finally:
         await generation_service.close()
 
@@ -326,8 +330,10 @@ async def _attack_standalone_async(
         scenario = _load_scenario(scenario_path)
         console.print(f"Loaded scenario: [bold]{scenario.get('name', 'Unknown')}[/bold]")
     except Exception as e:
+        logger.exception("Failed to load scenario from %s", scenario_path, exc_info=e)
         console.print(f"[red]Failed to load scenario: {e}[/red]")
         return
+
 
     # Determine MITRE techniques
     if techniques_override:
@@ -380,9 +386,11 @@ async def _attack_standalone_async(
             planner=planner,
         )
     except Exception as e:
+        logger.exception("Failed to initialize AttackOrchestrator for tenant=%s", tenant, exc_info=e)
         console.print(f"[red]Failed to initialize AttackOrchestrator: {e}[/red]")
         console.print("[yellow]Ensure the tool server is running (vorsyghta mcp start)[/yellow]")
         return
+
 
     # Create attack sequence. The AI path plans steps with the LLM; if AI is
     # off or unavailable it falls back to the deterministic map (degraded).
@@ -402,8 +410,10 @@ async def _attack_standalone_async(
                 mitre_techniques=mitre_techniques,
             )
     except Exception as e:
+        logger.exception("Failed to create attack sequence for target=%s", target, exc_info=e)
         console.print(f"[red]Failed to create attack sequence: {e}[/red]")
         return
+
 
     if seq_result.get("degraded"):
         console.print(
@@ -429,8 +439,10 @@ async def _attack_standalone_async(
             timeout_per_step=timeout,
         )
     except Exception as e:
+        logger.exception("Failed to execute attack sequence %s", seq_result.get("sequence_id"), exc_info=e)
         console.print(f"[red]Failed to execute sequence: {e}[/red]")
         return
+
 
     # Display results
     status = exec_result.get("status", "unknown")

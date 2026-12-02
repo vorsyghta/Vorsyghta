@@ -1,0 +1,1202 @@
+{
+  "trust_levels": [
+    {
+      "level": "untrusted",
+      "description": "External user input"
+    },
+    {
+      "level": "user",
+      "description": "Authenticated user"
+    },
+    {
+      "level": "system",
+      "description": "System processes"
+    },
+    {
+      "level": "admin",
+      "description": "Administrative access"
+    }
+  ],
+  "privilege_boundaries": [
+    {
+      "pattern": "@auth",
+      "file": "security-audit/pipeline.py",
+      "type": "privilege_boundary"
+    },
+    {
+      "pattern": "authenticate",
+      "file": "security-audit/pipeline.py",
+      "type": "privilege_boundary"
+    },
+    {
+      "pattern": "authenticate",
+      "file": "vorsyghta/deployment/base.py",
+      "type": "privilege_boundary"
+    },
+    {
+      "pattern": "authenticate",
+      "file": "vorsyghta/cli/integrations.py",
+      "type": "privilege_boundary"
+    },
+    {
+      "pattern": "authenticate",
+      "file": "vorsyghta/deployment/integrations.py",
+      "type": "privilege_boundary"
+    },
+    {
+      "pattern": "authenticate",
+      "file": "tests/e2e/test_onboarding_e2e_production.py",
+      "type": "privilege_boundary"
+    },
+    {
+      "pattern": "authenticate",
+      "file": "vorsyghta/integrations/stripe_billing.py",
+      "type": "privilege_boundary"
+    },
+    {
+      "pattern": "authenticate",
+      "file": "vorsyghta/cli/vm.py",
+      "type": "privilege_boundary"
+    },
+    {
+      "pattern": "authenticate",
+      "file": "vorsyghta/client_data/sources/gns3.py",
+      "type": "privilege_boundary"
+    },
+    {
+      "pattern": "authenticate",
+      "file": "vorsyghta/client_data/sources/base.py",
+      "type": "privilege_boundary"
+    },
+    {
+      "pattern": "authenticate",
+      "file": "vorsyghta/client_data/sources/crm/microsoft365.py",
+      "type": "privilege_boundary"
+    },
+    {
+      "pattern": "authenticate",
+      "file": "vorsyghta/client_data/sources/cloud/s3.py",
+      "type": "privilege_boundary"
+    },
+    {
+      "pattern": "authenticate",
+      "file": "vorsyghta/client_data/sources/crm/google_workspace.py",
+      "type": "privilege_boundary"
+    },
+    {
+      "pattern": "authenticate",
+      "file": "vorsyghta/client_data/sources/cloud/google_drive.py",
+      "type": "privilege_boundary"
+    },
+    {
+      "pattern": "authenticate",
+      "file": "vorsyghta/client_data/sources/cloud/sharepoint.py",
+      "type": "privilege_boundary"
+    },
+    {
+      "pattern": "authenticate",
+      "file": "vorsyghta/client_data/sources/crm/salesforce.py",
+      "type": "privilege_boundary"
+    },
+    {
+      "pattern": "authenticate",
+      "file": "vorsyghta/client_data/sources/crm/hubspot.py",
+      "type": "privilege_boundary"
+    },
+    {
+      "pattern": "authenticate",
+      "file": "vorsyghta/client_data/sources/cloud/onedrive.py",
+      "type": "privilege_boundary"
+    },
+    {
+      "pattern": "authenticate",
+      "file": "vorsyghta/client_data/sources/cloud/gcs.py",
+      "type": "privilege_boundary"
+    },
+    {
+      "pattern": "authenticate",
+      "file": "vorsyghta/client_data/sources/cloud/azure_blob.py",
+      "type": "privilege_boundary"
+    },
+    {
+      "pattern": "authenticate",
+      "file": "vorsyghta/client_data/sources/api.py",
+      "type": "privilege_boundary"
+    },
+    {
+      "pattern": "authenticate",
+      "file": "vorsyghta/django_apps/accounts/views.py",
+      "type": "privilege_boundary"
+    },
+    {
+      "pattern": "authenticate",
+      "file": "vorsyghta/core/orange_team.py",
+      "type": "privilege_boundary"
+    },
+    {
+      "pattern": "authenticate",
+      "file": "tests/unit/test_layout_guard_production.py",
+      "type": "privilege_boundary"
+    },
+    {
+      "pattern": "authenticate",
+      "file": "vorsyghta/research/finding_classifier.py",
+      "type": "privilege_boundary"
+    },
+    {
+      "pattern": "authenticate",
+      "file": "vorsyghta/api/middleware/audit_middleware.py",
+      "type": "privilege_boundary"
+    },
+    {
+      "pattern": "authenticate",
+      "file": "vorsyghta/django_apps/tests/test_milestone1.py",
+      "type": "privilege_boundary"
+    },
+    {
+      "pattern": "authenticate",
+      "file": "vorsyghta/security/sso_bridge.py",
+      "type": "privilege_boundary"
+    },
+    {
+      "pattern": "authenticate",
+      "file": "vorsyghta/django_apps/audit/views.py",
+      "type": "privilege_boundary"
+    },
+    {
+      "pattern": "authenticate",
+      "file": "vorsyghta/api/routers/integrations.py",
+      "type": "privilege_boundary"
+    },
+    {
+      "pattern": "authenticate",
+      "file": "vorsyghta/security/rbac.py",
+      "type": "privilege_boundary"
+    },
+    {
+      "pattern": "authenticate",
+      "file": "vorsyghta/api/routers/sso.py",
+      "type": "privilege_boundary"
+    },
+    {
+      "pattern": "authorize",
+      "file": "security-audit/pipeline.py",
+      "type": "privilege_boundary"
+    },
+    {
+      "pattern": "authorize",
+      "file": "tests/integration/test_red_team_integration.py",
+      "type": "privilege_boundary"
+    },
+    {
+      "pattern": "authorize",
+      "file": "tests/unit/test_red_team_mutation_resistant.py",
+      "type": "privilege_boundary"
+    },
+    {
+      "pattern": "authorize",
+      "file": "vorsyghta/datasets/processors/cert_insider.py",
+      "type": "privilege_boundary"
+    },
+    {
+      "pattern": "authorize",
+      "file": "vorsyghta/django_apps/billing/views.py",
+      "type": "privilege_boundary"
+    },
+    {
+      "pattern": "authorize",
+      "file": "vorsyghta/mcp/tools/attack_tools.py",
+      "type": "privilege_boundary"
+    },
+    {
+      "pattern": "authorize",
+      "file": "tests/unit/test_red_team_comprehensive.py",
+      "type": "privilege_boundary"
+    },
+    {
+      "pattern": "authorize",
+      "file": "tests/unit/test_red_team_persistence_reporting.py",
+      "type": "privilege_boundary"
+    },
+    {
+      "pattern": "authorize",
+      "file": "tests/unit/test_red_team.py",
+      "type": "privilege_boundary"
+    },
+    {
+      "pattern": "authorize",
+      "file": "tests/unit/test_mutation_config.py",
+      "type": "privilege_boundary"
+    },
+    {
+      "pattern": "authorize",
+      "file": "tests/unit/test_red_team_ai_consolidation.py",
+      "type": "privilege_boundary"
+    },
+    {
+      "pattern": "authorize",
+      "file": "vorsyghta/core/ai_enhanced_playbooks.py",
+      "type": "privilege_boundary"
+    },
+    {
+      "pattern": "authorize",
+      "file": "vorsyghta/research/engagement.py",
+      "type": "privilege_boundary"
+    },
+    {
+      "pattern": "authorize",
+      "file": "vorsyghta/research/vuln_report.py",
+      "type": "privilege_boundary"
+    },
+    {
+      "pattern": "authorize",
+      "file": "vorsyghta/defense/blue_team/alert_triage.py",
+      "type": "privilege_boundary"
+    },
+    {
+      "pattern": "authorize",
+      "file": "vorsyghta/core/mitigation_generator.py",
+      "type": "privilege_boundary"
+    },
+    {
+      "pattern": "authorize",
+      "file": "vorsyghta/core/team_playbooks.py",
+      "type": "privilege_boundary"
+    },
+    {
+      "pattern": "authorize",
+      "file": "vorsyghta/core/attack_orchestrator.py",
+      "type": "privilege_boundary"
+    },
+    {
+      "pattern": "authorize",
+      "file": "vorsyghta/llm/providers/openrouter_provider.py",
+      "type": "privilege_boundary"
+    },
+    {
+      "pattern": "authorize",
+      "file": "vorsyghta/llm/prompts.py",
+      "type": "privilege_boundary"
+    },
+    {
+      "pattern": "authorize",
+      "file": "vorsyghta/llm/providers/nvidia_provider.py",
+      "type": "privilege_boundary"
+    },
+    {
+      "pattern": "authorize",
+      "file": "vorsyghta/llm/providers/deepseek_provider.py",
+      "type": "privilege_boundary"
+    },
+    {
+      "pattern": "authorize",
+      "file": "vorsyghta/vm/safety.py",
+      "type": "privilege_boundary"
+    },
+    {
+      "pattern": "authorize",
+      "file": "vorsyghta/vm/agent.py",
+      "type": "privilege_boundary"
+    },
+    {
+      "pattern": "authorize",
+      "file": "vorsyghta/api/routers/engagement.py",
+      "type": "privilege_boundary"
+    },
+    {
+      "pattern": "authorize",
+      "file": "vorsyghta/api/routers/sso.py",
+      "type": "privilege_boundary"
+    },
+    {
+      "pattern": "authorize",
+      "file": "vorsyghta/cli/llm.py",
+      "type": "privilege_boundary"
+    },
+    {
+      "pattern": "authorize",
+      "file": "vorsyghta/cli/research.py",
+      "type": "privilege_boundary"
+    },
+    {
+      "pattern": "authorize",
+      "file": "vorsyghta/cli/red_team.py",
+      "type": "privilege_boundary"
+    },
+    {
+      "pattern": "login",
+      "file": "security-audit/pipeline.py",
+      "type": "privilege_boundary"
+    },
+    {
+      "pattern": "login",
+      "file": "vorsyghta/integrations/attack_client.py",
+      "type": "privilege_boundary"
+    },
+    {
+      "pattern": "login",
+      "file": "vorsyghta/integrations/siem_client.py",
+      "type": "privilege_boundary"
+    },
+    {
+      "pattern": "login",
+      "file": "vorsyghta/analytics/detection_rules/generator.py",
+      "type": "privilege_boundary"
+    },
+    {
+      "pattern": "login",
+      "file": "vorsyghta/datasets/manager.py",
+      "type": "privilege_boundary"
+    },
+    {
+      "pattern": "login",
+      "file": "vorsyghta/datasets/processors/phishtank.py",
+      "type": "privilege_boundary"
+    },
+    {
+      "pattern": "login",
+      "file": "vorsyghta/cli/vm.py",
+      "type": "privilege_boundary"
+    },
+    {
+      "pattern": "login",
+      "file": "vorsyghta/cli/audit.py",
+      "type": "privilege_boundary"
+    },
+    {
+      "pattern": "login",
+      "file": "vorsyghta/datasets/processors/lanl_auth.py",
+      "type": "privilege_boundary"
+    },
+    {
+      "pattern": "login",
+      "file": "vorsyghta/deployment/integrations.py",
+      "type": "privilege_boundary"
+    },
+    {
+      "pattern": "login",
+      "file": "vorsyghta/deployment/__init__.py",
+      "type": "privilege_boundary"
+    },
+    {
+      "pattern": "login",
+      "file": "vorsyghta/api/routers/sso.py",
+      "type": "privilege_boundary"
+    },
+    {
+      "pattern": "login",
+      "file": "vorsyghta/api/routers/auth.py",
+      "type": "privilege_boundary"
+    },
+    {
+      "pattern": "login",
+      "file": "vorsyghta/core/green_team.py",
+      "type": "privilege_boundary"
+    },
+    {
+      "pattern": "login",
+      "file": "vorsyghta/defense/blue_team/threat_hunter.py",
+      "type": "privilege_boundary"
+    },
+    {
+      "pattern": "login",
+      "file": "vorsyghta/core/aar_generator.py",
+      "type": "privilege_boundary"
+    },
+    {
+      "pattern": "login",
+      "file": "vorsyghta/defense/blue_team/siem_simulator.py",
+      "type": "privilege_boundary"
+    },
+    {
+      "pattern": "login",
+      "file": "vorsyghta/core/audit_logger.py",
+      "type": "privilege_boundary"
+    },
+    {
+      "pattern": "login",
+      "file": "vorsyghta/core/mitigation_generator.py",
+      "type": "privilege_boundary"
+    },
+    {
+      "pattern": "login",
+      "file": "vorsyghta/client_data/sources/crm/salesforce.py",
+      "type": "privilege_boundary"
+    },
+    {
+      "pattern": "login",
+      "file": "vorsyghta/core/team_playbooks.py",
+      "type": "privilege_boundary"
+    },
+    {
+      "pattern": "login",
+      "file": "vorsyghta/defense/blue_team/log_analyzer.py",
+      "type": "privilege_boundary"
+    },
+    {
+      "pattern": "login",
+      "file": "vorsyghta/mcp/tools/computer_use.py",
+      "type": "privilege_boundary"
+    },
+    {
+      "pattern": "login",
+      "file": "vorsyghta/research/llm_mutator.py",
+      "type": "privilege_boundary"
+    },
+    {
+      "pattern": "login",
+      "file": "vorsyghta/mcp/tools/attack_tools.py",
+      "type": "privilege_boundary"
+    },
+    {
+      "pattern": "login",
+      "file": "vorsyghta/research/finding_classifier.py",
+      "type": "privilege_boundary"
+    },
+    {
+      "pattern": "login",
+      "file": "tests/e2e/test_onboarding_e2e_production.py",
+      "type": "privilege_boundary"
+    },
+    {
+      "pattern": "login",
+      "file": "vorsyghta/llm/enhanced_prompts.py",
+      "type": "privilege_boundary"
+    },
+    {
+      "pattern": "login",
+      "file": "tests/integration/test_red_team_integration.py",
+      "type": "privilege_boundary"
+    },
+    {
+      "pattern": "login",
+      "file": "vorsyghta/django_apps/tests/test_milestone1.py",
+      "type": "privilege_boundary"
+    },
+    {
+      "pattern": "login",
+      "file": "tests/unit/test_red_team_mutation_resistant.py",
+      "type": "privilege_boundary"
+    },
+    {
+      "pattern": "login",
+      "file": "vorsyghta/security/sso_bridge.py",
+      "type": "privilege_boundary"
+    },
+    {
+      "pattern": "login",
+      "file": "tests/unit/test_auth_flow.py",
+      "type": "privilege_boundary"
+    },
+    {
+      "pattern": "login",
+      "file": "tests/integration/test_onboarding_integration_flow_production.py",
+      "type": "privilege_boundary"
+    },
+    {
+      "pattern": "login",
+      "file": "vorsyghta/django_apps/accounts/tests/test_accounts.py",
+      "type": "privilege_boundary"
+    },
+    {
+      "pattern": "login",
+      "file": "vorsyghta/security/rbac.py",
+      "type": "privilege_boundary"
+    },
+    {
+      "pattern": "login",
+      "file": "vorsyghta/security/template_validator.py",
+      "type": "privilege_boundary"
+    },
+    {
+      "pattern": "login",
+      "file": "vorsyghta/django_apps/accounts/migrations/0001_initial.py",
+      "type": "privilege_boundary"
+    },
+    {
+      "pattern": "login",
+      "file": "tests/unit/test_billing.py",
+      "type": "privilege_boundary"
+    },
+    {
+      "pattern": "login",
+      "file": "tests/unit/test_red_team_persistence_reporting.py",
+      "type": "privilege_boundary"
+    },
+    {
+      "pattern": "login",
+      "file": "tests/unit/test_layout_guard_production.py",
+      "type": "privilege_boundary"
+    },
+    {
+      "pattern": "login",
+      "file": "tests/unit/test_bugfix_regression.py",
+      "type": "privilege_boundary"
+    },
+    {
+      "pattern": "permission",
+      "file": "security-audit/pipeline.py",
+      "type": "privilege_boundary"
+    },
+    {
+      "pattern": "permission",
+      "file": "tests/unit/test_db_persistence.py",
+      "type": "privilege_boundary"
+    },
+    {
+      "pattern": "permission",
+      "file": "server/settings.py",
+      "type": "privilege_boundary"
+    },
+    {
+      "pattern": "permission",
+      "file": "vorsyghta/datasets/processors/mitre_attack.py",
+      "type": "privilege_boundary"
+    },
+    {
+      "pattern": "permission",
+      "file": "vorsyghta/django_apps/billing/views.py",
+      "type": "privilege_boundary"
+    },
+    {
+      "pattern": "permission",
+      "file": "vorsyghta/intelligence/mitre_attack.py",
+      "type": "privilege_boundary"
+    },
+    {
+      "pattern": "permission",
+      "file": "vorsyghta/django_apps/teams/views.py",
+      "type": "privilege_boundary"
+    },
+    {
+      "pattern": "permission",
+      "file": "vorsyghta/django_apps/knowledge/views.py",
+      "type": "privilege_boundary"
+    },
+    {
+      "pattern": "permission",
+      "file": "vorsyghta/core/team_playbooks.py",
+      "type": "privilege_boundary"
+    },
+    {
+      "pattern": "permission",
+      "file": "vorsyghta/django_apps/accounts/views.py",
+      "type": "privilege_boundary"
+    },
+    {
+      "pattern": "permission",
+      "file": "vorsyghta/defense/blue_team/incident_response.py",
+      "type": "privilege_boundary"
+    },
+    {
+      "pattern": "permission",
+      "file": "vorsyghta/django_apps/audit/views.py",
+      "type": "privilege_boundary"
+    },
+    {
+      "pattern": "permission",
+      "file": "vorsyghta/llm/providers_new.py",
+      "type": "privilege_boundary"
+    },
+    {
+      "pattern": "permission",
+      "file": "vorsyghta/django_apps/accounts/migrations/0001_initial.py",
+      "type": "privilege_boundary"
+    },
+    {
+      "pattern": "permission",
+      "file": "vorsyghta/django_apps/api_health/views.py",
+      "type": "privilege_boundary"
+    }
+  ],
+  "authentication_points": [
+    {
+      "file": "tests/unit/test_auth_flow.py",
+      "type": "authentication"
+    },
+    {
+      "file": "vorsyghta/datasets/processors/lanl_auth.py",
+      "type": "authentication"
+    },
+    {
+      "file": "vorsyghta/utils/auth_enhancements.py",
+      "type": "authentication"
+    },
+    {
+      "file": "vorsyghta/db/models/auth.py",
+      "type": "authentication"
+    },
+    {
+      "file": "vorsyghta/api/routers/auth.py",
+      "type": "authentication"
+    },
+    {
+      "file": ".venv/lib/python3.11/site-packages/logfire/_internal/auth.py",
+      "type": "authentication"
+    },
+    {
+      "file": ".venv/lib/python3.11/site-packages/logfire/_internal/cli/auth.py",
+      "type": "authentication"
+    },
+    {
+      "file": ".venv/lib/python3.11/site-packages/logfire/_internal/cli/gateway_auth.py",
+      "type": "authentication"
+    },
+    {
+      "file": ".venv/lib/python3.11/site-packages/aiohttp/client_middleware_digest_auth.py",
+      "type": "authentication"
+    },
+    {
+      "file": ".venv/lib/python3.11/site-packages/docker/auth.py",
+      "type": "authentication"
+    },
+    {
+      "file": ".venv/lib/python3.11/site-packages/asyncssh/auth_keys.py",
+      "type": "authentication"
+    },
+    {
+      "file": ".venv/lib/python3.11/site-packages/asyncssh/auth.py",
+      "type": "authentication"
+    },
+    {
+      "file": ".venv/lib/python3.11/site-packages/azure/core/pipeline/policies/_authentication_async.py",
+      "type": "authentication"
+    },
+    {
+      "file": ".venv/lib/python3.11/site-packages/azure/core/pipeline/policies/_authentication.py",
+      "type": "authentication"
+    },
+    {
+      "file": ".venv/lib/python3.11/site-packages/azure/identity/_auth_record.py",
+      "type": "authentication"
+    },
+    {
+      "file": ".venv/lib/python3.11/site-packages/azure/identity/_internal/auth_code_redirect_handler.py",
+      "type": "authentication"
+    },
+    {
+      "file": ".venv/lib/python3.11/site-packages/azure/identity/aio/_credentials/authorization_code.py",
+      "type": "authentication"
+    },
+    {
+      "file": ".venv/lib/python3.11/site-packages/azure/identity/_credentials/authorization_code.py",
+      "type": "authentication"
+    },
+    {
+      "file": ".venv/lib/python3.11/site-packages/azure/keyvault/secrets/_shared/challenge_auth_policy.py",
+      "type": "authentication"
+    },
+    {
+      "file": ".venv/lib/python3.11/site-packages/azure/keyvault/secrets/_shared/async_challenge_auth_policy.py",
+      "type": "authentication"
+    },
+    {
+      "file": ".venv/lib/python3.11/site-packages/google/auth/external_account_authorized_user.py",
+      "type": "authentication"
+    },
+    {
+      "file": ".venv/lib/python3.11/site-packages/google/auth/_oauth2client.py",
+      "type": "authentication"
+    },
+    {
+      "file": ".venv/lib/python3.11/site-packages/google/oauth2/webauthn_types.py",
+      "type": "authentication"
+    },
+    {
+      "file": ".venv/lib/python3.11/site-packages/google/oauth2/_reauth_async.py",
+      "type": "authentication"
+    },
+    {
+      "file": ".venv/lib/python3.11/site-packages/google/oauth2/webauthn_handler.py",
+      "type": "authentication"
+    },
+    {
+      "file": ".venv/lib/python3.11/site-packages/google/oauth2/webauthn_handler_factory.py",
+      "type": "authentication"
+    },
+    {
+      "file": ".venv/lib/python3.11/site-packages/google/oauth2/reauth.py",
+      "type": "authentication"
+    },
+    {
+      "file": ".venv/lib/python3.11/site-packages/google/api/auth_pb2.py",
+      "type": "authentication"
+    },
+    {
+      "file": ".venv/lib/python3.11/site-packages/google/genai/_gaos/_hooks/google_genai_auth.py",
+      "type": "authentication"
+    },
+    {
+      "file": ".venv/lib/python3.11/site-packages/google/genai/tests/interactions/test_auth.py",
+      "type": "authentication"
+    },
+    {
+      "file": ".venv/lib/python3.11/site-packages/rest_framework_simplejwt/authentication.py",
+      "type": "authentication"
+    },
+    {
+      "file": ".venv/lib/python3.11/site-packages/starlette/authentication.py",
+      "type": "authentication"
+    },
+    {
+      "file": ".venv/lib/python3.11/site-packages/starlette/middleware/authentication.py",
+      "type": "authentication"
+    },
+    {
+      "file": ".venv/lib/python3.11/site-packages/fastmcp/server/middleware/authorization.py",
+      "type": "authentication"
+    },
+    {
+      "file": ".venv/lib/python3.11/site-packages/fastmcp/server/auth/auth.py",
+      "type": "authentication"
+    },
+    {
+      "file": ".venv/lib/python3.11/site-packages/fastmcp/server/auth/authorization.py",
+      "type": "authentication"
+    },
+    {
+      "file": ".venv/lib/python3.11/site-packages/fastmcp/server/auth/providers/propelauth.py",
+      "type": "authentication"
+    },
+    {
+      "file": ".venv/lib/python3.11/site-packages/fastmcp/server/auth/providers/auth0.py",
+      "type": "authentication"
+    },
+    {
+      "file": ".venv/lib/python3.11/site-packages/fastmcp/server/auth/handlers/authorize.py",
+      "type": "authentication"
+    },
+    {
+      "file": ".venv/lib/python3.11/site-packages/fastmcp/cli/auth.py",
+      "type": "authentication"
+    },
+    {
+      "file": ".venv/lib/python3.11/site-packages/fastmcp/utilities/auth.py",
+      "type": "authentication"
+    },
+    {
+      "file": ".venv/lib/python3.11/site-packages/fastmcp/utilities/authorization.py",
+      "type": "authentication"
+    },
+    {
+      "file": ".venv/lib/python3.11/site-packages/fastmcp/client/oauth_callback.py",
+      "type": "authentication"
+    },
+    {
+      "file": ".venv/lib/python3.11/site-packages/fastmcp/client/auth/oauth.py",
+      "type": "authentication"
+    },
+    {
+      "file": ".venv/lib/python3.11/site-packages/requests_toolbelt/auth/_digest_auth_compat.py",
+      "type": "authentication"
+    },
+    {
+      "file": ".venv/lib/python3.11/site-packages/websockets/auth.py",
+      "type": "authentication"
+    },
+    {
+      "file": ".venv/lib/python3.11/site-packages/websockets/legacy/auth.py",
+      "type": "authentication"
+    },
+    {
+      "file": ".venv/lib/python3.11/site-packages/mcp/server/auth/middleware/client_auth.py",
+      "type": "authentication"
+    },
+    {
+      "file": ".venv/lib/python3.11/site-packages/mcp/server/auth/middleware/auth_context.py",
+      "type": "authentication"
+    },
+    {
+      "file": ".venv/lib/python3.11/site-packages/mcp/server/auth/middleware/bearer_auth.py",
+      "type": "authentication"
+    },
+    {
+      "file": ".venv/lib/python3.11/site-packages/mcp/server/auth/handlers/authorize.py",
+      "type": "authentication"
+    },
+    {
+      "file": ".venv/lib/python3.11/site-packages/mcp/shared/auth.py",
+      "type": "authentication"
+    },
+    {
+      "file": ".venv/lib/python3.11/site-packages/mcp/shared/auth_utils.py",
+      "type": "authentication"
+    },
+    {
+      "file": ".venv/lib/python3.11/site-packages/mcp/client/auth/oauth2.py",
+      "type": "authentication"
+    },
+    {
+      "file": ".venv/lib/python3.11/site-packages/pydantic_ai/providers/_oauth.py",
+      "type": "authentication"
+    },
+    {
+      "file": ".venv/lib/python3.11/site-packages/requests/auth.py",
+      "type": "authentication"
+    },
+    {
+      "file": ".venv/lib/python3.11/site-packages/msal/auth_scheme.py",
+      "type": "authentication"
+    },
+    {
+      "file": ".venv/lib/python3.11/site-packages/msal/authority.py",
+      "type": "authentication"
+    },
+    {
+      "file": ".venv/lib/python3.11/site-packages/msal/oauth2cli/oauth2.py",
+      "type": "authentication"
+    },
+    {
+      "file": ".venv/lib/python3.11/site-packages/msal/oauth2cli/authcode.py",
+      "type": "authentication"
+    },
+    {
+      "file": ".venv/lib/python3.11/site-packages/pip/_internal/network/auth.py",
+      "type": "authentication"
+    },
+    {
+      "file": ".venv/lib/python3.11/site-packages/pip/_vendor/requests/auth.py",
+      "type": "authentication"
+    },
+    {
+      "file": ".venv/lib/python3.11/site-packages/poetry/utils/authenticator.py",
+      "type": "authentication"
+    },
+    {
+      "file": ".venv/lib/python3.11/site-packages/httpx/_auth.py",
+      "type": "authentication"
+    },
+    {
+      "file": ".venv/lib/python3.11/site-packages/rest_framework/authentication.py",
+      "type": "authentication"
+    },
+    {
+      "file": ".venv/lib/python3.11/site-packages/fastapi/security/oauth2.py",
+      "type": "authentication"
+    },
+    {
+      "file": ".venv/lib/python3.11/site-packages/testcontainers/core/auth.py",
+      "type": "authentication"
+    },
+    {
+      "file": ".venv/lib/python3.11/site-packages/anthropic/types/beta_authentication_error.py",
+      "type": "authentication"
+    },
+    {
+      "file": ".venv/lib/python3.11/site-packages/anthropic/types/beta/sessions/beta_managed_agents_mcp_authentication_failed_error.py",
+      "type": "authentication"
+    },
+    {
+      "file": ".venv/lib/python3.11/site-packages/anthropic/types/beta/vaults/beta_managed_agents_token_endpoint_auth_basic_response.py",
+      "type": "authentication"
+    },
+    {
+      "file": ".venv/lib/python3.11/site-packages/anthropic/types/beta/vaults/beta_managed_agents_environment_variable_auth_response.py",
+      "type": "authentication"
+    },
+    {
+      "file": ".venv/lib/python3.11/site-packages/anthropic/types/beta/vaults/beta_managed_agents_token_endpoint_auth_basic_update_param.py",
+      "type": "authentication"
+    },
+    {
+      "file": ".venv/lib/python3.11/site-packages/anthropic/types/beta/vaults/beta_managed_agents_mcp_oauth_refresh_response.py",
+      "type": "authentication"
+    },
+    {
+      "file": ".venv/lib/python3.11/site-packages/anthropic/types/beta/vaults/beta_managed_agents_token_endpoint_auth_post_response.py",
+      "type": "authentication"
+    },
+    {
+      "file": ".venv/lib/python3.11/site-packages/anthropic/types/beta/vaults/beta_managed_agents_mcp_oauth_refresh_update_params.py",
+      "type": "authentication"
+    },
+    {
+      "file": ".venv/lib/python3.11/site-packages/anthropic/types/beta/vaults/beta_managed_agents_mcp_oauth_auth_response.py",
+      "type": "authentication"
+    },
+    {
+      "file": ".venv/lib/python3.11/site-packages/anthropic/types/beta/vaults/beta_managed_agents_token_endpoint_auth_none_param.py",
+      "type": "authentication"
+    },
+    {
+      "file": ".venv/lib/python3.11/site-packages/anthropic/types/beta/vaults/beta_managed_agents_mcp_oauth_update_params.py",
+      "type": "authentication"
+    },
+    {
+      "file": ".venv/lib/python3.11/site-packages/anthropic/types/beta/vaults/beta_managed_agents_token_endpoint_auth_post_update_param.py",
+      "type": "authentication"
+    },
+    {
+      "file": ".venv/lib/python3.11/site-packages/anthropic/types/beta/vaults/beta_managed_agents_token_endpoint_auth_none_response.py",
+      "type": "authentication"
+    },
+    {
+      "file": ".venv/lib/python3.11/site-packages/anthropic/types/beta/vaults/beta_managed_agents_token_endpoint_auth_basic_param.py",
+      "type": "authentication"
+    },
+    {
+      "file": ".venv/lib/python3.11/site-packages/anthropic/types/beta/vaults/beta_managed_agents_token_endpoint_auth_post_param.py",
+      "type": "authentication"
+    },
+    {
+      "file": ".venv/lib/python3.11/site-packages/anthropic/types/beta/vaults/beta_managed_agents_static_bearer_auth_response.py",
+      "type": "authentication"
+    },
+    {
+      "file": ".venv/lib/python3.11/site-packages/anthropic/types/beta/vaults/beta_managed_agents_mcp_oauth_create_params.py",
+      "type": "authentication"
+    },
+    {
+      "file": ".venv/lib/python3.11/site-packages/anthropic/types/beta/vaults/beta_managed_agents_mcp_oauth_refresh_params.py",
+      "type": "authentication"
+    },
+    {
+      "file": ".venv/lib/python3.11/site-packages/anthropic/types/shared/authentication_error.py",
+      "type": "authentication"
+    },
+    {
+      "file": ".venv/lib/python3.11/site-packages/anthropic/lib/_extras/_google_auth.py",
+      "type": "authentication"
+    },
+    {
+      "file": ".venv/lib/python3.11/site-packages/anthropic/lib/bedrock/_auth.py",
+      "type": "authentication"
+    },
+    {
+      "file": ".venv/lib/python3.11/site-packages/anthropic/lib/aws/_auth.py",
+      "type": "authentication"
+    },
+    {
+      "file": ".venv/lib/python3.11/site-packages/anthropic/lib/vertex/_auth.py",
+      "type": "authentication"
+    },
+    {
+      "file": ".venv/lib/python3.11/site-packages/anthropic/lib/credentials/_auth.py",
+      "type": "authentication"
+    },
+    {
+      "file": ".venv/lib/python3.11/site-packages/authlib/oauth2/auth.py",
+      "type": "authentication"
+    },
+    {
+      "file": ".venv/lib/python3.11/site-packages/authlib/oauth2/rfc6749/authorization_server.py",
+      "type": "authentication"
+    },
+    {
+      "file": ".venv/lib/python3.11/site-packages/authlib/oauth2/rfc6749/authenticate_client.py",
+      "type": "authentication"
+    },
+    {
+      "file": ".venv/lib/python3.11/site-packages/authlib/oauth2/rfc6749/grants/authorization_code.py",
+      "type": "authentication"
+    },
+    {
+      "file": ".venv/lib/python3.11/site-packages/authlib/oauth2/rfc7523/auth.py",
+      "type": "authentication"
+    },
+    {
+      "file": ".venv/lib/python3.11/site-packages/authlib/oauth2/rfc9101/authorization_server.py",
+      "type": "authentication"
+    },
+    {
+      "file": ".venv/lib/python3.11/site-packages/authlib/integrations/flask_oauth2/authorization_server.py",
+      "type": "authentication"
+    },
+    {
+      "file": ".venv/lib/python3.11/site-packages/authlib/integrations/requests_client/oauth2_session.py",
+      "type": "authentication"
+    },
+    {
+      "file": ".venv/lib/python3.11/site-packages/authlib/integrations/requests_client/oauth1_session.py",
+      "type": "authentication"
+    },
+    {
+      "file": ".venv/lib/python3.11/site-packages/authlib/integrations/django_oauth2/authorization_server.py",
+      "type": "authentication"
+    },
+    {
+      "file": ".venv/lib/python3.11/site-packages/authlib/integrations/flask_oauth1/authorization_server.py",
+      "type": "authentication"
+    },
+    {
+      "file": ".venv/lib/python3.11/site-packages/authlib/integrations/httpx_client/oauth1_client.py",
+      "type": "authentication"
+    },
+    {
+      "file": ".venv/lib/python3.11/site-packages/authlib/integrations/httpx_client/oauth2_client.py",
+      "type": "authentication"
+    },
+    {
+      "file": ".venv/lib/python3.11/site-packages/authlib/integrations/django_oauth1/authorization_server.py",
+      "type": "authentication"
+    },
+    {
+      "file": ".venv/lib/python3.11/site-packages/authlib/oauth1/rfc5849/authorization_server.py",
+      "type": "authentication"
+    },
+    {
+      "file": ".venv/lib/python3.11/site-packages/authlib/oauth1/rfc5849/client_auth.py",
+      "type": "authentication"
+    },
+    {
+      "file": ".venv/lib/python3.11/site-packages/httpx2/_auth.py",
+      "type": "authentication"
+    },
+    {
+      "file": ".venv/lib/python3.11/site-packages/material/plugins/blog/author.py",
+      "type": "authentication"
+    },
+    {
+      "file": ".venv/lib/python3.11/site-packages/openai/types/beta/agents/vaults/credential_auth.py",
+      "type": "authentication"
+    },
+    {
+      "file": ".venv/lib/python3.11/site-packages/openai/types/beta/agents/vaults/mcp_oauth_token_endpoint_auth.py",
+      "type": "authentication"
+    },
+    {
+      "file": ".venv/lib/python3.11/site-packages/openai/types/beta/agents/vaults/credential_auth_rotate_param.py",
+      "type": "authentication"
+    },
+    {
+      "file": ".venv/lib/python3.11/site-packages/openai/types/beta/agents/vaults/mcp_oauth_token_endpoint_auth_create_param.py",
+      "type": "authentication"
+    },
+    {
+      "file": ".venv/lib/python3.11/site-packages/openai/types/beta/agents/vaults/credential_auth_create_param.py",
+      "type": "authentication"
+    },
+    {
+      "file": ".venv/lib/python3.11/site-packages/openai/types/beta/agents/vaults/mcp_oauth_token_endpoint_auth_rotate_param.py",
+      "type": "authentication"
+    },
+    {
+      "file": ".venv/lib/python3.11/site-packages/openai/types/shared/oauth_error_code.py",
+      "type": "authentication"
+    },
+    {
+      "file": ".venv/lib/python3.11/site-packages/openai/types/shared_params/oauth_error_code.py",
+      "type": "authentication"
+    },
+    {
+      "file": ".venv/lib/python3.11/site-packages/openai/lib/_bedrock_auth.py",
+      "type": "authentication"
+    },
+    {
+      "file": ".venv/lib/python3.11/site-packages/stripe/_oauth_service.py",
+      "type": "authentication"
+    },
+    {
+      "file": ".venv/lib/python3.11/site-packages/stripe/oauth_error.py",
+      "type": "authentication"
+    },
+    {
+      "file": ".venv/lib/python3.11/site-packages/stripe/_oauth.py",
+      "type": "authentication"
+    },
+    {
+      "file": ".venv/lib/python3.11/site-packages/stripe/issuing/_authorization_service.py",
+      "type": "authentication"
+    },
+    {
+      "file": ".venv/lib/python3.11/site-packages/stripe/issuing/_authorization.py",
+      "type": "authentication"
+    },
+    {
+      "file": ".venv/lib/python3.11/site-packages/stripe/financial_connections/_authorization.py",
+      "type": "authentication"
+    },
+    {
+      "file": ".venv/lib/python3.11/site-packages/stripe/params/_payment_intent_increment_authorization_params.py",
+      "type": "authentication"
+    },
+    {
+      "file": ".venv/lib/python3.11/site-packages/stripe/params/issuing/_authorization_decline_params.py",
+      "type": "authentication"
+    },
+    {
+      "file": ".venv/lib/python3.11/site-packages/stripe/params/issuing/_authorization_create_params.py",
+      "type": "authentication"
+    },
+    {
+      "file": ".venv/lib/python3.11/site-packages/stripe/params/issuing/_authorization_retrieve_params.py",
+      "type": "authentication"
+    },
+    {
+      "file": ".venv/lib/python3.11/site-packages/stripe/params/issuing/_authorization_increment_params.py",
+      "type": "authentication"
+    },
+    {
+      "file": ".venv/lib/python3.11/site-packages/stripe/params/issuing/_authorization_modify_params.py",
+      "type": "authentication"
+    },
+    {
+      "file": ".venv/lib/python3.11/site-packages/stripe/params/issuing/_authorization_list_params.py",
+      "type": "authentication"
+    },
+    {
+      "file": ".venv/lib/python3.11/site-packages/stripe/params/issuing/_authorization_approve_params.py",
+      "type": "authentication"
+    },
+    {
+      "file": ".venv/lib/python3.11/site-packages/stripe/params/issuing/_authorization_update_params.py",
+      "type": "authentication"
+    },
+    {
+      "file": ".venv/lib/python3.11/site-packages/stripe/params/issuing/_authorization_expire_params.py",
+      "type": "authentication"
+    },
+    {
+      "file": ".venv/lib/python3.11/site-packages/stripe/params/issuing/_authorization_reverse_params.py",
+      "type": "authentication"
+    },
+    {
+      "file": ".venv/lib/python3.11/site-packages/stripe/params/issuing/_authorization_capture_params.py",
+      "type": "authentication"
+    },
+    {
+      "file": ".venv/lib/python3.11/site-packages/stripe/params/issuing/_authorization_respond_params.py",
+      "type": "authentication"
+    },
+    {
+      "file": ".venv/lib/python3.11/site-packages/stripe/params/issuing/_authorization_finalize_amount_params.py",
+      "type": "authentication"
+    },
+    {
+      "file": ".venv/lib/python3.11/site-packages/stripe/params/test_helpers/issuing/_authorization_create_params.py",
+      "type": "authentication"
+    },
+    {
+      "file": ".venv/lib/python3.11/site-packages/stripe/params/test_helpers/issuing/_authorization_increment_params.py",
+      "type": "authentication"
+    },
+    {
+      "file": ".venv/lib/python3.11/site-packages/stripe/params/test_helpers/issuing/_authorization_expire_params.py",
+      "type": "authentication"
+    },
+    {
+      "file": ".venv/lib/python3.11/site-packages/stripe/params/test_helpers/issuing/_authorization_reverse_params.py",
+      "type": "authentication"
+    },
+    {
+      "file": ".venv/lib/python3.11/site-packages/stripe/params/test_helpers/issuing/_authorization_capture_params.py",
+      "type": "authentication"
+    },
+    {
+      "file": ".venv/lib/python3.11/site-packages/stripe/params/test_helpers/issuing/_authorization_respond_params.py",
+      "type": "authentication"
+    },
+    {
+      "file": ".venv/lib/python3.11/site-packages/stripe/params/test_helpers/issuing/_authorization_finalize_amount_params.py",
+      "type": "authentication"
+    },
+    {
+      "file": ".venv/lib/python3.11/site-packages/stripe/test_helpers/issuing/_authorization_service.py",
+      "type": "authentication"
+    },
+    {
+      "file": "vorsyghta/security/rbac.py",
+      "type": "authentication"
+    }
+  ]
+}

@@ -1,16 +1,16 @@
-import type { ReactNode } from 'react';
+import type { ReactNode } from "react";
 
-export default function AppLayout({ children }: { children: ReactNode }) {
+import { AppHeader } from "@/components/app-header";
+import { getSessionState } from "@/lib/session";
+
+export default async function AppLayout({ children }: { children: ReactNode }) {
+  const session = await getSessionState();
+
   return (
     <div className="application-shell">
       <header className="app-header">
         <div className="app-header__inner page-width">
-          <div className="wordmark">VORSYGHTA</div>
-          <nav>
-            <a href="/app/exercises">Exercises</a>
-            <a href="/app/findings">Findings</a>
-            <a href="/app/intelligence">Intelligence</a>
-          </nav>
+          <AppHeader user={session.state === "authenticated" ? session.user : null} />
         </div>
       </header>
       <main className="app-main">{children}</main>

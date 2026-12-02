@@ -109,20 +109,22 @@ class ExerciseOrchestrator:
 
         build_event_store() is async (Postgres store initializes on create),
         so attachment happens on first exercise instead of __init__.
+
+        Raises:
+            RuntimeError: If no event store can be attached and the bus has
+                none. Persistence is a hard requirement; exercises must not
+                run unpersisted.
         """
         if self._store_attach_attempted:
             return
         self._store_attach_attempted = True
         if getattr(self.event_bus, "has_event_store", False):
             return
-        try:
-            from vorsyghta.core.contracts import build_event_store
+        from vorsyghta.core.contracts import build_event_store
 
-            store = await build_event_store()
-            self.event_bus.attach_event_store(store)
-            logger.info("Event bus persistence attached: %s", type(store).__name__)
-        except Exception as exc:  # noqa: BLE001 - persistence is best-effort
-            logger.warning("Event store attach failed, continuing without persistence: %s", exc)
+        store = await build_event_store()
+        self.event_bus.attach_event_store(store)
+        logger.info("Event bus persistence attached: %s", type(store).__name__)
 
     async def run_exercise(
         self,
@@ -263,11 +265,8 @@ class ExerciseOrchestrator:
         if self._blue_integration is None:
             from vorsyghta.defense.blue_team.bus_integration import BlueTeamBusIntegration
 
-            self._blue_integration = BlueTeamBusIntegration(
-                bus=self.event_bus,
-                tenant_id=self.tenant_id,
-                exercise_id=result.exercise_id,
-            )
+            self._blue_integration = BlueTeamBusIntegration(bus=self.event_bus)
+
 
         sim = Simulator(llm_provider=self.llm_provider)
         sim_result = await sim.execute_simulation(scenario)
@@ -380,10 +379,16 @@ class ExerciseOrchestrator:
     def _run_blue_detection(self, blue: Any, payload: Dict[str, Any]) -> List[Any]:
         """Run blue defense modules against a single red stage payload.
 
-        Input shaping lives in ``BlueTeamBusIntegration.evaluate_stage_payload``
-        so the bus-handler path and this path share one implementation.
+        Ingests the stage into the SIEM simulator and runs correlation rules,
+        returning :class:`SIEMAlert` objects for detected stages.
         """
-        return blue.evaluate_stage_payload(payload)
+        alerts: List[Any] = []
+        if blue is None or blue.siem_simulator is None:
+            return alerts
+        blue.siem_simulator.ingest_log(payload)
+        alerts = blue.siem_simulator.check_correlations()
+        return alerts
+
 
     async def _run_blue_team(self, scenario: ThreatScenario, result: ExerciseResult) -> None:
         """Blue team phase: yield to let queued alert handlers complete."""

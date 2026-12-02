@@ -1,11 +1,35 @@
+/**
+ * Content Security Policy construction.
+ *
+ * `connect-src` must list every origin the browser is allowed to fetch. The
+ * browser uses NEXT_PUBLIC_VORSYGHTA_API_URL (the client-facing origin), while
+ * server components use VORSYGHTA_API_URL (the server-to-server origin). These
+ * can differ — `localhost` and `127.0.0.1` are distinct CSP origins — so both
+ * are emitted. Without this, client-side fetches are blocked by the CSP even
+ * though the server-to-server path works.
+ */
 export function buildContentSecurityPolicy(nonce: string, environment: string | undefined): string {
   const development = environment === "development" || !environment;
-  const apiUrl = process.env.VORSYGHTA_API_URL;
-  const apiOrigin = apiUrl ? new URL(apiUrl).origin : null;
+
+  const origins: Record<string, true> = { "'self'": true };
+  for (const raw of [
+    process.env.NEXT_PUBLIC_VORSYGHTA_API_URL,
+    process.env.VORSYGHTA_API_URL,
+  ]) {
+    if (!raw) continue;
+    try {
+      origins[new URL(raw.trim()).origin] = true;
+    } catch {
+      // Ignore a malformed URL rather than emitting an invalid CSP directive.
+    }
+  }
+
+  const connectSrc = Object.keys(origins).join(" ");
+
   const directives = [
     "default-src 'self'",
     "base-uri 'self'",
-    ...(apiOrigin ? [`connect-src 'self' ${apiOrigin}`] : ["connect-src 'self'"]),
+    `connect-src ${connectSrc}`,
     "font-src 'self'",
     "form-action 'self'",
     "frame-ancestors 'none'",

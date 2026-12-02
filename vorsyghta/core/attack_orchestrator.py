@@ -125,7 +125,7 @@ MITRE_TO_TOOL_MAP: Dict[str, Dict[str, Any]] = {
     },
     "T1083": {
         "tool": "dirb",
-        "command_template": "dirb http://{target}/",
+        "command_template": "dirb {target}/",
         "phase": "discovery",
         "name": "File and Directory Discovery",
     },
@@ -138,7 +138,7 @@ MITRE_TO_TOOL_MAP: Dict[str, Dict[str, Any]] = {
     },
     "T1504.003": {
         "tool": "sqlmap",
-        "command_template": "sqlmap -u http://{target}/ --batch --dbs",
+        "command_template": "sqlmap -u {target}/ --batch --dbs",
         "phase": "execution",
         "name": "SQL Injection",
     },

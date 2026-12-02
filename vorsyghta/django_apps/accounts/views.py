@@ -40,7 +40,6 @@ class CustomTokenObtainPairSerializer(TokenObtainPairSerializer):
         # Keep refresh for compatibility
         return data
 
-
 class CustomTokenObtainPairView(TokenObtainPairView):
     serializer_class = CustomTokenObtainPairSerializer
 

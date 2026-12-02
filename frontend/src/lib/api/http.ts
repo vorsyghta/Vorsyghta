@@ -1,4 +1,6 @@
-export const DEFAULT_API_URL = "http://127.0.0.1:8001";
+// Django backend (see docker-compose.yml vorsyghta-api service). The legacy
+// FastAPI process on port 8001 is decommissioned.
+export const DEFAULT_API_URL = "http://127.0.0.1:8000";
 export const MAX_API_RESPONSE_BYTES = 4_000_000;
 
 export type ApiTransportSettings = {

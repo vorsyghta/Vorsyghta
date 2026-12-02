@@ -913,9 +913,12 @@ cli.add_command(hunt_group, name="hunt")
 from .audit import audit_group
 cli.add_command(audit_group, name="audit")
 
+from .purple_team import purple_team
+cli.add_command(purple_team, name="purple-team")
+from .black_team import black_team
+cli.add_command(black_team, name="black-team")
 from .red_team import red_team
 cli.add_command(red_team, name="red-team")
-
 from .research import research
 cli.add_command(research, name="research")
 

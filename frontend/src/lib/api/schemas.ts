@@ -443,3 +443,51 @@ export type BillingStatusValue = z.infer<typeof billingStatusValueSchema>;
 export type Health = z.infer<typeof healthSchema>;
 export type AttackStats = z.infer<typeof attackStatsSchema>;
 export type ToolUsage = z.infer<typeof toolUsageSchema>;
+
+// --- Real-time ingestion (Django /api/realtime/*) --------------------------
+// Shapes mirror vorsyghta/core/realtime_ingest.py IngestResult.details and
+// RealTimeIngestService.get_status()/get_jvm_cve_hypotheses().
+
+export const ingestDomainResultSchema = z.object({
+  domain: z.string(),
+  status: z.enum(["ok", "degraded", "error"]),
+  items_ingested: z.number().int().nonnegative(),
+  error: z.string().nullable(),
+});
+
+export const ingestAllResponseSchema = z.object({
+  last_run: z.string().nullable(),
+  domains: z.record(z.string(), ingestDomainResultSchema),
+  total_items: z.number().int().nonnegative(),
+  // Tenant the snapshot was scoped to. Optional so responses from a backend
+  // without tenant scoping still validate.
+  tenant_id: z.string().nullable().optional(),
+});
+
+export const domainPayloadSchema = z.object({
+  domain: z.string(),
+  status: z.enum(["ok", "degraded", "error"]),
+  items_ingested: z.number().int().nonnegative(),
+  error: z.string().nullable(),
+  details: z.record(z.string(), z.any()),
+});
+
+export const jvmHypothesisSchema = z.object({
+  cve_id: z.string(),
+  title: z.string(),
+  description: z.string(),
+  severity: z.string(),
+  source: z.string(),
+  in_kev: z.boolean(),
+  mitre_technique: z.string(),
+});
+
+export const ingestDomainResultSchemaZod = ingestDomainResultSchema;
+export const ingestAllResponseSchemaZod = ingestAllResponseSchema;
+export const domainPayloadSchemaZod = domainPayloadSchema;
+export const jvmHypothesisSchemaZod = jvmHypothesisSchema;
+
+export type IngestDomainResult = z.infer<typeof ingestDomainResultSchema>;
+export type IngestAllResponse = z.infer<typeof ingestAllResponseSchema>;
+export type JvmHypothesis = z.infer<typeof jvmHypothesisSchema>;
+export type DomainPayload = z.infer<typeof domainPayloadSchema>;

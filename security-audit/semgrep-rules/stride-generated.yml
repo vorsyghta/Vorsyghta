@@ -1,0 +1,10 @@
+rules:
+- id: stride-information disclosure-unvalidated-api-input
+  languages:
+  - python
+  message: API endpoints may not properly validate input leading to information disclosure
+  metadata:
+    category: Information Disclosure
+    mitigation: Implement input validation and sanitization
+  pattern: $X
+  severity: WARNING

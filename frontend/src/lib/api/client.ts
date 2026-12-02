@@ -1,4 +1,3 @@
-import "server-only";
 
 import { z } from "zod";
 
@@ -8,10 +7,13 @@ import {
   billingStatusSchema,
   currentUserSchema,
   disclosureListSchema,
+  domainPayloadSchemaZod as DomainPayloadSchema,
   exerciseListSchema,
   findingListSchema,
   healthSchema,
   hostedUrlSchema,
+  ingestAllResponseSchemaZod as IngestAllResponseSchema,
+  jvmHypothesisSchemaZod as JvmHypothesisSchema,
   onboardingDataSchema,
   registrationResponseSchema,
   templateCatalogSchema,
@@ -27,8 +29,8 @@ import type { ThreatIntelLists } from "@/lib/api/schemas";
 import {
   MAX_API_RESPONSE_BYTES,
   readBoundedBody,
-  resolveApiBaseUrl,
 } from "@/lib/api/http";
+import { getClientApiUrl } from "@/lib/api-url";
 import type { RegistrationInput } from "@/lib/registration";
 
 const REQUEST_TIMEOUT_MS = 6_000;
@@ -56,13 +58,10 @@ type RequestOptions = {
 };
 
 function resolveApiUrl(path: string): URL {
-  const base = resolveApiBaseUrl({
-    configuredUrl: process.env.VORSYGHTA_API_URL,
-    environment: process.env.NODE_ENV,
-    allowInsecureInternalApi: process.env.VORSYGHTA_ALLOW_INSECURE_INTERNAL_API,
-  });
+  const base = getClientApiUrl();
   return new URL(path.replace(/^\//, ""), base);
 }
+
 
 function failureForStatus(status: number): ApiFailureKind {
   if (status === 401) return "unauthorized";
@@ -191,6 +190,29 @@ export async function fetchThreatIntel(token: string): Promise<ApiResult<ThreatI
     ttps: "ttps" in parts && parts.ttps.ok ? parts.ttps.data : [],
   };
   return { ok: true, data };
+}
+export function fetchRealtimeIngest(token: string) {
+  return apiRequest("/api/realtime/ingest", IngestAllResponseSchema, { token });
+}
+
+export function fetchRealtimeStatus(token: string) {
+  return apiRequest("/api/realtime/status", IngestAllResponseSchema, { token });
+}
+
+export function fetchRealtimeDomain(token: string, domain: string) {
+  return apiRequest(`/api/realtime/${encodeURIComponent(domain)}`, DomainPayloadSchema, { token });
+}
+
+export function fetchRealtimeJvmHypotheses(token: string) {
+  return apiRequest("/api/realtime/jvm-hypotheses", z.array(JvmHypothesisSchema).max(200), { token });
+}
+
+export function fetchRealtimeJvmIngest(token: string) {
+  return apiRequest("/api/realtime/jvm-hypotheses/ingest", z.object({
+    hypotheses: z.array(JvmHypothesisSchema).max(200),
+    count: z.number().int().nonnegative(),
+    source: z.string(),
+  }), { token, method: "POST" });
 }
 
 export function fetchTemplateCatalog(token: string) {

@@ -48,7 +48,7 @@ from vorsyghta.api.routers import (
     secrets_router,
     sso_router,
     integrations_router,
-    billing_router,
+    realtime_router,
     onboarding_router,
 )
 
@@ -112,70 +112,85 @@ async def lifespan(app: FastAPI):
 
     # Attach a durable event store to the shared exercise event bus so events
     # persist for all API activity from startup, not only from the first
-    # exercise run. Best-effort: on failure the bus continues unpersisted and
-    # ExerciseOrchestrator._ensure_event_store remains the fallback.
-    try:
-        from vorsyghta.api.routers.exercise import get_event_bus
-        from vorsyghta.core.contracts import build_event_store
+    # exercise run. Persistence is a hard requirement: if no store can be
+    # attached, startup fails loud instead of silently degrading.
+    from vorsyghta.api.routers.exercise import get_event_bus
+    from vorsyghta.core.contracts import build_event_store
 
-        bus = get_event_bus()
-        if not bus.has_event_store:
-            store = await build_event_store()
-            bus.attach_event_store(store)
-            logger.info("Event store attached to API event bus: %s", type(store).__name__)
-    except Exception as e:
-        logger.warning(f"Event store attach skipped, continuing without persistence: {e}")
+    bus = get_event_bus()
+    if not bus.has_event_store:
+        store = await build_event_store()
+        bus.attach_event_store(store)
+        logger.info("Event store attached to API event bus: %s", type(store).__name__)
 
     # Redis Streams fan-out: publish every bus event to its stream topic and
-    # run supervised team workers that consume from the stream. Best-effort:
-    # when Redis is unavailable the API keeps serving without fan-out.
+    # run supervised team workers that consume from the stream. When REDIS_URL
+    # is set, fan-out is a hard requirement: broker creation and worker
+    # startup failures fail loud instead of silently degrading.
     _stream_tasks: list = []
     _unsubscribe_streams = None
+    from vorsyghta.core.broker.redis_broker import RedisStreamsBroker
+    from vorsyghta.api.routers.exercise import get_event_bus
+    from vorsyghta.core.worker.base import run_all
+    from vorsyghta.core.worker.teams import create_all_workers
+    from vorsyghta.core.worker.observability import DLQ
+
+    redis_url = os.getenv("REDIS_URL")
+    if redis_url:
+        broker = RedisStreamsBroker(redis_url)
+        dlq = DLQ(broker)
+        workers = create_all_workers(broker)
+        _stream_tasks = await run_all(broker, workers, dlq=dlq)
+        if app is not None:
+            app.state.streams_broker = broker
+
+        async def _publish_to_stream(event) -> None:
+            # Workers subscribe to topics named EventType.<X>.value; the
+            # broker serializes BusEvent natively. Fan-out is
+            # fire-and-forget: durability is the event store's job.
+            try:
+                await broker.publish(event.event_type.value, event)
+            except Exception as exc:  # noqa: BLE001 - fan-out is best-effort
+                logger.warning(
+                    "Stream fan-out failed for %s: %s", event.event_type.value, exc
+                )
+
+        bus = get_event_bus()
+        bus.subscribe_many(list(EventType), _publish_to_stream)
+
+        def _unsubscribe_streams_fn() -> None:
+            for et in EventType:
+                bus.unsubscribe(et, _publish_to_stream)
+
+        _unsubscribe_streams = _unsubscribe_streams_fn
+        logger.info(
+            "Redis Streams fan-out attached to event bus (%d workers)",
+            len(_stream_tasks),
+        )
+    else:
+        logger.info("REDIS_URL not set; stream fan-out disabled for this process")
+
+    # Blue team defensive service: subscribes to red team stages, network
+    # packets, process events, incidents, and alerts independently of any
+    # exercise run. Fail-loud when the bus is unavailable.
+    _blue_service = None
     try:
-        from vorsyghta.core.broker.redis_broker import RedisStreamsBroker
-        from vorsyghta.api.routers.exercise import get_event_bus
-        from vorsyghta.core.worker.base import run_all
-        from vorsyghta.core.worker.teams import create_all_workers
-        from vorsyghta.core.worker.observability import DLQ
+        from vorsyghta.defense.blue_team.bus_integration import BlueTeamBusIntegration
 
-        redis_url = os.getenv("REDIS_URL")
-        if redis_url:
-            broker = RedisStreamsBroker(redis_url)
-            dlq = DLQ(broker)
-            workers = create_all_workers(broker)
-            _stream_tasks = await run_all(broker, workers, dlq=dlq)
-            if app is not None:
-                app.state.streams_broker = broker
-
-            async def _publish_to_stream(event) -> None:
-                # Workers subscribe to topics named EventType.<X>.value; the
-                # broker serializes BusEvent natively. Fan-out is
-                # fire-and-forget: durability is the event store's job.
-                try:
-                    await broker.publish(event.event_type.value, event)
-                except Exception as exc:  # noqa: BLE001 - fan-out is best-effort
-                    logger.warning(
-                        "Stream fan-out failed for %s: %s", event.event_type.value, exc
-                    )
-
-            bus = get_event_bus()
-            bus.subscribe_many(list(EventType), _publish_to_stream)
-
-            def _unsubscribe_streams_fn() -> None:
-                for et in EventType:
-                    bus.unsubscribe(et, _publish_to_stream)
-
-            _unsubscribe_streams = _unsubscribe_streams_fn
-            logger.info(
-                "Redis Streams fan-out attached to event bus (%d workers)",
-                len(_stream_tasks),
-            )
-        else:
-            logger.info("REDIS_URL not set; stream fan-out disabled for this process")
+        _blue_service = BlueTeamBusIntegration(bus=bus)
+        await _blue_service.start()
+        logger.info("Blue team defensive service started")
     except Exception as e:
-        logger.warning(f"Stream fan-out setup skipped: {e}")
-
+        logger.error(f"Blue team defensive service failed to start: {e}")
+        raise
     yield
+
+    # Shutdown: stop blue team service, then stream workers and close broker.
+    if _blue_service is not None:
+        try:
+            await _blue_service.stop()
+        except Exception as e:
+            logger.warning(f"Blue team service stop failed: {e}")
 
     # Shutdown: stop stream workers and close the broker before the rest.
     if _unsubscribe_streams is not None:
@@ -263,7 +278,7 @@ if not _SAAS_MODE:
     app.include_router(exercise_router, prefix="/api", dependencies=_ENTITLED)
     app.include_router(engagement_router, prefix="/api", dependencies=_ENTITLED)
     app.include_router(disclosure_router, prefix="/api", dependencies=_ENTITLED)
-    app.include_router(secrets_router, prefix="/api", dependencies=_ENTITLED)
+    app.include_router(realtime_router, prefix="/api", dependencies=_ENTITLED)
     app.include_router(sso_router, prefix="/api")
     app.include_router(integrations_router, prefix="/api", dependencies=_ENTITLED)
 

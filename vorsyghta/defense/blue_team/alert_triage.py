@@ -71,6 +71,24 @@ class AlertTriage:
         results = triage.triage_batch(alerts)
     """
 
+    # Bounded in-memory retention (oldest evicted when full) so the module
+    # cannot grow without limit during long-running exercises.
+    MAX_TRIAGED: int = 10_000
+
+    # ------------------------------------------------------------------
+    # Bounded retention helpers
+    # ------------------------------------------------------------------
+
+    def _evict_events(self, events: List[Any]) -> None:
+        """Drop oldest events when exceeding MAX_EVENTS."""
+        if len(events) > self.MAX_EVENTS:
+            del events[: len(events) - self.MAX_EVENTS]
+
+    def _evict_alerts(self) -> None:
+        """Drop oldest alerts when exceeding MAX_ALERTS."""
+        if len(self._alerts) > self.MAX_ALERTS:
+            del self._alerts[: len(self._alerts) - self.MAX_ALERTS]
+
     def __init__(self, fp_threshold: float = 0.7):
         self.fp_threshold = fp_threshold
         self._triaged: List[TriagedAlert] = []
@@ -100,7 +118,9 @@ class AlertTriage:
         )
 
         self._triaged.append(triaged)
+        self._evict_events(self._triaged)
         return triaged
+
 
     def triage_batch(self, alerts: List[SIEMAlert]) -> List[TriagedAlert]:
         """Triage multiple alerts and sort by priority."""

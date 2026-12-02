@@ -40,7 +40,14 @@ class SIEMSimulator:
     and alert retrieval are forwarded to the real SIEM platform. When no
     client is configured, the simulator operates in local fallback mode
     (in-memory storage only).
+
+    In-memory lists are bounded (oldest evicted when full) so the simulator
+    cannot grow without limit during long-running exercises.
     """
+
+    # Bounded in-memory retention (oldest evicted when full).
+    MAX_LOGS: int = 10_000
+    MAX_ALERTS: int = 1_000
 
     DEFAULT_RULES: List[Dict[str, Any]] = [
         {
@@ -147,6 +154,24 @@ class SIEMSimulator:
             for rule_def in self.DEFAULT_RULES:
                 self.add_rule(CorrelationRule(**rule_def))
 
+    # ------------------------------------------------------------------
+    # Bounded retention helpers
+    # ------------------------------------------------------------------
+
+    def _evict_logs(self) -> None:
+        """Drop oldest logs when exceeding MAX_LOGS."""
+        if len(self._logs) > self.MAX_LOGS:
+            del self._logs[: len(self._logs) - self.MAX_LOGS]
+
+    def _evict_alerts(self) -> None:
+        """Drop oldest alerts when exceeding MAX_ALERTS."""
+        if len(self._alerts) > self.MAX_ALERTS:
+            del self._alerts[: len(self._alerts) - self.MAX_ALERTS]
+
+    # ------------------------------------------------------------------
+    # Public API
+    # ------------------------------------------------------------------
+
     def add_rule(self, rule: CorrelationRule) -> None:
         self._rules[rule.rule_id] = rule
 
@@ -159,8 +184,8 @@ class SIEMSimulator:
     def ingest_log(self, log_entry: Dict[str, Any]) -> None:
         """Ingest a log entry into the SIEM.
 
-        Always stores locally, and forwards to the real SIEM platform
-        when a SIEMClient is configured with valid credentials.
+        Always stores locally (bounded), and forwards to the real SIEM
+        platform when a SIEMClient is configured with valid credentials.
         """
         if "timestamp" not in log_entry:
             log_entry["timestamp"] = datetime.utcnow().isoformat()
@@ -169,6 +194,7 @@ class SIEMSimulator:
             self._log_index += 1
 
         self._logs.append(log_entry)
+        self._evict_logs()
 
         # Forward to real SIEM when configured
         if self.siem_client and self.siem_client.base_url:
@@ -296,8 +322,7 @@ class SIEMSimulator:
                 new_alerts.append(alert)
                 self._alerts.append(alert)
 
-                rule.trigger_count += 1
-                rule.last_triggered = datetime.utcnow()
+        self._evict_alerts()
 
         return new_alerts
 
@@ -338,7 +363,7 @@ class SIEMSimulator:
                 matching_logs.append(log)
 
         if time_window > 0:
-            cutoff = datetime.utcnow() - timedelta(seconds=time_window)
+            cutoff = datetime.now(timezone.utc) - timedelta(seconds=time_window)
             matching_logs = [
                 log for log in matching_logs
                 if self._parse_timestamp(log.get("timestamp", "")) >= cutoff
@@ -347,80 +372,38 @@ class SIEMSimulator:
         if group_by and count_threshold > 1:
             groups: Dict[str, List[Dict[str, Any]]] = {}
             for log in matching_logs:
-                key = str(log.get(group_by, "unknown"))
-                groups.setdefault(key, []).append(log)
+                groups.setdefault(str(log.get(group_by, "")), []).append(log)
+            matching_logs = [
+                log
+                for group in groups.values()
+                if len(group) >= count_threshold
+                for log in group
+            ]
 
-            triggered: List[Dict[str, Any]] = []
-            for key, logs in groups.items():
-                if len(logs) >= count_threshold:
-                    triggered.extend(logs)
-            return triggered
-
-        return matching_logs if matching_logs else []
-
-    def _parse_timestamp(self, ts: str) -> datetime:
-        try:
-            return datetime.fromisoformat(ts.replace("Z", "+00:00"))
-        except (ValueError, AttributeError):
-            return datetime.utcnow()
+        return matching_logs
 
     def get_alerts(
         self,
         severity: Optional[str] = None,
         status: Optional[str] = None,
-        limit: int = 50,
     ) -> List[SIEMAlert]:
-        """Get alerts from the simulator and real SIEM when configured.
-
-        When a SIEMClient is configured with valid credentials, alerts are
-        fetched from the real SIEM platform via search_logs() and merged
-        with locally generated alerts.
-        """
-        alerts = list(self._alerts)
-
+        """Return current alerts, optionally filtered."""
+        alerts = self._alerts
         if severity:
             alerts = [a for a in alerts if a.severity == severity]
         if status:
             alerts = [a for a in alerts if a.status == status]
+        return alerts
 
-        alerts.sort(key=lambda a: a.created_at, reverse=True)
-        alerts = alerts[:limit]
-
-        # Forward to real SIEM when configured
-        if self.siem_client and self.siem_client.base_url:
-            try:
-                import asyncio
-                try:
-                    loop = asyncio.get_event_loop()
-                except RuntimeError:
-                    loop = asyncio.new_event_loop()
-                    asyncio.set_event_loop(loop)
-                remote_alerts = loop.run_until_complete(
-                    self.siem_client.search_logs(
-                        query="severity:high OR severity:critical",
-                        limit=limit,
-                    )
-                )
-                # Convert SIEMEvent objects to SIEMAlert-like dicts
-                for event in remote_alerts:
-                    alerts.append(
-                        SIEMAlert(
-                            alert_id=event.event_id,
-                            title=f"SIEM Event: {event.event_type or 'unknown'}",
-                            severity=event.severity or "medium",
-                            status="new",
-                            created_at=event.timestamp,
-                                        description=event.message or "",
-                            source="siem-remote",
-                            mitre_techniques=[event.mitre_technique] if event.mitre_technique else [],
-                            related_events=[],
-                            metadata={"source_platform": self.siem_client.platform},
-                        )
-                    )
-            except Exception as exc:  # noqa: BLE001
-                logger.debug(f"SIEM client fetch failed: {exc}")
-
-        return alerts[:limit]
+    def _parse_timestamp(self, ts: str) -> datetime:
+        """Parse a log timestamp, defaulting to epoch when unparseable."""
+        try:
+            parsed = datetime.fromisoformat(str(ts).replace("Z", "+00:00"))
+            if parsed.tzinfo is None:
+                parsed = parsed.replace(tzinfo=timezone.utc)
+            return parsed
+        except (ValueError, AttributeError):
+            return datetime.fromtimestamp(0, tz=timezone.utc)
 
     @property
     def log_count(self) -> int:
@@ -436,18 +419,11 @@ class SIEMSimulator:
         for alert in self._alerts:
             severity_counts[alert.severity] = severity_counts.get(alert.severity, 0) + 1
 
-        source_counts: Dict[str, int] = {}
-        for log in self._logs:
-            src = log.get("source", "unknown")
-            source_counts[src] = source_counts.get(src, 0) + 1
-
         return {
-            "total_logs": len(self._logs),
-            "total_alerts": len(self._alerts),
-            "severity_breakdown": severity_counts,
-            "source_breakdown": source_counts,
-            "rules_enabled": sum(1 for r in self._rules.values() if r.enabled),
-            "rules_total": len(self._rules),
-            "siem_connected": bool(self.siem_client and self.siem_client.base_url),
-            "siem_platform": self.siem_client.platform if self.siem_client else None,
+            "log_count": self.log_count,
+            "alert_count": self.alert_count,
+            "max_logs": self.MAX_LOGS,
+            "max_alerts": self.MAX_ALERTS,
+            "rule_count": len(self._rules),
+            "severity_counts": severity_counts,
         }

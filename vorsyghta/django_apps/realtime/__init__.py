@@ -1,0 +1,1 @@
+"""Real-time data ingestion API (Django port of the FastAPI realtime router)."""

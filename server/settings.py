@@ -22,6 +22,9 @@ if not SECRET_KEY:
 
 DEBUG = os.environ.get("DJANGO_DEBUG", "false").lower() in {"1", "true", "yes"}
 
+if os.environ.get("ENVIRONMENT", "development") == "production" and not os.environ.get("DJANGO_ALLOWED_HOSTS"):
+    raise RuntimeError("DJANGO_ALLOWED_HOSTS is required in production (PostgreSQL).")
+
 ALLOWED_HOSTS = [
     h.strip()
     for h in os.environ.get("DJANGO_ALLOWED_HOSTS", "localhost,127.0.0.1").split(",")
@@ -51,6 +54,7 @@ INSTALLED_APPS = [
     "vorsyghta.django_apps.billing",
     "vorsyghta.django_apps.attack_tracking",
     "vorsyghta.django_apps.integrations",
+    "vorsyghta.django_apps.realtime",
 
 
 
@@ -69,9 +73,19 @@ CORS_ALLOW_ALL_ORIGINS = False
 CORS_ALLOWED_ORIGINS = [o.strip() for o in os.environ.get("ALLOWED_ORIGINS", "http://localhost:3000,http://127.0.0.1:3000").split(",") if o.strip()]
 CORS_ALLOW_CREDENTIALS = True
 CORS_ALLOW_METHODS = ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"]
-CORS_ALLOW_HEADERS = ["*"]
+CORS_ALLOW_HEADERS = [
+    "accept",
+    "accept-encoding",
+    "authorization",
+    "content-type",
+    "dnt",
+    "origin",
+    "user-agent",
+    "x-csrftoken",
+    "x-requested-with",
+]
 
-CSRF_TRUSTED_ORIGINS = ["http://localhost:3000", "http://127.0.0.1:3000", "http://localhost:8003", "http://127.0.0.1:8003"]
+CSRF_TRUSTED_ORIGINS = [o.strip() for o in os.environ.get("CSRF_TRUSTED_ORIGINS", "").split(",") if o.strip()]
 CSRF_COOKIE_HTTPONLY = True
 
 SECURE_SSL_REDIRECT = os.environ.get("SECURE_SSL_REDIRECT", "true").lower() in {"1","true","yes"}
@@ -154,51 +168,3 @@ REST_FRAMEWORK = {
     ),
 }
 
-
-SIMPLE_JWT = {
-    "ACCESS_TOKEN_LIFETIME": __import__("datetime").timedelta(
-        minutes=int(os.environ.get("ACCESS_TOKEN_EXPIRE_MINUTES", "30"))
-    ),
-    "REFRESH_TOKEN_LIFETIME": __import__("datetime").timedelta(days=7),
-    "ROTATE_REFRESH_TOKENS": True,
-    "BLACKLIST_AFTER_ROTATION": True,
-    "ALGORITHM": "HS256",
-    "SIGNING_KEY": os.environ.get("VORSYGHTA_SECRET_KEY", ""),
-    "USER_ID_FIELD": "id",
-    "USER_ID_CLAIM": "sub",
-}
-
-
-PASSWORD_HASHERS = [
-    "django.contrib.auth.hashers.PBKDF2PasswordHasher",
-]
-SIMPLE_JWT = {
-    "ACCESS_TOKEN_LIFETIME": __import__("datetime").timedelta(minutes=int(os.environ.get("ACCESS_TOKEN_EXPIRE_MINUTES", "30"))),
-    "REFRESH_TOKEN_LIFETIME": __import__("datetime").timedelta(days=7),
-    "ROTATE_REFRESH_TOKENS": True,
-    "BLACKLIST_AFTER_ROTATION": True,
-    "ALGORITHM": "HS256",
-    "SIGNING_KEY": os.environ.get("VORSYGHTA_SECRET_KEY", ""),
-    "USER_ID_FIELD": "id",
-    "USER_ID_CLAIM": "sub",
-}
-
-# --- i18n / static ------------------------------------------------------------
-LANGUAGE_CODE = "en-us"
-TIME_ZONE = "UTC"
-USE_I18N = True
-USE_TZ = True
-
-STATIC_URL = "static/"
-
-DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
-
-# Email backend for Mailpit
-EMAIL_BACKEND = "django.core.mail.backends.smtp.EmailBackend"
-EMAIL_HOST = os.environ.get("EMAIL_HOST", "localhost")
-EMAIL_PORT = int(os.environ.get("EMAIL_PORT", "1025"))
-EMAIL_HOST_USER = os.environ.get("EMAIL_HOST_USER", "")
-EMAIL_HOST_PASSWORD = os.environ.get("EMAIL_HOST_PASSWORD", "")
-EMAIL_USE_TLS = False
-DEFAULT_FROM_EMAIL = os.environ.get("DEFAULT_FROM_EMAIL", "no-reply@vorsyghta.local")
-FRONTEND_URL = os.environ.get("FRONTEND_URL", "http://localhost:3000")

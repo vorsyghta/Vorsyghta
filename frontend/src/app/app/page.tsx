@@ -12,6 +12,7 @@ import {
   fetchOnboarding,
   fetchRecentToolUsage,
 } from "@/lib/api/client";
+import RealtimePanel from "@/components/realtime-panel";
 import type {
   AttackStats,
   ExerciseSummary,
@@ -277,6 +278,7 @@ export default async function AppOverviewPage() {
         </dl>
       </div>
       <ProvenanceBanner stats={stats} activity={activity} />
+      <RealtimePanel token={session.token} />
       <div className="dashboard-grid reveal-stagger">
         <HealthPanel result={health} />
         <StatsPanel result={stats} />
