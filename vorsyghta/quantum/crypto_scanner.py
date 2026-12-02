@@ -11,7 +11,7 @@ import re
 from typing import Any, Dict, List, Optional
 from urllib.parse import urlparse
 
-from .models import CryptoAlgorithmType, CryptoInventoryItem
+from .models import CryptoAlgorithmType, CryptoInventoryItem, CryptoCurrencyType
 
 logger = logging.getLogger(__name__)
 
@@ -53,6 +53,32 @@ ALGORITHM_PATTERNS: Dict[str, re.Pattern] = {
     "Ed448": re.compile(r"\bEd448\b", re.IGNORECASE),
     "X25519": re.compile(r"\bX25519\b", re.IGNORECASE),
     "X448": re.compile(r"\bX448\b", re.IGNORECASE),
+}
+
+# Cryptocurrency algorithm detection patterns
+CRYPTO_CURRENCY_PATTERNS: Dict[str, re.Pattern] = {
+    "BitcoinECDSA": re.compile(r"(?:Bitcoin|BTC).*ECDSA", re.IGNORECASE),
+    "BitcoinSecp256k1": re.compile(r"(?:Bitcoin|BTC).*secp256k1", re.IGNORECASE),
+    "EthereumEd25519": re.compile(r"(?:Ethereum|ETH).*ed25519", re.IGNORECASE),
+    "EthereumSecp256k1": re.compile(r"(?:Ethereum|ETH).*secp256k1", re.IGNORECASE),
+    "LitecoinScript": re.compile(r"Litecoin.*script", re.IGNORECASE),
+    "DogecoinScript": re.compile(r"Dogecoin.*script", re.IGNORECASE),
+    "RippleXRP": re.compile(r"Ripple.*XRP", re.IGNORECASE),
+    "CardanoEd25519": re.compile(r"Cardano.*ed25519", re.IGNORECASE),
+    "CardanoSecp256k1": re.compile(r"Cardano.*secp256k1", re.IGNORECASE),
+}
+
+# Cryptocurrency algorithm type mapping (lazy - resolved at runtime)
+CRYPTO_CURRENCY_TYPE_MAP: Dict[str, str] = {
+    "BitcoinECDSA": "bitcoin_ecdsa",
+    "BitcoinSecp256k1": "bitcoin_secp256k1",
+    "EthereumEd25519": "ethereum_ed25519",
+    "EthereumSecp256k1": "ethereum_secp256k1",
+    "LitecoinScript": "litecoin_script",
+    "DogecoinScript": "dogecoin_script",
+    "RippleXRP": "ripple_xrp",
+    "CardanoEd25519": "cardano_ed25519",
+    "CardanoSecp256k1": "cardano_secp256k1",
 }
 
 # Algorithm type mapping

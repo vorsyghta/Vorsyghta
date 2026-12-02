@@ -39,6 +39,7 @@ class QuantumThreatAgent:
     - PQCMigrationPlanner: generate NIST-standard PQC migration plans
     - HybridCryptoValidator: validate hybrid PQ/TLS deployments
     - QuantumTimelineSimulator: model Y2Q readiness timeline
+    - CryptoCurrencyScanner: detect cryptocurrency implementations and assess quantum risk
     """
 
     def __init__(
@@ -54,6 +55,7 @@ class QuantumThreatAgent:
         self.pqc_planner = PQCMigrationPlanner(self.config.get("planner", {}))
         self.hybrid_validator = HybridCryptoValidator(self.config.get("validator", {}))
         self.timeline_simulator = QuantumTimelineSimulator(self.config.get("timeline", {}))
+        self.crypto_currency_scanner = CryptoCurrencyScanner(self.config.get("currency_scanner", {}))
 
     async def scan_crypto_inventory(
         self,

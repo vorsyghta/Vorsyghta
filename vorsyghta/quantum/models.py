@@ -36,6 +36,17 @@ class CryptoAlgorithmType(str, Enum):
     SYMMETRIC = "symmetric"
     UNKNOWN = "unknown"
 
+class CryptoCurrencyType(str, Enum):
+    """Cryptocurrency algorithm types."""
+    BITCOIN_ECDSA = "bitcoin_ecdsa"
+    BITCOIN_SECP256K1 = "bitcoin_secp256k1"
+    ETHEREUM_ED25519 = "ethereum_ed25519"
+    ETHEREUM_SECP256K1 = "ethereum_secp256k1"
+    LITECOIN_SCRIPT = "litecoin_script"
+    DOGE_SCRIPT = "dogecoin_script"
+    RIPPLE_XRP = "ripple_xrp"
+    CARDANO_ED25519 = "cardano_ed25519"
+    CARDANO_SECP256K1 = "cardano_secp256k1"
 
 class CryptoInventoryItem(BaseModel):
     """A single cryptographic implementation found during scanning."""
