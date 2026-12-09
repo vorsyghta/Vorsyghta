@@ -2,8 +2,17 @@
   "$schema": "https://schema.management.azure.com/schemas/2019-04-01/deploymentParameters.json#",
   "contentVersion": "1.0.0.0",
   "parameters": {
-    "location": { "value": "eastus" },
+    "location": { "value": "eastus2" },
     "prefix": { "value": "vorsyghta" },
+    "acrName": { "value": "vorsyghtaacr1782424350" },
+    "existingEnvName": { "value": "vorsyghta-env" },
+    "existingLawName": { "value": "vorsyghtalaw" },
+    "existingRedisName": { "value": "vorsyghtaredis" },
+    "keyVaultName": { "value": "vorsyghta-kv-alt" },
+    "apiImageTag": { "value": "build-ch7" },
+    "webImageTag": { "value": "build-ch4" },
+    "acrPassword": { "value": "" },
+    "redisPassword": { "value": "" },
     "postgresAdminPassword": { "value": "" },
     "nvidiaApiKey": { "value": "" },
     "vorsyghtaSecretKey": { "value": "" }
