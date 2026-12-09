@@ -59,11 +59,28 @@ def _set_testcontainers_env():
 
 @pytest.fixture(scope="session")
 async def async_client():
-    """Provide httpx AsyncClient against FastAPI test app with real Postgres/Redis."""
+    """Provide httpx AsyncClient against FastAPI test app with real Postgres/Redis.
+
+    Skipped rather than errored when no Docker daemon is reachable: this fixture
+    drives the real composition root against real containers, which CI (no
+    Docker service) cannot provide. Reporting an error there would fail the
+    whole run for an environment limitation, not a code defect.
+    """
     import os
     from httpx import AsyncClient, ASGITransport
-    from testcontainers.postgres import PostgresContainer
-    from testcontainers.community.redis import RedisContainer
+
+    try:
+        from docker import DockerClient
+        from docker.errors import DockerException
+        from testcontainers.postgres import PostgresContainer
+        from testcontainers.community.redis import RedisContainer
+    except ImportError as exc:  # pragma: no cover - dependency gap
+        pytest.skip(f"testcontainers not installed: {exc}")
+
+    try:
+        DockerClient.from_env().ping()
+    except DockerException as exc:
+        pytest.skip(f"Docker daemon unavailable: {exc}")
 
     with PostgresContainer("postgres:16-alpine") as pg, RedisContainer("redis:7-alpine") as rd:
         sync_url = pg.get_connection_url(driver=None)  # postgresql://host:mapped_port/test

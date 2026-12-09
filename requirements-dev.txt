@@ -36,3 +36,9 @@ pre-commit>=3.6.0
 factory-boy>=3.3.0
 faker>=20.1.0
 respx>=0.20.2
+
+# Integration fixtures (tests/conftest.py async_client) spin real Postgres and
+# Redis containers. Declared here because CI installs from this file only;
+# without it every test that imports conftest errors at collection time.
+testcontainers[postgres]>=4.8.0
+docker>=7.1.0
