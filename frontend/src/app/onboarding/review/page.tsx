@@ -6,6 +6,7 @@ import { activateOnboardingAction } from "@/actions/onboarding";
 import { OnboardingForm } from "@/components/onboarding-form";
 import { fetchCurrentUser, fetchBillingStatus } from "@/lib/api/client";
 import { hasProductAccess } from "@/lib/billing";
+import { ROLE_LABELS, ROLE_SUMMARIES, ROLES, ROLE_VALUES } from "@/lib/roles";
 import { requireSession } from "@/lib/session";
 import { OnboardingStepNav } from "@/components/onboarding-step-nav";
 
@@ -25,19 +26,23 @@ export default async function OnboardingReviewPage() {
   if (!billing.ok || !hasProductAccess(billing.data)) redirect("/start-trial?reason=not-entitled");
 
   // Fetch current user to get tenant context
-  let userContext = null;
+  let userContext: {
+    tenant_id: string;
+    role: string;
+    organization: string;
+  } | null = null;
   try {
     const user = await fetchCurrentUser(session.token);
     if (user.ok) {
       userContext = {
         tenant_id: user.data.tenant_id,
         role: user.data.role,
-        email: user.data.email,
         organization: user.data.tenant?.name || "Your Organization",
       };
     }
   } catch (error) {
-    console.error("Failed to fetch user context:", error);
+    // Non-fatal: the review step still renders, just without the tenant banner.
+    console.error("Failed to load workspace context:", error);
   }
 
   return (
@@ -58,6 +63,30 @@ export default async function OnboardingReviewPage() {
           <li>Environment intent recorded for digital-twin ingestion.</li>
         </ul>
         <OnboardingForm action={activateOnboardingAction} submitLabel="Activate workspace">
+          <fieldset className="onboarding-field">
+            <legend>Confirm your role</legend>
+            <p className="onboarding-field__hint">
+              You chose this on step 1. Change it here if it was wrong — it decides what the
+              workspace lets you do.
+            </p>
+            <div className="onboarding-choices-grid">
+              {ROLE_VALUES.map((role) => (
+                <label className="onboarding-choice onboarding-choice--card" key={role}>
+                  <input
+                    type="radio"
+                    name="persona"
+                    value={role}
+                    required
+                    defaultChecked={role === (userContext?.role ?? ROLES.VIEWER)}
+                  />
+                  <span>
+                    <strong>{ROLE_LABELS[role]}</strong>
+                    <small>{ROLE_SUMMARIES[role]}</small>
+                  </span>
+                </label>
+              ))}
+            </div>
+          </fieldset>
           <fieldset className="onboarding-field onboarding-field--required">
             <legend>Acceptance</legend>
             <label className="onboarding-choice">

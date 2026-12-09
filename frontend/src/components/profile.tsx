@@ -4,6 +4,7 @@ import { useActionState } from "react";
 
 import type { ActionState } from "@/lib/action-state";
 import { initialActionState } from "@/lib/action-state";
+import { isRole, ROLE_LABELS, ROLE_SUMMARIES, ROLE_VALUES } from "@/lib/roles";
 import { SubmitButton } from "@/components/submit-button";
 
 type ProfileCardProps = {
@@ -19,19 +20,9 @@ type ProfileCardProps = {
   };
 };
 
-const ROLES: ReadonlyArray<{ value: string; label: string }> = [
-  { value: "admin", label: "System Administrator" },
-  { value: "analyst", label: "Security Analyst" },
-  { value: "pilot_sponsor", label: "Pilot Sponsor / Approver" },
-  { value: "viewer", label: "Viewer / Stakeholder" },
-];
-
 export function ProfileCard({ action, user }: ProfileCardProps) {
   const [state, formAction] = useActionState(action, initialActionState);
-  const currentRole = ROLES.find((r) => r.value === user.role) ?? {
-    value: user.role,
-    label: user.role,
-  };
+  const currentRole = isRole(user.role) ? user.role : null;
 
   return (
     <section className="profile-card" aria-labelledby="profile-heading">
@@ -64,22 +55,28 @@ export function ProfileCard({ action, user }: ProfileCardProps) {
         </div>
         <div>
           <dt>Role</dt>
-          <dd>{currentRole.label}</dd>
+          <dd>{currentRole ? ROLE_LABELS[currentRole] : user.role}</dd>
         </div>
+        {currentRole ? (
+          <div>
+            <dt>What this role can do</dt>
+            <dd>{ROLE_SUMMARIES[currentRole]}</dd>
+          </div>
+        ) : null}
       </dl>
 
       <form action={formAction} className="profile-role-form">
         <fieldset>
           <legend>Update role</legend>
-          {ROLES.map((role) => (
-            <label className="profile-choice" key={role.value}>
+          {ROLE_VALUES.map((role) => (
+            <label className="profile-choice" key={role}>
               <input
                 type="radio"
                 name="role"
-                value={role.value}
-                defaultChecked={role.value === user.role}
+                value={role}
+                defaultChecked={role === user.role}
               />
-              <span>{role.label}</span>
+              <span>{ROLE_LABELS[role]}</span>
             </label>
           ))}
         </fieldset>
