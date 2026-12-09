@@ -214,7 +214,7 @@ class TestAIAttackAgent:
         agent = AIAttackAgent(
             vm_operator=operator,
             safety_controller=safety,
-            llm_provider=_MockLLM()
+            llm_manager=_MockLLM()
         )
         
         assert agent.vm_operator is operator
@@ -230,7 +230,7 @@ class TestAIAttackAgent:
         agent = AIAttackAgent(
             vm_operator=operator,
             safety_controller=safety,
-            llm_provider=_MockLLM()
+            llm_manager=_MockLLM()
         )
         
         # Simulate command execution
@@ -251,7 +251,7 @@ class TestAIAttackAgent:
         agent = AIAttackAgent(
             vm_operator=operator,
             safety_controller=safety,
-            llm_provider=_MockLLM()
+            llm_manager=_MockLLM()
         )
         
         ok, reason = safety.validate_command("rm -rf /")
@@ -268,7 +268,7 @@ class TestAIAttackAgent:
         agent = AIAttackAgent(
             vm_operator=operator,
             safety_controller=safety,
-            llm_provider=llm
+            llm_manager=llm
         )
         
         # Agent should handle LLM failure gracefully
@@ -289,7 +289,7 @@ class TestAIAttackAgent:
         agent = AIAttackAgent(
             vm_operator=operator,
             safety_controller=safety,
-            llm_provider=_MockLLM(),
+            llm_manager=_MockLLM(),
             audit_sink=audit_sink
         )
         
@@ -575,7 +575,7 @@ class TestRedTeamIntegration:
         agent = AIAttackAgent(
             vm_operator=vm_operator,
             safety_controller=safety,
-            llm_provider=llm
+            llm_manager=llm
         )
         
         # Simulate attack plan
