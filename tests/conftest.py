@@ -70,16 +70,17 @@ async def async_client():
     from httpx import AsyncClient, ASGITransport
 
     try:
-        from docker import DockerClient
-        from docker.errors import DockerException
+        import docker
+        import docker.errors
         from testcontainers.postgres import PostgresContainer
         from testcontainers.community.redis import RedisContainer
     except ImportError as exc:  # pragma: no cover - dependency gap
         pytest.skip(f"testcontainers not installed: {exc}")
 
     try:
-        DockerClient.from_env().ping()
-    except DockerException as exc:
+        client = getattr(docker, "DockerClient", None) or docker.client.DockerClient
+        client.from_env().ping()
+    except docker.errors.DockerException as exc:
         pytest.skip(f"Docker daemon unavailable: {exc}")
 
     with PostgresContainer("postgres:16-alpine") as pg, RedisContainer("redis:7-alpine") as rd:
