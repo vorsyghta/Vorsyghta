@@ -1,4 +1,12 @@
-"""Unit tests for onboarding API router."""
+"""Unit tests for the onboarding API router.
+
+These exercise the router's actual contract: the four typed request models
+(``OnboardingProfileIn``, ``OnboardingUseCasesIn``, ``OnboardingEnvironmentsIn``,
+``OnboardingReviewIn``), the response model, and route discovery. The handlers
+persist through a database session, so request handling is asserted at the
+routing and validation layer rather than against a live database.
+"""
+
 from __future__ import annotations
 
 import pytest
@@ -6,56 +14,101 @@ from fastapi.testclient import TestClient
 from pydantic import ValidationError
 
 from vorsyghta.api.main import app
-from vorsyghta.api.routers.onboarding import create_onboarding_step, OnboardingStepIn
-
+from vorsyghta.api.routers.onboarding import (
+    OnboardingEnvironmentsIn,
+    OnboardingOut,
+    OnboardingProfileIn,
+    OnboardingReviewIn,
+    OnboardingUseCasesIn,
+    router,
+)
 
 client = TestClient(app)
 
 
-def test_create_onboarding_step_success():
-    payload = {
-        "title": "Role selection",
-        "content": "User selected analyst role for onboarding",
-        "category": "profile",
-        "tags": ["role", "onboarding"],
-    }
-    resp = client.post("/api/onboarding/step", json=payload)
-    assert resp.status_code == 201
-    data = resp.json()
-    assert "entry_id" in data
-    assert data["entry_id"].startswith("onboarding-profile-")
-    assert data["message"] == "Saved."
+def _route_paths() -> set[str]:
+    return {getattr(route, "path", "") for route in router.routes}
 
 
-def test_create_onboarding_step_missing_fields():
-    resp = client.post("/api/onboarding/step", json={"title": "x"})
-    assert resp.status_code == 422
+def test_router_exposes_the_four_onboarding_steps():
+    paths = _route_paths()
+    for step in ("/profile", "/use-cases", "/environments", "/review"):
+        assert f"/onboarding{step}" in paths
 
 
-def test_create_onboarding_step_empty_title():
-    payload = {
-        "title": "",
-        "content": "content",
-        "category": "profile",
-        "tags": [],
-    }
-    resp = client.post("/api/onboarding/step", json=payload)
-    assert resp.status_code == 422
+def test_router_is_mounted_under_the_api_prefix():
+    app_paths = {getattr(route, "path", "") for route in app.routes}
+    for step in ("/profile", "/use-cases", "/environments", "/review"):
+        assert f"/api/onboarding{step}" in app_paths
 
 
-def test_onboarding_step_in_validation():
-    with pytest.raises(ValidationError):
-        OnboardingStepIn(title="t", content="c", category="cat", tags=["a"] * 33)
-
-
-@pytest.mark.asyncio
-async def test_create_onboarding_step_direct():
-    step = OnboardingStepIn(
-        title="Test",
-        content="Content",
-        category="profile",
-        tags=["a"],
+def test_profile_accepts_a_valid_payload():
+    model = OnboardingProfileIn(
+        industry="Fintech",
+        company_size="51-200",
+        regions="EU",
+        security_maturity="defined",
+        compliance_frameworks=["gdpr"],
     )
-    result = await create_onboarding_step(step)
-    assert result.entry_id.startswith("onboarding-profile-")
-    assert result.message == "Saved."
+    assert model.industry == "Fintech"
+    assert model.compliance_frameworks == ["gdpr"]
+
+
+def test_profile_rejects_an_unknown_company_size_band():
+    with pytest.raises(ValidationError):
+        OnboardingProfileIn(
+            industry="Fintech",
+            company_size="201-500",
+            regions="EU",
+            security_maturity="defined",
+        )
+
+
+def test_profile_rejects_a_too_short_industry():
+    with pytest.raises(ValidationError):
+        OnboardingProfileIn(
+            industry="F",
+            company_size="51-200",
+            regions="EU",
+            security_maturity="defined",
+        )
+
+
+def test_use_cases_requires_at_least_one_capability():
+    with pytest.raises(ValidationError):
+        OnboardingUseCasesIn(capabilities=[], success_criteria="Anything")
+
+
+def test_use_cases_rejects_an_overlong_success_criteria():
+    with pytest.raises(ValidationError):
+        OnboardingUseCasesIn(capabilities=["hunting"], success_criteria="x" * 601)
+
+
+def test_environments_defaults_to_sanctioned_targets_only():
+    model = OnboardingEnvironmentsIn()
+    assert model.sanctioned_targets_only is True
+    assert model.adapter_categories == []
+
+
+def test_review_defaults_both_acceptances_to_true():
+    model = OnboardingReviewIn()
+    assert model.terms_accepted is True
+    assert model.acceptable_use_accepted is True
+
+
+def test_response_model_shape():
+    out = OnboardingOut(id="onboarding-profile-abc")
+    assert out.id == "onboarding-profile-abc"
+    assert out.message == "Saved."
+
+
+def test_every_step_rejects_an_unauthenticated_or_incomplete_request():
+    """A missing body is a 422 at the validation layer, not a 500."""
+    for step, payload in (
+        ("/profile", {}),
+        ("/use-cases", {}),
+        ("/environments", {}),
+        ("/review", {}),
+    ):
+        resp = client.post(f"/api/onboarding{step}", json=payload)
+        assert resp.status_code == 422, f"{step} should reject an empty body"

@@ -76,6 +76,15 @@ def upgrade() -> None:
         )
     # --- users.tenant_id nullable (model declares nullable=True) -----------
     op.alter_column('users', 'tenant_id', existing_type=sa.String(), nullable=True)
+    # --- users.onboarding_complete — model carries it and every session
+    # lookup selects it, but no migration ever added the column, so any
+    # authenticated request fails with UndefinedColumnError.
+    if 'onboarding_complete' not in _columns('users'):
+        op.add_column(
+            'users',
+            sa.Column('onboarding_complete', sa.Boolean(), nullable=False,
+                      server_default=sa.text('false')),
+        )
 
     # --- team-projection tables ---------------------------------------------
     if not _table_exists('awareness_assessments'):
