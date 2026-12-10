@@ -272,6 +272,48 @@ The MCP server exposes tools that AI agents can call:
 - **GUI automation**: `vm_screenshot`, `vm_mouse_click`, `vm_keyboard_type`, `vm_keyboard_key`
 - **Attack tools**: `attack_nmap_scan`, `attack_port_check`, `attack_gobuster`, `attack_nuclei`, `attack_hydra`, `attack_curl`
 - **Discovery tools**: `discovery_afl_fuzz`, `discovery_libfuzzer`, `discovery_honggfuzz`, `discovery_network_fuzz`, `discovery_ffuf`, `discovery_api_fuzz`, `discovery_semgrep`, `discovery_codeql`, `discovery_bandit`, `discovery_ghidra_headless`, `discovery_radare2`, `discovery_binary_diff`, `discovery_crash_collect`, `discovery_crash_triage`
+- **Solidity analysis**: `sol_slither_analyze`, `sol_compiler_version`, `sol_contract_inventory` — local static analysis of Solidity source via slither, with structured findings routed into `FindingClassifier` → `ReportGenerator.generate_from_solidity()`
+
+### Solidity Static Analysis Workflow
+
+```python
+import asyncio
+from vorsyghta.mcp.server import VorsyghtaMCPServer
+from vorsyghta.research.vuln_report import ReportGenerator
+
+async def solidity_audit(source_path: str, solc_binary: str):
+    server = VorsyghtaMCPServer()
+
+    # Resolve the pinned compiler first (legacy pragmas need an explicit solc)
+    version = await server.handle_tool_call("sol_compiler_version", {"path": source_path})
+    print(version[0].text)
+
+    # Run slither; the path gate and argv gate are enforced inside the tool.
+    # NOTE: --detect accepts detector IDs (e.g. "reentrancy-eth"), NOT class
+    # names ("reentrancy" is rejected). It also takes ONE comma-separated
+    # value — slither keeps only the last of repeated --detect flags, so a
+    # list of flags silently drops all but the final detector.
+    result = await server.handle_tool_call("sol_slither_analyze", {
+        "path": source_path,
+        "solc_binary": solc_binary,
+        "detectors": [
+            "reentrancy-eth", "reentrancy-no-eth", "reentrancy-benign", "reentrancy-events",
+            "arbitrary-send-eth", "arbitrary-send-erc20", "unused-return",
+        ],
+    })
+
+    # Route structured findings into a client deliverable. Slither prints the
+    # detector CLASS ("Reentrancy") in its head lines; the tool and classifier
+    # both normalise that, so no extra mapping is needed here.
+    ReportGenerator().generate_from_solidity(
+        slither_results=[f for f in __import__("json").loads(result[0].text)["findings"]],
+        client="your-engagement",
+        source_path=source_path,
+        solc_binary=solc_binary,
+    ).save("solidity_report.md", format="markdown")
+
+asyncio.run(solidity_audit("contracts/Router.sol", "/path/to/solc-0.6.12"))
+```
 
 ### Zero-Day Research Workflow
 
