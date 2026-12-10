@@ -6,6 +6,7 @@ import { saveOnboardingProfileAction } from "@/actions/onboarding";
 import { OnboardingForm } from "@/components/onboarding-form";
 import { fetchBillingStatus } from "@/lib/api/client";
 import { hasProductAccess } from "@/lib/billing";
+import { ROLE_LABELS, ROLE_VALUES } from "@/lib/roles";
 import { requireSession } from "@/lib/session";
 import { OnboardingStepNav } from "@/components/onboarding-step-nav";
 
@@ -16,13 +17,6 @@ export const metadata: Metadata = {
 };
 
 export const dynamic = "force-dynamic";
-
-const PERSONAS: ReadonlyArray<{ value: string; label: string }> = [
-  { value: "viewer", label: "Viewer / Stakeholder" },
-  { value: "analyst", label: "Security Analyst" },
-  { value: "pilot_sponsor", label: "Pilot Sponsor / Approver" },
-  { value: "admin", label: "System Administrator" },
-];
 
 const SIZES = ["1-10", "11-50", "51-200", "201-1000", "1000+"] as const;
 const MATURITIES: ReadonlyArray<{ value: string; label: string }> = [
@@ -65,10 +59,10 @@ export default async function OnboardingProfilePage() {
         <OnboardingForm action={saveOnboardingProfileAction} submitLabel="Save and continue">
           <fieldset className="onboarding-field">
             <legend>Select your role</legend>
-            {PERSONAS.map((persona, index) => (
-              <label className="onboarding-choice" key={persona.value}>
-                <input type="radio" name="persona" value={persona.value} required defaultChecked={index === 0} />
-                <span>{persona.label}</span>
+            {ROLE_VALUES.map((role, index) => (
+              <label className="onboarding-choice" key={role}>
+                <input type="radio" name="persona" value={role} required defaultChecked={index === 0} />
+                <span>{ROLE_LABELS[role]}</span>
               </label>
             ))}
           </fieldset>

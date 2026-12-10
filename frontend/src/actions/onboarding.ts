@@ -8,6 +8,7 @@ import {
   onboardingReviewSchema,
   onboardingUseCasesSchema,
 } from "@/lib/api/schemas";
+import { isRole } from "@/lib/roles";
 import {
   completeOnboarding,
   saveOnboarding,
@@ -140,6 +141,15 @@ export async function activateOnboardingAction(
     ...parsed.data,
     activated_at: new Date().toISOString(),
   });
+
+  // A role may be corrected on this final step. Only apply it when it is a
+  // known role and actually differs from the saved one, so a stray or missing
+  // field can never downgrade or escalate an account.
+  const persona = formData.get("persona");
+  if (isRole(persona) && persona !== session.user.role) {
+    await updateUserRole(session.token, persona);
+  }
+
   // Mark onboarding complete in DB
   await completeOnboarding(session.token);
   // Redirect to app

@@ -297,6 +297,7 @@ export default async function AppOverviewPage() {
         {session.user.role !== "viewer" && (
           activity === null ? <ActivityScopePanel /> : <ActivityPanel result={activity} />
         )}
+        <OnboardingPanel data={onboardingData} />
         {session.user.role === "analyst" && (
           <section className="data-panel">
             <h3>Analyst Workspace</h3>
