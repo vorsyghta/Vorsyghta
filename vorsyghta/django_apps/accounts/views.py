@@ -28,17 +28,20 @@ class CustomTokenObtainPairSerializer(TokenObtainPairSerializer):
         # Ensure user has required fields
         tenant = getattr(user, "tenant", None)
         tenant_id = str(tenant.id) if tenant and getattr(tenant, "id", None) else ""
-        data.update({
-            "user_id": getattr(user, "user_id", str(user.pk)),
-            "role": getattr(user, "role", "viewer"),
-            "tenant_id": tenant_id,
-            "requires_email_verification": not getattr(user, "is_verified", True),
-        })
+        data.update(
+            {
+                "user_id": getattr(user, "user_id", str(user.pk)),
+                "role": getattr(user, "role", "viewer"),
+                "tenant_id": tenant_id,
+                "requires_email_verification": not getattr(user, "is_verified", True),
+            }
+        )
         # Frontend expects access_token / token_type instead of access / refresh
         data["access_token"] = data.pop("access")
         data["token_type"] = "bearer"
         # Keep refresh for compatibility
         return data
+
 
 class CustomTokenObtainPairView(TokenObtainPairView):
     serializer_class = CustomTokenObtainPairSerializer
@@ -47,6 +50,7 @@ class CustomTokenObtainPairView(TokenObtainPairView):
 class MeView(APIView):
     authentication_classes = [JWTAuthentication]
     permission_classes = [IsAuthenticated]
+
     def get(self, request):
         # For demo, assume token is already validated by middleware or we use session
         # Return current user from request.user if authenticated via JWT
@@ -65,6 +69,7 @@ class MeView(APIView):
         }
         return Response(data, status=status.HTTP_200_OK)
 
+
 import re
 import uuid
 import secrets
@@ -81,6 +86,7 @@ class RegisterSerializer(serializers.Serializer):
     email = serializers.EmailField()
     password = serializers.CharField(min_length=12, write_only=True)
     organization_name = serializers.CharField(min_length=2, max_length=120)
+
     def validate_password(self, value: str) -> str:
         from django.contrib.auth.password_validation import validate_password
 
@@ -93,6 +99,7 @@ class RegisterView(APIView):
 
     permission_classes: list = []
     authentication_classes: list = []
+
     def post(self, request):
         serializer = RegisterSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
@@ -108,7 +115,7 @@ class RegisterView(APIView):
             defaults={
                 "tenant_id": str(uuid.uuid4()),
                 "is_active": True,
-            }
+            },
         )
         # ensure tenant id exists
         # tenant has id field only
@@ -135,9 +142,18 @@ class RegisterView(APIView):
         )
 
         return Response(
-            {"id": str(user.pk), "email": user.email, "user_id": str(user.pk), "tenant_id": str(tenant.id), "role": user.role, "requires_email_verification": True, "message": "User registered"},
+            {
+                "id": str(user.pk),
+                "email": user.email,
+                "user_id": str(user.pk),
+                "tenant_id": str(tenant.id),
+                "role": user.role,
+                "requires_email_verification": True,
+                "message": "User registered",
+            },
             status=status.HTTP_201_CREATED,
         )
+
 
 class VerifyEmailView(APIView):
     permission_classes = []
@@ -155,6 +171,7 @@ class VerifyEmailView(APIView):
         user.save(update_fields=["is_verified", "verification_token"])
         return Response({"verified": True}, status=status.HTTP_200_OK)
 
+
 class CompleteOnboardingView(APIView):
     permission_classes = [IsAuthenticated]
     authentication_classes = [JWTAuthentication]
@@ -167,12 +184,14 @@ class CompleteOnboardingView(APIView):
         user.save(update_fields=["onboarding_complete"])
         return Response({"message": "Onboarding completed", "onboarding_complete": True}, status=status.HTTP_200_OK)
 
+
 class OnboardingView(APIView):
     """GET/PATCH /auth/onboarding/ — read and update tenant onboarding profile.
 
     The wizard (profile → use-cases → environments → review) writes here so the
     dashboard can reflect the captured organization data after login.
     """
+
     permission_classes = [IsAuthenticated]
     authentication_classes = [JWTAuthentication]
 
@@ -180,11 +199,14 @@ class OnboardingView(APIView):
         tenant = getattr(request.user, "tenant", None)
         if not tenant:
             return Response({"detail": "No tenant associated with this user."}, status=status.HTTP_404_NOT_FOUND)
-        return Response({
-            "onboarding_complete": getattr(request.user, "onboarding_complete", False),
-            "onboarding_data": tenant.onboarding_data,
-            "onboarding_activated_at": tenant.onboarding_activated_at,
-        }, status=status.HTTP_200_OK)
+        return Response(
+            {
+                "onboarding_complete": getattr(request.user, "onboarding_complete", False),
+                "onboarding_data": tenant.onboarding_data,
+                "onboarding_activated_at": tenant.onboarding_activated_at,
+            },
+            status=status.HTTP_200_OK,
+        )
 
     def patch(self, request):
         tenant = getattr(request.user, "tenant", None)
@@ -206,16 +228,20 @@ class OnboardingView(APIView):
             for field, value in updates.items():
                 setattr(tenant, field, value)
             tenant.save(update_fields=list(updates.keys()))
-        return Response({
-            "onboarding_complete": getattr(request.user, "onboarding_complete", False),
-            "onboarding_data": tenant.onboarding_data,
-            "onboarding_activated_at": tenant.onboarding_activated_at,
-        }, status=status.HTTP_200_OK)
+        return Response(
+            {
+                "onboarding_complete": getattr(request.user, "onboarding_complete", False),
+                "onboarding_data": tenant.onboarding_data,
+                "onboarding_activated_at": tenant.onboarding_activated_at,
+            },
+            status=status.HTTP_200_OK,
+        )
 
 
 class RequestResetView(APIView):
     permission_classes = []
     authentication_classes = []
+
     def post(self, request):
         email = request.data.get("email")
         if not email:
@@ -226,6 +252,7 @@ class RequestResetView(APIView):
             # Don't leak existence
             return Response({"message": "If an account exists, a reset link has been sent."}, status=status.HTTP_200_OK)
         from django.utils import timezone
+
         token = secrets.token_urlsafe(32)
         user.reset_token = token
         user.reset_requested_at = timezone.now()
@@ -240,9 +267,11 @@ class RequestResetView(APIView):
         )
         return Response({"message": "If an account exists, a reset link has been sent."}, status=status.HTTP_200_OK)
 
+
 class ResetPasswordView(APIView):
     permission_classes = []
     authentication_classes = []
+
     def post(self, request):
         token = request.data.get("token")
         password = request.data.get("new_password") or request.data.get("password")
@@ -251,6 +280,7 @@ class ResetPasswordView(APIView):
         from django.utils import timezone
         from django.contrib.auth.password_validation import validate_password
         from django.core.exceptions import ValidationError
+
         try:
             user = User.objects.get(reset_token=token)
         except User.DoesNotExist:
@@ -271,16 +301,43 @@ class ResetPasswordView(APIView):
         user.save(update_fields=["password", "reset_token", "reset_requested_at"])
         return Response({"message": "Password reset successfully."}, status=status.HTTP_200_OK)
 
+
 class UpdateRoleView(APIView):
+    """POST /auth/update-role — assign a role during onboarding.
+
+    Privilege model: role assignment is NOT self-service. A user may only hold a
+    non-privileged role while self-provisioning. Granting a privileged role
+    (analyst, pilot_sponsor, admin) requires an already-privileged actor — in
+    practice an administrator acting through the Django admin surface or with an
+    authenticated admin token.
+    """
+
     permission_classes = [IsAuthenticated]
     authentication_classes = [JWTAuthentication]
 
+    SELF_SERVICE_ROLES = ("viewer",)
+    PRIVILEGED_ROLES = ("analyst", "pilot_sponsor", "admin")
+    VALID_ROLES = SELF_SERVICE_ROLES + PRIVILEGED_ROLES
+
     def post(self, request):
-        role = request.data.get('role')
-        valid_roles = ['viewer', 'analyst', 'pilot_sponsor', 'admin']
-        if role not in valid_roles:
-            return Response({'detail': f'Invalid role. Must be one of: {", ".join(valid_roles)}'}, status=status.HTTP_400_BAD_REQUEST)
+        role = request.data.get("role")
+        if role not in self.VALID_ROLES:
+            return Response(
+                {"detail": f"Invalid role. Must be one of: {', '.join(self.VALID_ROLES)}"},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+
         user = request.user
+        already_privileged = getattr(user, "role", "viewer") in self.PRIVILEGED_ROLES
+
+        if role in self.PRIVILEGED_ROLES and not already_privileged:
+            return Response(
+                {
+                    "detail": "Role assignment requires an administrator. Contact your administrator to change your role."
+                },
+                status=status.HTTP_403_FORBIDDEN,
+            )
+
         user.role = role
-        user.save(update_fields=['role'])
-        return Response({'message': 'Role updated'}, status=status.HTTP_200_OK)
+        user.save(update_fields=["role"])
+        return Response({"message": "Role updated", "role": user.role}, status=status.HTTP_200_OK)

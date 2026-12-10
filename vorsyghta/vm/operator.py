@@ -766,21 +766,32 @@ class DockerHypervisor(BaseHypervisor):
                 raise ImportError("docker package required: pip install docker")
         return self._client
 
+    # Built-in template shorthand. Any other value in VMConfig.template is
+    # treated as a full image reference (`repo:tag`, `registry/repo:tag`, or a
+    # digest), so analysts can onboard a client-owned image as a target.
+    IMAGE_MAP = {
+        "ubuntu-attacker": "vorsyghta/ubuntu-attacker:latest",
+        "ubuntu-target": "ubuntu:22.04",
+        "windows-target": "mcr.microsoft.com/windows/servercore:ltsc2022",
+    }
+
     async def create_vm(self, vm_config: VMConfig) -> str:
-        """Create container as VM."""
+        """Create container as VM.
+
+        ``vm_config.template`` accepts either a built-in shorthand name (see
+        :attr:`IMAGE_MAP`) or a literal image reference, e.g.
+        ``ghcr.io/acme/portal:main``, which lets an analyst onboard a
+        client-owned container image as a sanctioned target.
+        """
         client = self._get_client()
+        image = self.IMAGE_MAP.get(vm_config.template, vm_config.template)
 
-        # Map template names to Docker images
-        image_map = {
-            "ubuntu-attacker": "vorsyghta/ubuntu-attacker:latest",
-            "ubuntu-target": "ubuntu:22.04",
-            "windows-target": "mcr.microsoft.com/windows/servercore:ltsc2022",
-        }
-
-        image = image_map.get(vm_config.template, vm_config.template)
+        # Pull happens outside run() so a missing local image does not surface
+        # as an opaque container-start failure.
+        loop = asyncio.get_event_loop()
+        await loop.run_in_executor(None, lambda: self._ensure_image(client, image))
 
         # Create container
-        loop = asyncio.get_event_loop()
         container = await loop.run_in_executor(
             None,
             lambda: client.containers.run(
@@ -794,12 +805,39 @@ class DockerHypervisor(BaseHypervisor):
                     "SSH_USER": vm_config.ssh_user,
                     "SSH_PASSWORD": vm_config.ssh_password or "vorsyghta",
                 },
+                labels=self._target_labels(vm_config),
                 # Keep container running
                 command="tail -f /dev/null" if vm_config.os_type != "windows" else None,
             )
         )
 
         return container.id
+
+    @staticmethod
+    def _ensure_image(client, image: str) -> None:
+        """Pull the image if it is not present locally."""
+        try:
+            client.images.get(image)
+        except Exception:
+            client.images.pull(image)
+
+    @staticmethod
+    def _target_labels(vm_config: VMConfig) -> Dict[str, str]:
+        """Labelling that marks a container as a sanctioned target.
+
+        ``com.vorsyghta.role`` is what the safety/audit layer uses to
+        distinguish sanctioned targets from production surfaces, mirroring the
+        labels set by docker/targets/*.yml.
+        """
+        role = "sanctioned-target" if vm_config.is_target else "attack-host"
+        labels = {
+            "com.vorsyghta.role": role,
+            "com.vorsyghta.target": vm_config.name,
+            "com.vorsyghta.image": vm_config.template,
+        }
+        if vm_config.is_monitor:
+            labels["com.vorsyghta.role"] = "monitor"
+        return labels
 
     async def start_vm(self, vm_id: str) -> bool:
         """Start container."""

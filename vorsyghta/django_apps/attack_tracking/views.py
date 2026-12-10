@@ -14,6 +14,8 @@ from django.http import JsonResponse
 from rest_framework.decorators import api_view, permission_classes
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
+from rest_framework import status
+from django.core.exceptions import ValidationError
 from vorsyghta.django_apps.accounts.models import User, Tenant
 from .models import (
     AttackSequence,
@@ -35,9 +37,34 @@ def _tenant_id_for(request) -> str | None:
     return None
 
 
+PRIVILEGED_ROLES = ("analyst", "pilot_sponsor", "admin")
+
+
+def _role_of(request) -> str:
+    return getattr(request.user, "role", "viewer")
+
+
+def _require_role(request, allowed: tuple[str, ...]):
+    """Fail closed for callers whose role is not in *allowed*.
+
+    Returns an error Response, or None when the caller may proceed. An
+    unauthenticated caller always fails closed.
+    """
+    user = getattr(request, "user", None)
+    if not (user and user.is_authenticated):
+        return Response({"detail": "Authentication required."}, status=status.HTTP_401_UNAUTHORIZED)
+    if _role_of(request) not in allowed:
+        return Response(
+            {"detail": "Your role does not include this action."},
+            status=status.HTTP_403_FORBIDDEN,
+        )
+    return None
+
+
 # ---------------------------------------------------------------------------
 # GET — read real data from the database
 # ---------------------------------------------------------------------------
+
 
 @api_view(["GET"])
 @permission_classes([IsAuthenticated])
@@ -76,8 +103,7 @@ def tracking_stats(request):
             if row["success"]:
                 by_tool[row["tool_name"]]["successes"] += 1
         stats["tools_by_name"] = [
-            {"tool": name, "count": d["count"], "successes": d["successes"]}
-            for name, d in by_tool.items()
+            {"tool": name, "count": d["count"], "successes": d["successes"]} for name, d in by_tool.items()
         ]
         stats["total_steps"] = 0
     return Response(stats)
@@ -175,6 +201,10 @@ def list_exercises(request):
                     "blue_team_alerts": row.blue_team_alerts,
                     "has_aar": row.has_aar,
                     "has_score": row.has_score,
+                    "approval_state": row.approval_state,
+                    "approved_by": row.approved_by,
+                    "approval_reason": row.approval_reason,
+                    "approved_at": row.approved_at.isoformat() if row.approved_at else None,
                 }
             )
     return Response({"total": len(exercises), "exercises": exercises})
@@ -205,15 +235,11 @@ def list_disclosures(request):
                     "product": row.product,
                     "status": row.status,
                     "vendor_response": row.vendor_response,
-                    "patch_released_at": row.patch_released_at.isoformat()
-                    if row.patch_released_at
-                    else None,
+                    "patch_released_at": row.patch_released_at.isoformat() if row.patch_released_at else None,
                     "public_disclosure_date": row.public_disclosure_date.isoformat()
                     if row.public_disclosure_date
                     else None,
-                    "embargo_end_date": row.embargo_end_date.isoformat()
-                    if row.embargo_end_date
-                    else None,
+                    "embargo_end_date": row.embargo_end_date.isoformat() if row.embargo_end_date else None,
                     "embargo_days": row.embargo_days,
                     "days_until_disclosure": row.days_until_disclosure,
                 }
@@ -241,9 +267,7 @@ def list_templates(request):
 def template_detail(request, category, name):
     """GET /api/templates/{category}/{name} — template detail."""
     try:
-        row = TemplateSummary.objects.get(
-            category=category, name=name, tenant_id=_tenant_id_for(request)
-        )
+        row = TemplateSummary.objects.get(category=category, name=name, tenant_id=_tenant_id_for(request))
     except TemplateSummary.DoesNotExist:
         return Response({"error": "template not found"}, status=404)
     return Response(
@@ -384,6 +408,7 @@ def list_threat_ttps(request):
 # POST — create real data (tenant-scoped)
 # ---------------------------------------------------------------------------
 
+
 @api_view(["POST"])
 @permission_classes([IsAuthenticated])
 def create_tool_usage(request):
@@ -521,6 +546,7 @@ def create_disclosure(request):
 # Dict helpers (mirror FastAPI schemas so Zod validation passes)
 # ---------------------------------------------------------------------------
 
+
 def _threat_actor_dict(r):
     return {
         "id": str(r.id),
@@ -596,3 +622,120 @@ def _threat_ttp_dict(r):
         "sources": r.sources or [],
         "shared_with_teams": r.shared_with_teams or [],
     }
+
+
+# ---------------------------------------------------------------------------
+# Exercise execution + sponsor authorisation gate
+# ---------------------------------------------------------------------------
+
+
+@api_view(["POST"])
+@permission_classes([IsAuthenticated])
+def run_exercise(request):
+    """POST /api/exercises/run — create a tenant-scoped exercise run.
+
+    Any analyst-capable role may request a run. The request lands in the
+    ``pending`` approval state; a pilot sponsor (or administrator) must
+    authorise it before it counts as sanctioned work.
+    """
+    denied = _require_role(request, PRIVILEGED_ROLES)
+    if denied is not None:
+        return denied
+
+    tenant_id = _tenant_id_for(request)
+    if not tenant_id:
+        return Response({"error": "no tenant"}, status=400)
+
+    data = request.data or {}
+    scenario_name = str(data.get("scenario_name", "")).strip()
+    if not scenario_name:
+        return Response({"error": "scenario_name is required."}, status=400)
+
+    row = AttackSequence.objects.create(
+        usage_id=str(uuid.uuid4()),
+        tenant_id=tenant_id,
+        scenario_name=scenario_name,
+        status="pending",
+        red_team_stages=0,
+        blue_team_alerts=0,
+        has_aar=False,
+        has_score=False,
+        start_time=datetime.now(timezone.utc),
+        approval_state="pending",
+    )
+
+    return Response(
+        {
+            "exercise_id": str(row.id),
+            "scenario_name": row.scenario_name,
+            "status": row.status,
+            "approval_state": row.approval_state,
+            "started_by": getattr(request.user, "email", None),
+            "requires_sponsor_approval": True,
+        },
+        status=201,
+    )
+
+
+def _decide_approval(request, decision: str):
+    """Shared approve/reject handler; decision is "approved" or "rejected"."""
+    denied = _require_role(request, ("pilot_sponsor", "admin"))
+    if denied is not None:
+        return denied
+
+    tenant_id = _tenant_id_for(request)
+    if not tenant_id:
+        return Response({"error": "no tenant"}, status=400)
+
+    exercise_id = request.data.get("exercise_id") if request.data else None
+    if not exercise_id:
+        return Response({"error": "exercise_id is required."}, status=400)
+
+    try:
+        row = AttackSequence.objects.get(id=exercise_id, tenant_id=tenant_id)
+    except (AttackSequence.DoesNotExist, ValidationError):
+        return Response({"error": "Exercise not found."}, status=404)
+
+    if row.approval_state != "pending":
+        return Response(
+            {"error": f"Exercise is already {row.approval_state}; approvals are single-use."},
+            status=409,
+        )
+
+    reason = (request.data.get("reason") or "").strip() or None
+    row.approval_state = decision
+    row.approved_by = getattr(request.user, "email", None)
+    row.approval_reason = reason
+    row.approved_at = datetime.now(timezone.utc)
+    row.save(
+        update_fields=[
+            "approval_state",
+            "approved_by",
+            "approval_reason",
+            "approved_at",
+        ]
+    )
+
+    return Response(
+        {
+            "exercise_id": str(row.id),
+            "approval_state": row.approval_state,
+            "approved_by": row.approved_by,
+            "approved_at": row.approved_at.isoformat(),
+        },
+        status=200,
+    )
+
+
+@api_view(["POST"])
+@permission_classes([IsAuthenticated])
+def approve_exercise(request):
+    """POST /api/exercises/approve — sponsor authorises a pending exercise."""
+    return _decide_approval(request, "approved")
+
+
+@api_view(["POST"])
+@permission_classes([IsAuthenticated])
+def reject_exercise(request):
+    """POST /api/exercises/reject — sponsor refuses a pending exercise."""
+    return _decide_approval(request, "rejected")

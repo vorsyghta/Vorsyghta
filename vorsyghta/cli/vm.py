@@ -7,6 +7,7 @@ AI-controlled VM attack simulations.
 import asyncio
 import json
 import os
+import re
 from pathlib import Path
 from typing import Optional
 
@@ -418,6 +419,177 @@ def stop_lab():
         subprocess.run(["docker", "rm", "-f", container], capture_output=True)
 
     console.print(f"[green]✓ Stopped {len(containers)} containers[/green]")
+
+
+@vm_group.command("onboard-image")
+@click.option(
+    "--repository",
+    "-r",
+    required=True,
+    help="Authorized GitHub repository (owner/name, https URL, or git@github.com:owner/name.git)",
+)
+@click.option("--branch", "-b", default="", help="Branch or tag to clone (default: the repository default)")
+@click.option(
+    "--image",
+    "-i",
+    default="",
+    help="Image reference to build (default: vorsyghta/<repo-owner>-<repo-name>:<branch-or-latest>)",
+)
+@click.option("--dockerfile", "-d", default="Dockerfile", help="Path to the Dockerfile inside the repository")
+@click.option("--workdir", "-w", default="~/.vorsyghta/client_data", help="Clone/build working directory")
+@click.option("--token-env", "-e", default="GITHUB_TOKEN", help="Env var holding a GitHub token (private repos)")
+@click.option("--start", is_flag=True, help="Start the image on the attack network after building")
+def onboard_image(repository: str, branch: str, image: str, dockerfile: str, workdir: str, token_env: str, start: bool):
+    """Onboard a client-owned container image for cyber operations.
+
+    Clones an authorized GitHub repository (public anonymously, private with a
+    token), builds a Docker image from its Dockerfile, and optionally starts
+    the container on the internal attack network labelled as a sanctioned
+    target so the red-team agent can drive it.
+    """
+    import subprocess
+
+    if not repository:
+        console.print("[red]--repository is required.[/red]")
+        raise SystemExit(1)
+
+    token = os.environ.get(token_env, "").strip() or None
+    # Resolve the workdir up front: on macOS /tmp is a symlink to /private/tmp,
+    # and mixing resolved with unresolved paths makes relative_to() fail later.
+    repo_dir = Path(workdir).expanduser().resolve() / "repositories" / _repo_slug(repository)
+    clone_url = repository
+    if token and "github.com" in repository:
+        # Inject the token into the HTTPS URL for the clone only.
+        clone_url = re.sub(
+            r"^(https?://)github\.com/",
+            rf"\1x-access-token:{token}@github.com/",
+            repository if "://" in repository else f"https://github.com/{repository}.git",
+        )
+
+    console.print(f"[bold]Cloning[/bold] {repository} -> {repo_dir}")
+    clone_cmd = ["git", "clone", "--quiet", "--depth=1"]
+    if branch:
+        clone_cmd += ["--branch", branch]
+    if repo_dir.exists() and (repo_dir / ".git").exists():
+        fetch_cmd = ["git", "-C", str(repo_dir), "fetch", "--quiet", clone_url]
+        if branch:
+            fetch_cmd += [branch]
+        proc = subprocess.run(fetch_cmd, capture_output=True, text=True, timeout=300)
+        if proc.returncode != 0:
+            console.print(f"[red]git fetch failed: {proc.stderr.strip()[:300]}[/red]")
+            raise SystemExit(1)
+        proc = subprocess.run(
+            ["git", "-C", str(repo_dir), "reset", "--hard", "FETCH_HEAD"],
+            capture_output=True,
+            text=True,
+            timeout=60,
+            check=False,
+        )
+        if branch:
+            proc = subprocess.run(
+                ["git", "-C", str(repo_dir), "checkout", "--quiet", "FETCH_HEAD"],
+                capture_output=True,
+                text=True,
+                timeout=60,
+                check=False,
+            )
+        if proc.returncode != 0:
+            console.print(f"[red]git checkout failed: {proc.stderr.strip()[:300]}[/red]")
+            raise SystemExit(1)
+    else:
+        proc = subprocess.run(clone_cmd + [clone_url, str(repo_dir)], capture_output=True, text=True, timeout=600)
+        if proc.returncode != 0:
+            console.print(f"[red]git clone failed: {proc.stderr.strip()[:300]}[/red]")
+            raise SystemExit(1)
+
+    # Resolve the clone target the same way `repo_dir` was built so symlinked
+    # workdirs (e.g. /tmp -> /private/tmp on macOS) cannot make relative_to()
+    # fail with "is not in the subpath".
+    clone_root = Path(workdir).expanduser().resolve()
+    dockerfile_path = clone_root / "repositories" / _repo_slug(repository) / dockerfile
+    if not dockerfile_path.is_file():
+        console.print(f"[red]Dockerfile not found: {dockerfile_path}[/red]")
+        raise SystemExit(1)
+
+    # Pass the path as stored to docker build; the context is repo_dir, the
+    # Dockerfile lives inside it, so Docker resolves the -f path correctly.
+    image_ref = image or _default_image_ref(repository, branch)
+    build_context = dockerfile_path.parent
+    console.print(f"[bold]Building[/bold] {image_ref} from {dockerfile_path.relative_to(build_context)}")
+    build_cmd = [
+        "docker",
+        "build",
+        "-f",
+        str(dockerfile_path),
+        "-t",
+        image_ref,
+        str(build_context),
+    ]
+    result = subprocess.run(build_cmd, capture_output=True, text=True, timeout=1800)
+    if result.returncode != 0:
+        console.print(f"[red]docker build failed:[/red]\n{result.stderr[-2000:]}")
+        raise SystemExit(1)
+    console.print(f"[green]✓ Built {image_ref}[/green]")
+
+    if start:
+        # The internal network is created by `vm start-lab`; onboard-image must
+        # work standalone, so create it (idempotent) before attaching.
+        subprocess.run(
+            ["docker", "network", "create", "--internal", "vorsyghta-attack-net"],
+            capture_output=True,
+            text=True,
+            check=False,  # Already-exists is the expected case
+        )
+        run_cmd = [
+            "docker",
+            "run",
+            "-d",
+            "--name",
+            f"vorsyghta-target-{image_ref.rsplit('/', 1)[-1].replace(':', '-')}",
+            "--network",
+            "vorsyghta-attack-net",
+            "--label",
+            "com.vorsyghta.role=sanctioned-target",
+            "--label",
+            f"com.vorsyghta.target={_repo_slug(repository)}",
+            "--label",
+            f"com.vorsyghta.image={image_ref}",
+            image_ref,
+        ]
+        result = subprocess.run(run_cmd, capture_output=True, text=True, timeout=120)
+        if result.returncode != 0:
+            console.print(f"[red]docker run failed: {result.stderr.strip()[:300]}[/red]")
+            raise SystemExit(1)
+        console.print(f"[green]✓ Running on vorsyghta-attack-net as a sanctioned target[/green]")
+
+    console.print("\n[bold]Next steps:[/bold]")
+    console.print(f"  vorsyghta vm attack --target {image_ref.rsplit('/', 1)[-1].replace(':', '-')}")
+
+
+def _repo_slug(repository: str) -> str:
+    """Normalise any accepted repository locator to a path-safe ``owner/name``.
+
+    ``acme/portal``, ``https://github.com/acme/portal.git`` and
+    ``git@github.com:acme/portal.git`` all collapse to ``acme/portal``.
+    """
+    slug = repository.strip("/")
+    if slug.endswith(".git"):
+        slug = slug[: -len(".git")]
+    if slug.startswith("git@"):
+        slug = slug[len("git@") :].replace(":", "/", 1)
+    if "://" in slug:
+        slug = slug.split("://", 1)[1]
+    if "@" in slug:
+        slug = slug.split("@", 1)[1]
+    # Drop the host component for https remotes.
+    if "/" in slug and "." in slug.split("/", 1)[0]:
+        slug = slug.split("/", 1)[1]
+    return slug.lstrip("/")
+
+
+def _default_image_ref(repository: str, branch: str) -> str:
+    tag = (branch or "latest").replace(" ", "-")
+    return f"vorsyghta/{_repo_slug(repository).replace('/', '-')}:{tag}"
 
 
 @vm_group.command("status")

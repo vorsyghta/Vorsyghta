@@ -54,6 +54,7 @@ class ClientDataSource(ABC):
             result.employees_count = len(profile.employees)
             result.assets_count = len(profile.assets)
             result.documents_count = len(profile.documents)
+            result.profile = profile
             result.status = "success" if not result.errors else "partial"
             result.completed_at = datetime.utcnow()
         except Exception as e:

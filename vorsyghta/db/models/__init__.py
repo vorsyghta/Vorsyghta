@@ -17,6 +17,13 @@ from vorsyghta.db.models.red_team import AttackPlanRecord, AttackResultRecord, A
 from vorsyghta.db.models.blue_team import AlertRecord, IncidentRecord
 from vorsyghta.db.models.audit import AuditEventRecord
 from vorsyghta.db.models.auth import TenantRecord, UserRecord
+from vorsyghta.db.models.onboarding import (
+    OnboardedSourceRecord,
+    OnboardingEnvironmentsRecord,
+    OnboardingProfileRecord,
+    OnboardingReviewRecord,
+    OnboardingUseCasesRecord,
+)
 from vorsyghta.db.models.billing import (
     BillingStatus,
     StripeWebhookEventRecord,
