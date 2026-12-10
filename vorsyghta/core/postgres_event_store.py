@@ -197,22 +197,41 @@ class PostgresEventStore:
             yield conn
 
     async def initialize_schema(self) -> None:
-        """Create database tables if they don't exist."""
+        """Create database tables if they don't exist.
+
+        Concurrency: several API workers boot simultaneously on the same
+        fresh database, and every one of them calls this before entering
+        transaction. Concurrent DDL races the creation of the composite type
+        Postgres makes for each table (``pg_type_typname_nsp_index``), so
+        multiple concurrent ``CREATE TABLE`` statements fail with
+        ``UniqueViolationError`` even though the syntax says ``IF NOT
+        EXISTS``. Serializing with an advisory lock and verifying that the
+        DDL is actually inside the lock makes this safe; tables already
+        created by the first worker are skipped by the ``IF NOT EXISTS``
+        clauses.
+        """
         if self._initialized:
             return
-            
+
         async with self._acquire() as conn:
-            # Ensure audit schema exists
-            await conn.execute("CREATE SCHEMA IF NOT EXISTS audit")
-            
-            # Create events table
-            await conn.execute(EVENTS_TABLE_SQL)
-            
-            # Create snapshots table (for future Phase 3)
-            await conn.execute(SNAPSHOTS_TABLE_SQL)
-            
-            self._initialized = True
-            logger.info("Event store schema initialized")
+            # Session-level lock — held until the connection is released back
+            # to the pool, which happens at the end of this ``async with``.
+            await conn.execute("SELECT pg_advisory_lock(hashtext('vorsyghta.event_store.schema'))")
+            try:
+                async with conn.transaction():
+                    # Ensure audit schema exists
+                    await conn.execute("CREATE SCHEMA IF NOT EXISTS audit")
+
+                    # Create events table
+                    await conn.execute(EVENTS_TABLE_SQL)
+
+                    # Create snapshots table (for future Phase 3)
+                    await conn.execute(SNAPSHOTS_TABLE_SQL)
+
+                self._initialized = True
+                logger.info("Event store schema initialized")
+            finally:
+                await conn.execute("SELECT pg_advisory_unlock(hashtext('vorsyghta.event_store.schema'))")
 
     # =========================================================================
     # Core Operations

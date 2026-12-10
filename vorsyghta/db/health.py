@@ -20,7 +20,30 @@ from sqlalchemy.ext.asyncio import AsyncEngine
 
 logger = logging.getLogger(__name__)
 
-EXPECTED_SCHEMA_REVISION = "3354c2cf620c"
+# The Alembic revision that the current code expects.  Derived from the
+# migration scripts at import time instead of a hand-maintained constant so
+# adding a migration cannot silently desynchronise the readiness check (a
+# stale constant reports ``schema revision is outdated`` and fails /ready
+# even though the database is correctly migrated).
+def _expected_schema_revision() -> str:
+    try:
+        from alembic.config import Config
+        from alembic.script import ScriptDirectory
+        from pathlib import Path
+        import sys
+
+        app_root = Path(__file__).resolve().parents[2]
+        if str(app_root) not in sys.path:
+            sys.path.insert(0, str(app_root))
+
+        cfg = Config(str(app_root / "alembic.ini"))
+        script_dir = ScriptDirectory.from_config(cfg)
+        return script_dir.get_current_head()
+    except Exception:  # pragma: no cover - fallback for installed packages
+        return "3354c2cf620c"
+
+
+EXPECTED_SCHEMA_REVISION = _expected_schema_revision()
 
 
 @dataclass
