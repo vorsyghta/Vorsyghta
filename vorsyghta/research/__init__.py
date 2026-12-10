@@ -13,11 +13,24 @@ Modules:
                   target inventories, legal framework, authorization)
     - disclosure: Vulnerability disclosure workflow (CVE coordination,
                   vendor notification, embargo tracking, public disclosure)
+    - reverse_engineering: Structured binary RE (radare2/rabin2/r2ghidra
+                  composition, pattern registry, checksec, ROP, diffing)
+    - re_models: RE data models (BinaryProfile, REFinding, REAnalysisResult)
+    - re_patterns: Binary vulnerability pattern registry (CWE-mapped)
 """
 
 from .crash_pipeline import CrashPipeline, CrashEntry, CrashCatalog
 from .llm_mutator import LLMMutator, MutationStrategy
 from .vuln_report import VulnerabilityReport, ReportGenerator
+from .reverse_engineering import ReverseEngineeringModule
+from .re_models import (
+    Architecture, BinaryFormat, MitigationStatus, Mitigations,
+    BinaryProfile, FunctionRecord, StringRecord, REFinding,
+    ReversedFunction, REAnalysisResult, RESessionError,
+)
+from .re_patterns import (
+    FunctionPattern, FunctionPatternRegistry, MITIGATION_CHECKS,
+)
 from .engagement import (
     EngagementManager, Engagement, RulesOfEngagement, LegalFramework,
     TargetEntry, TargetType, ResearchMethod, EngagementStatus, AuthorizationType,
@@ -55,4 +68,20 @@ __all__ = [
     "VendorResponse",
     "DisclosureStatus",
     "DisclosureTimeline",
+    # Reverse engineering
+    "ReverseEngineeringModule",
+    "Architecture",
+    "BinaryFormat",
+    "MitigationStatus",
+    "Mitigations",
+    "BinaryProfile",
+    "FunctionRecord",
+    "StringRecord",
+    "REFinding",
+    "ReversedFunction",
+    "REAnalysisResult",
+    "RESessionError",
+    "FunctionPattern",
+    "FunctionPatternRegistry",
+    "MITIGATION_CHECKS",
 ]

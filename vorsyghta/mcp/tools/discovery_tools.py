@@ -18,6 +18,7 @@ controller. Fuzzing targets must be in the allowed attack network.
 
 import json
 import logging
+import os
 import shlex
 from typing import Any, List
 
@@ -582,6 +583,83 @@ Requires radare2 with r2diff or bindiff plugin on the attacker VM.""",
         }
     ),
 
+    Tool(
+        name="discovery_re_analyze",
+        description="""Structured reverse-engineering analysis of a binary.
+
+Composes radare2/rabin2 profiling, string extraction, r2ghidra
+decompilation of notable functions, and CWE-mapped vulnerability pattern
+matching into one structured result (JSON). Unlike discovery_radare2 /
+discovery_ghidra_headless (raw tool output), this returns parsed,
+machine-readable findings: BinaryProfile (format/arch/mitigations),
+functions, strings, and vulnerability findings (buffer overflows, format
+strings, command execution, hardcoded credentials, missing mitigations).
+
+Modes:
+- analyze: Full pipeline (profile → functions → strings → decompile notable → findings)
+- mitigations: Checksec only (NX/PIE/canary/RELRO)
+- rop: ROP gadget discovery (exploit-development support)
+- diff: Two-version patch analysis (added/removed functions)
+
+Requires radare2 on the attacker VM; r2ghidra (pdg) optional but
+recommended for code-pattern findings. Use discovery_ghidra_headless for
+full-image decompilation and discovery_binary_diff for raw diff output.""",
+        inputSchema={
+            "type": "object",
+            "properties": {
+                "attacker_vm_id": {
+                    "type": "string",
+                    "description": "Attacker VM ID"
+                },
+                "target_binary": {
+                    "type": "string",
+                    "description": "Path to target binary on the attacker VM"
+                },
+                "mode": {
+                    "type": "string",
+                    "enum": ["analyze", "mitigations", "rop", "diff"],
+                    "default": "analyze"
+                },
+                "binary_old": {
+                    "type": "string",
+                    "description": "Older binary version (mode=diff)"
+                },
+                "binary_new": {
+                    "type": "string",
+                    "description": "Newer binary version (mode=diff)"
+                },
+                "output_dir": {
+                    "type": "string",
+                    "description": "Diff results directory (mode=diff)",
+                    "default": "/tmp/bindiff_results"
+                },
+                "grep": {
+                    "type": "string",
+                    "description": "Gadget filter for mode=rop (e.g. 'pop rdi')"
+                },
+                "decompile_notable": {
+                    "type": "integer",
+                    "description": "How many notable functions to decompile (mode=analyze)",
+                    "default": 5,
+                    "minimum": 0,
+                    "maximum": 50
+                },
+                "max_strings": {
+                    "type": "integer",
+                    "description": "Cap on extracted strings (mode=analyze)",
+                    "default": 500,
+                    "minimum": 1,
+                    "maximum": 10000
+                },
+                "save_path": {
+                    "type": "string",
+                    "description": "Optional path on the Vorsyghta host to save the full JSON result"
+                }
+            },
+            "required": ["attacker_vm_id", "target_binary"]
+        }
+    ),
+
     # --- Crash Triage ------------------------------------------------------
     Tool(
         name="discovery_crash_collect",
@@ -700,6 +778,8 @@ async def handle_discovery_tools(
         return await _handle_radare2(arguments, proxmox, safety)
     elif name == "discovery_binary_diff":
         return await _handle_binary_diff(arguments, proxmox, safety)
+    elif name == "discovery_re_analyze":
+        return await _handle_re_analyze(arguments, proxmox, safety)
     elif name == "discovery_crash_collect":
         return await _handle_crash_collect(arguments, proxmox, safety)
     elif name == "discovery_crash_triage":
@@ -1389,6 +1469,60 @@ async def _handle_binary_diff(arguments, proxmox, safety) -> list:
             "output_dir": output_dir
         }, indent=2)
     )]
+
+
+async def _handle_re_analyze(arguments, proxmox, safety) -> list:
+    """Structured reverse-engineering analysis (delegates to the RE module)."""
+    from vorsyghta.research.reverse_engineering import ReverseEngineeringModule
+
+    vm_id = arguments["attacker_vm_id"]
+    target_binary = arguments["target_binary"]
+    mode = arguments.get("mode", "analyze")
+
+    ip_address, err = await _get_vm_ip_and_validate(vm_id, proxmox, safety)
+    if err:
+        return err
+
+    module = ReverseEngineeringModule(ssh_password=os.environ.get("VM_SSH_PASSWORD", ""))
+
+    try:
+        if mode == "mitigations":
+            data = await module.check_mitigations(target_binary, ip_address)
+        elif mode == "rop":
+            data = await module.find_rop_gadgets(
+                target_binary, ip_address,
+                grep=arguments.get("grep", ""),
+                limit=50,
+            )
+        elif mode == "diff":
+            if not arguments.get("binary_old") or not arguments.get("binary_new"):
+                return [TextContent(type="text", text=json.dumps({
+                    "error": "mode=diff requires binary_old and binary_new",
+                }))]
+            data = await module.diff_binaries(
+                arguments["binary_old"], arguments["binary_new"], ip_address,
+                output_dir=arguments.get("output_dir", "/tmp/bindiff_results"),
+            )
+        else:  # analyze
+            analysis = await module.analyze_binary(
+                target_binary, ip_address,
+                decompile_notable=arguments.get("decompile_notable", 5),
+                max_strings=arguments.get("max_strings", 500),
+            )
+            save_path = arguments.get("save_path", "")
+            if save_path:
+                analysis.save(save_path)
+            data = analysis.to_dict()
+
+        return [TextContent(
+            type="text",
+            text=json.dumps({"tool": "re_analyze", "mode": mode, **data}, indent=2, default=str),
+        )]
+    except ImportError as exc:
+        return [TextContent(
+            type="text",
+            text=json.dumps({"error": f"RE module unavailable: {exc}"})
+        )]
 
 
 # ---------------------------------------------------------------------------

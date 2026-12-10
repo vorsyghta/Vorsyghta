@@ -203,7 +203,7 @@ class VorsyghtaMCPServer:
                          "discovery_ffuf", "discovery_api_fuzz",
                          "discovery_semgrep", "discovery_codeql", "discovery_bandit",
                          "discovery_ghidra_headless", "discovery_radare2",
-                         "discovery_binary_diff",
+                         "discovery_binary_diff", "discovery_re_analyze",
                          "discovery_crash_collect", "discovery_crash_triage"]:
                 return await handle_discovery_tools(
                     name, arguments, self.proxmox, self.config, self.safety

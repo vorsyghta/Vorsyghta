@@ -338,6 +338,94 @@ class ReportGenerator:
 
         return report
 
+    def generate_from_re_findings(
+        self,
+        analysis_result,
+        client: str = "",
+        engagement_id: str = "",
+        target_description: str = "",
+    ) -> VulnerabilityReport:
+        """Generate a vulnerability report from a binary-analysis result.
+
+        Args:
+            analysis_result: REAnalysisResult from
+                vorsyghta.research.reverse_engineering.ReverseEngineeringModule
+                (any object exposing .findings of REFinding-like dicts/objects)
+            client: Client name
+            engagement_id: Engagement identifier
+            target_description: Description of the analyzed binary
+
+        Returns:
+            VulnerabilityReport
+        """
+        findings = []
+
+        for rf in getattr(analysis_result, "findings", []):
+            get = rf.get if isinstance(rf, dict) else lambda k, d=None: getattr(rf, k, d)
+            severity = get("severity", "medium")
+            cwe = get("cwe_id", "")
+            cvss = get("cvss_score", 0.0)
+            findings.append(VulnerabilityFinding(
+                title=get("title", get("pattern_id", "Binary analysis finding")),
+                cwe_id=cwe or "CWE-119",
+                cvss_score=cvss if cvss else self._severity_to_cvss(severity),
+                severity=severity,
+                description=get("description", ""),
+                affected_component=getattr(analysis_result, "target_binary", "")
+                    or get("address", ""),
+                attack_vector="local",
+                proof_of_concept=get("evidence", ""),
+                reproduction_steps=[
+                    f"Locate {get('address', '') or get('function_name', '')} in the binary",
+                    f"Confirm via {get('tool', 'static analysis')}",
+                ],
+                remediation=(
+                    "Rebuild with bounded APIs and full binary mitigations "
+                    "(PIE, NX, stack canary, full RELRO)."
+                ),
+                references=(
+                    [f"https://cwe.mitre.org/data/definitions/{cwe.split('-')[-1]}.html"]
+                    if cwe and cwe.startswith("CWE-") else []
+                ),
+                discovered_at=get("discovered_at", ""),
+                discovery_method="binary_analysis",
+            ))
+
+        severity_order = {"critical": 0, "high": 1, "medium": 2, "low": 3, "info": 4}
+        findings.sort(key=lambda f: severity_order.get(f.severity, 5))
+
+        profile = getattr(analysis_result, "profile", None)
+        target = getattr(analysis_result, "target_binary", "") or target_description
+        exec_summary = (
+            f"Static reverse engineering of {target} identified "
+            f"{len(findings)} findings, highest severity "
+            f"{findings[0].severity if findings else 'none'}."
+        )
+        if profile is not None and not isinstance(profile, dict):
+            exec_summary = (
+                f"Static reverse engineering of {target} "
+                f"({profile.bits}-bit {profile.format.value}) identified "
+                f"{len(findings)} findings, highest severity "
+                f"{findings[0].severity if findings else 'none'}."
+            )
+
+        return VulnerabilityReport(
+            title=f"Binary Analysis Report — {target_description or target}",
+            client=client,
+            engagement_id=engagement_id,
+            scope=target_description or target,
+            executive_summary=exec_summary,
+            findings=findings,
+            methodology=(
+                "Static binary analysis: radare2/rabin2 profiling and string "
+                "extraction, decompilation of notable functions, CWE-mapped "
+                "vulnerability pattern matching, and binary hardening "
+                "(checksec) verification. Findings were confirmed against "
+                "decompiled code evidence."
+            ),
+            tools_used=list(getattr(analysis_result, "tools_used", []) or ["radare2", "rabin2"]),
+        )
+
     def generate_from_attack_result(
         self,
         findings: List[dict],
