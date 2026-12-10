@@ -553,7 +553,7 @@ class TestAgentEdgeCases:
         agent = AIAttackAgent(
             vm_operator=operator,
             safety_controller=safety,
-            llm_provider=llm
+            llm_manager=llm
         )
         
         # Agent should handle invalid JSON gracefully
@@ -570,7 +570,7 @@ class TestAgentEdgeCases:
         agent = AIAttackAgent(
             vm_operator=operator,
             safety_controller=safety,
-            llm_provider=llm
+            llm_manager=llm
         )
         
         assert agent is not None
@@ -586,7 +586,7 @@ class TestAgentEdgeCases:
         agent = AIAttackAgent(
             vm_operator=operator,
             safety_controller=safety,
-            llm_provider=llm
+            llm_manager=llm
         )
         
         assert agent is not None
@@ -604,7 +604,7 @@ class TestAgentEdgeCases:
         agent = AIAttackAgent(
             vm_operator=operator,
             safety_controller=safety,
-            llm_provider=llm
+            llm_manager=llm
         )
         
         assert agent is not None

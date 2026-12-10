@@ -415,7 +415,7 @@ async def test_agent_orchestrator_integration():
     agent = AIAttackAgent(
         vm_operator=vm_operator,
         safety_controller=safety,
-        llm_provider=llm
+        llm_manager=llm
     )
     
     # Generate attack plan via LLM
