@@ -80,3 +80,37 @@ __pycache__/
 # Runtime databases - state, never history
 *.db
 *.rdb
+
+# Marketing and generated content - local workspace only
+MARKETING_*.md
+marketing/
+generated_content/
+
+# Local tooling notes
+.agents/
+skills-lock.json
+
+# Internal research and gap analyses - local only, not for the public repo
+security-audit/
+
+# vorsyghta/research/ is a TRACKED package (AGENTS.md canonical assets:
+# skill_registry.py, defi_incident.py). Only scratch output is ignored.
+vorsyghta/research/scratch/
+vorsyghta/research/**/__pycache__/
+vorsyghta/research/*.log
+
+# Terraform local state and provider cache
+infra/terraform/.terraform/
+infra/terraform/.terraform.lock.hcl
+infra/terraform/*.tfstate*
+infra/terraform/tfplan
+
+# Local build output
+frontend/.cloudflare/
+frontend/.vinext/
+
+# Test coverage artifacts
+coverage.xml
+
+# Linked worktrees are local state, never repo content
+.worktrees/
