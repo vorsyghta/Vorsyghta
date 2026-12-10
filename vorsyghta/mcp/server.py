@@ -32,6 +32,7 @@ from .tools.vm_snapshot import VM_SNAPSHOT_TOOLS, handle_vm_snapshot
 from .tools.computer_use import COMPUTER_USE_TOOLS, handle_computer_use
 from .tools.attack_tools import ATTACK_TOOLS, handle_attack_tools
 from .tools.discovery_tools import DISCOVERY_TOOLS, handle_discovery_tools
+from .tools.solidity_analysis import SOLIDITY_TOOLS, handle_solidity_tools
 
 logger = logging.getLogger(__name__)
 
@@ -68,6 +69,12 @@ class VorsyghtaMCPServer:
         # Initialize components
         self.proxmox: Optional[ProxmoxClient] = None
         self.safety = SafetyController(self.safety_config)
+        # Fail-closed command gate shared with the VM execution boundary. Used by
+        # the Solidity analysis tools to validate analyzer argv before a subprocess
+        # is spawned, so local runs obey the same policy as remote ones.
+        from ..vm.safety import VMSafetyController
+
+        self.vm_safety = VMSafetyController()
         self.server: Optional[Server] = None
 
         # Collect all tools
@@ -78,6 +85,7 @@ class VorsyghtaMCPServer:
         self.tools.extend(COMPUTER_USE_TOOLS)
         self.tools.extend(ATTACK_TOOLS)
         self.tools.extend(DISCOVERY_TOOLS)
+        self.tools.extend(SOLIDITY_TOOLS)
 
         # Track active simulations
         self.active_vms: Dict[int, dict] = {}
@@ -136,6 +144,13 @@ class VorsyghtaMCPServer:
             List of TextContent responses
         """
         import json
+
+        # Solidity static analysis (`sol_*`). Local read-only analyzer runs; no VM
+        # dependency, so they are routed before the Proxmox guard below. Both the
+        # path gate (SafetyController) and the argv gate (VMSafetyController) are
+        # applied inside the handler.
+        if name.startswith("sol_"):
+            return await handle_solidity_tools(name, arguments, self.safety, self.vm_safety)
 
         # Ensure Proxmox is connected
         if self.proxmox is None:
