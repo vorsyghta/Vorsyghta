@@ -18,6 +18,11 @@ class AttackSequence(models.Model):
     start_time = models.DateTimeField(null=True, blank=True)
     end_time = models.DateTimeField(null=True, blank=True)
     created_at = models.DateTimeField(auto_now_add=True)
+    # Sponsor authorisation gate. Values: pending, approved, rejected.
+    approval_state = models.CharField(max_length=16, default="pending", db_index=True)
+    approved_by = models.CharField(max_length=255, null=True, blank=True)
+    approval_reason = models.TextField(null=True, blank=True)
+    approved_at = models.DateTimeField(null=True, blank=True)
 
     class Meta:
         db_table = "attack_sequences"

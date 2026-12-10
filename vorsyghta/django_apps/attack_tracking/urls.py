@@ -1,6 +1,7 @@
 from django.urls import path
 
 from .views import (
+    approve_exercise,
     create_disclosure,
     create_sequence,
     create_tool_usage,
@@ -13,6 +14,8 @@ from .views import (
     list_threat_ttps,
     list_tool_usage,
     list_templates,
+    reject_exercise,
+    run_exercise,
     template_detail,
     tracking_stats,
 )
@@ -26,6 +29,9 @@ urlpatterns = [
     path("attack-tracking/sequences/create", create_sequence, name="sequence-create"),
     # Exercise console
     path("exercises/runs", list_exercises, name="exercise-list"),
+    path("exercises/run", run_exercise, name="exercise-run"),
+    path("exercises/approve", approve_exercise, name="exercise-approve"),
+    path("exercises/reject", reject_exercise, name="exercise-reject"),
     # Disclosure / CVD register
     path("disclosures", list_disclosures, name="disclosure-list"),
     path("disclosures/create", create_disclosure, name="disclosure-create"),
