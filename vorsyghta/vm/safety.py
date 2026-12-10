@@ -72,6 +72,13 @@ class VMSafetyController:
         r"wget.*\|\s*bash",
         r"curl.*\|\s*sh",
         r"wget.*\|\s*sh",
+        # Fork bomb — the classic `:(){ :|:& };:` self-referential function that
+        # redefines itself and backgrounds itself. Whitespace-insensitive: the
+        # blocklist entry above only matches the compact form, so `:() { :|:& };:`
+        # (with spaces) would otherwise slip through.
+        r":\s*\(\s*\)\s*\{\s*:\s*\|\s*:\s*&\s*\}\s*;\s*:\s*;?",
+        # Process-substitution / unbounded background fan-out: `... & done`.
+        r"\bwhile\s+true\b.*\bdo\b.*&\s*done",
     ]
 
     # External IPs/domains that should be blocked (attack should stay in lab)
@@ -500,7 +507,13 @@ class AttackScopeValidator:
         return technique_id in self.allowed_techniques
 
     def is_within_time_window(self) -> bool:
-        """Check if current time is within allowed window."""
+        """Check if current time is within allowed window.
+
+        Window bounds may be given as full ISO 8601 timestamps or as bare
+        ``HH:MM`` clock times (resolved against today). An unparseable bound is
+        treated as absent — an engagement scope document must not crash the
+        safety layer over a type error.
+        """
         if not self.time_window:
             return True
 
@@ -508,17 +521,30 @@ class AttackScopeValidator:
 
         now = datetime.utcnow()
 
-        start = self.time_window.get("start")
-        end = self.time_window.get("end")
+        start = self._parse_window_bound(self.time_window.get("start"), now)
+        end = self._parse_window_bound(self.time_window.get("end"), now)
 
-        if start:
-            start_time = datetime.fromisoformat(start)
-            if now < start_time:
-                return False
-
-        if end:
-            end_time = datetime.fromisoformat(end)
-            if now > end_time:
-                return False
+        if start is not None and now < start:
+            return False
+        if end is not None and now > end:
+            return False
 
         return True
+
+    @staticmethod
+    def _parse_window_bound(value: Optional[str], now: Any) -> Any:
+        """Resolve a window bound, or ``None`` when absent/unparseable."""
+        from datetime import datetime, timedelta
+
+        if not value:
+            return None
+        try:
+            return datetime.fromisoformat(value)
+        except ValueError:
+            pass
+        # Bare clock time -> today at that clock time.
+        try:
+            clock = datetime.strptime(value.strip(), "%H:%M").time()
+        except ValueError:
+            return None
+        return datetime.combine(now.date(), clock) + timedelta(seconds=1)

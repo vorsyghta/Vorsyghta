@@ -29,6 +29,8 @@ from vorsyghta.client_data.sources.crm import (
     Microsoft365CrmSource,
     GoogleWorkspaceCrmSource,
 )
+from vorsyghta.client_data.sources.containers import DockerImageSource
+from vorsyghta.client_data.sources.repositories import GitHubRepoSource
 
 logger = logging.getLogger(__name__)
 
@@ -96,6 +98,8 @@ class ClientDataManager:
             SourceType.HUBSPOT: HubSpotSource,
             SourceType.MICROSOFT365: Microsoft365CrmSource,
             SourceType.GOOGLE_WORKSPACE: GoogleWorkspaceCrmSource,
+            SourceType.GITHUB: GitHubRepoSource,
+            SourceType.DOCKER_IMAGE: DockerImageSource,
         }
         cls = mapping.get(config.type)
         if cls is None:

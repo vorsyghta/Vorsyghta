@@ -113,7 +113,7 @@ class TestSchemaCompatibility:
         # Django: List[str]
         # Frontend: z.array(z.enum(ADAPTER_CATEGORIES))
         ADAPTER_CATEGORIES = [
-            "containers", "cloud", "files", "web_apps_apis",
+            "code_repositories", "containers", "cloud", "files", "web_apps_apis",
             "external_infrastructure", "directories_crm", "media"
         ]
         
@@ -210,7 +210,7 @@ class TestSchemaValidationExamples:
     def test_valid_environments_example(self):
         """Test valid environments example."""
         data = {
-            "adapter_categories": ["containers", "cloud"],
+            "adapter_categories": ["code_repositories", "containers", "cloud"],
             "cloud_providers": ["aws", "gcp"],
             "sanctioned_targets_only": True
         }

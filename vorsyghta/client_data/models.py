@@ -105,6 +105,9 @@ class SyncResult(BaseModel):
     employees_count: int = 0
     assets_count: int = 0
     documents_count: int = 0
+    # The profile this sync produced. Present on success so callers do not have
+    # to re-acquire (re-clone / re-inspect) to read what was ingested.
+    profile: Optional[ClientProfile] = None
     errors: List[str] = Field(default_factory=list)
     started_at: datetime = Field(default_factory=datetime.utcnow)
     completed_at: Optional[datetime] = None

@@ -19,6 +19,8 @@ class SourceType(str, Enum):
     ONEDRIVE = "onedrive"
     GOOGLE_DRIVE = "google_drive"
     SHAREPOINT = "sharepoint"
+    GITHUB = "github"
+    DOCKER_IMAGE = "docker_image"
 
 
 class SecretProvider(str, Enum):

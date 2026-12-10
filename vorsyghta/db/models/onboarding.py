@@ -60,3 +60,34 @@ class OnboardingReviewRecord(Base):
     terms_accepted: Mapped[bool] = mapped_column(default=True, nullable=False)
     acceptable_use_accepted: Mapped[bool] = mapped_column(default=True, nullable=False)
     created_at: Mapped[datetime] = mapped_column(DateTime, server_default=func.now())
+
+
+class OnboardedSourceRecord(Base):
+    """A client environment onboarded as a GitHub repository or Docker image.
+
+    Durable, tenant-bound connection record an analyst creates when onboarding a
+    client's codebase or container image for cyber operations. Credentials are
+    NOT stored here — only a secret *reference* (env var name or vault key),
+    resolved at sync time by the configured credential provider.
+    """
+
+    __tablename__ = "onboarded_sources"
+
+    id: Mapped[str] = mapped_column(String, primary_key=True, default=lambda: str(uuid4()))
+    tenant_id: Mapped[str] = mapped_column(String, ForeignKey("tenants.tenant_id"), nullable=False, index=True)
+    created_by: Mapped[str] = mapped_column(String, ForeignKey("users.user_id"), nullable=False, index=True)
+    # "github" or "docker_image" (matches client_data SourceType)
+    source_type: Mapped[str] = mapped_column(String(32), nullable=False, index=True)
+    name: Mapped[str] = mapped_column(String(200), nullable=False)
+    # GitHub: owner/name. Docker image: image reference or repository locator.
+    locator: Mapped[str] = mapped_column(String(400), nullable=False)
+    branch: Mapped[str] = mapped_column(String(200), nullable=False, default="")
+    dockerfile: Mapped[str] = mapped_column(String(400), nullable=False, default="Dockerfile")
+    # Secret reference (env var / vault key) for private access, never a value.
+    secret_ref: Mapped[str] = mapped_column(String(200), nullable=False, default="")
+    # Derived onboarding state, kept for the hub to read without a sync round-trip.
+    last_sync_status: Mapped[str] = mapped_column(String(32), nullable=False, default="pending")
+    last_sync_at: Mapped[datetime | None] = mapped_column(DateTime, nullable=True)
+    summary: Mapped[dict] = mapped_column(JSON, nullable=False, default=dict)
+    created_at: Mapped[datetime] = mapped_column(DateTime, server_default=func.now())
+    updated_at: Mapped[datetime | None] = mapped_column(DateTime, onupdate=func.now())
