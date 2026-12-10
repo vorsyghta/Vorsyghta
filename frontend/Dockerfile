@@ -12,6 +12,13 @@ COPY package.json pnpm-lock.yaml ./
 RUN pnpm install --frozen-lockfile
 
 FROM base AS builder
+# Public API origin. Client components fetch directly against it, and
+# NEXT_PUBLIC_* values are inlined into the browser bundle at build time —
+# so this must be a real, browser-reachable URL supplied by the deploy path.
+# It is deliberately absent as an ENV on the runner stage: the value has to be
+# baked in, not provided at runtime, or the client bundle ships without it.
+ARG NEXT_PUBLIC_VORSYGHTA_API_URL=http://localhost:8000
+ENV NEXT_PUBLIC_VORSYGHTA_API_URL=$NEXT_PUBLIC_VORSYGHTA_API_URL
 COPY --from=dependencies /app/node_modules ./node_modules
 COPY . .
 RUN pnpm build
