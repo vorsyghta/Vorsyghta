@@ -26,6 +26,7 @@ venv.cfg
 dist/
 build/
 .coverage
+coverage.xml
 .hypothesis/
 
 # OS
