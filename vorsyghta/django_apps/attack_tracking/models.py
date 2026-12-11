@@ -219,3 +219,65 @@ class ThreatTTP(models.Model):
     class Meta:
         db_table = "threat_ttps"
         ordering = ["-created_at"]
+
+
+class VulnerabilityFeedRecord(models.Model):
+    """A single CVE from NVD, optionally enriched with KEV and EPSS.
+
+    One row per CVE per tenant; the feed ingester upserts on
+    ``(tenant_id, cve_id)``. ``sources`` records which upstream feeds
+    contributed, so operators can see provenance.
+    """
+
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    tenant_id = models.UUIDField(db_index=True)
+    cve_id = models.CharField(max_length=32, db_index=True)
+    description = models.TextField(null=True, blank=True)
+    cvss_score = models.FloatField(null=True, blank=True)
+    severity = models.CharField(max_length=16, null=True, blank=True)
+    published = models.DateTimeField(null=True, blank=True, db_index=True)
+    modified = models.DateTimeField(null=True, blank=True)
+    cwe_ids = models.JSONField(default=list, blank=True)
+    affected_products = models.JSONField(default=list, blank=True)
+    references = models.JSONField(default=list, blank=True)
+    # EPSS (api.first.org) — exploit probability, 0..1, and its percentile.
+    epss_score = models.FloatField(null=True, blank=True, db_index=True)
+    epss_percentile = models.FloatField(null=True, blank=True)
+    # CISA KEV membership — actively exploited in the wild.
+    is_known_exploited = models.BooleanField(default=False, db_index=True)
+    kev_date_added = models.DateField(null=True, blank=True)
+    kev_due_date = models.DateField(null=True, blank=True)
+    kev_ransomware_use = models.BooleanField(default=False)
+    kev_required_action = models.TextField(null=True, blank=True)
+    sources = models.JSONField(default=list, blank=True)
+    fetched_at = models.DateTimeField(auto_now=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        db_table = "vulnerability_feed_records"
+        ordering = ["-published"]
+        constraints = [
+            models.UniqueConstraint(
+                fields=["tenant_id", "cve_id"],
+                name="uniq_vuln_feed_tenant_cve",
+            )
+        ]
+
+
+class FeedSyncRun(models.Model):
+    """An audit row per feed ingest run — proves data is real, never simulated."""
+
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    tenant_id = models.UUIDField(db_index=True)
+    source = models.CharField(max_length=32, db_index=True)
+    status = models.CharField(max_length=16, default="success")
+    records_seen = models.PositiveIntegerField(default=0)
+    records_written = models.PositiveIntegerField(default=0)
+    error = models.TextField(null=True, blank=True)
+    duration_ms = models.PositiveIntegerField(default=0)
+    started_at = models.DateTimeField()
+    finished_at = models.DateTimeField(auto_now_add=True, db_index=True)
+
+    class Meta:
+        db_table = "feed_sync_runs"
+        ordering = ["-finished_at"]

@@ -5,6 +5,7 @@ from .views import (
     create_disclosure,
     create_sequence,
     create_tool_usage,
+    feed_stats,
     list_disclosures,
     list_exercises,
     list_sequences,
@@ -14,6 +15,7 @@ from .views import (
     list_threat_ttps,
     list_tool_usage,
     list_templates,
+    list_vulnerability_feed,
     reject_exercise,
     run_exercise,
     template_detail,
@@ -43,4 +45,7 @@ urlpatterns = [
     path("threat-intel/campaigns", list_threat_campaigns, name="threat-campaigns"),
     path("threat-intel/indicators", list_threat_indicators, name="threat-indicators"),
     path("threat-intel/ttps", list_threat_ttps, name="threat-ttps"),
+    # Live vulnerability feed — NVD / CISA KEV / EPSS
+    path("threat-intel/feed", list_vulnerability_feed, name="vulnerability-feed"),
+    path("threat-intel/feed/stats", feed_stats, name="feed-stats"),
 ]

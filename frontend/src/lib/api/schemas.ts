@@ -280,9 +280,126 @@ export const threatIntelListsSchema = z.object({
   indicators: z.array(threatIndicatorSchema).max(200),
   ttps: z.array(threatTtpSchema).max(200),
 });
+export const threatIntelListsSchema = z.object({
+  actors: z.array(threatActorSchema).max(200),
+  campaigns: z.array(threatCampaignSchema).max(200),
+  indicators: z.array(threatIndicatorSchema).max(200),
+  ttps: z.array(threatTtpSchema).max(200),
+});
+
+// --- Live vulnerability feed (NVD / CISA KEV / EPSS) -------------------------
+
+const boundedText512 = z.string().max(512);
+
+export const vulnerabilityFeedRecordSchema = z.object({
+  cve_id: boundedText512,
+  description: z.string().max(8192).nullable(),
+  cvss_score: z.number().nullable(),
+  severity: boundedText512.nullable(),
+  cwe_ids: z.array(boundedText512).max(100),
+  affected_products: z.array(z.string().max(2048)).max(100),
+  epss_score: z.number().nullable(),
+  epss_percentile: z.number().nullable(),
+  is_known_exploited: z.boolean(),
+  kev_date_added: nullableDate,
+  kev_due_date: nullableDate,
+  kev_ransomware_use: z.boolean(),
+  kev_required_action: z.string().max(2048).nullable(),
+  sources: z.array(boundedText512).max(10),
+  published: nullableDate,
+  fetched_at: apiTimestampSchema,
+});
+
+export const vulnerabilityFeedResponseSchema = z.object({
+  view: z.enum(["recent", "exploited", "epss"]),
+  total: z.number().int().nonnegative(),
+  records: z.array(vulnerabilityFeedRecordSchema).max(500),
+});
+
+export const feedStatsSchema = z.object({
+  total: z.number().int().nonnegative(),
+  known_exploited: z.number().int().nonnegative(),
+  ransomware_linked: z.number().int().nonnegative(),
+  with_epss: z.number().int().nonnegative(),
+  critical: z.number().int().nonnegative(),
+  high: z.number().int().nonnegative(),
+  last_sync: z
+    .object({
+      source: boundedText512,
+      status: boundedText512,
+      records_written: z.number().int().nonnegative(),
+      error: z.string().max(2048).nullable(),
+      finished_at: apiTimestampSchema,
+    })
+    .nullable(),
+});
+
+export const threatIntelAggregateSchema = z.object({
+  actors: z.array(threatActorSchema).max(200),
+  campaigns: z.array(threatCampaignSchema).max(200),
+  indicators: z.array(threatIndicatorSchema).max(200),
+  ttps: z.array(threatTtpSchema).max(200),
+  vulnerability_feed: vulnerabilityFeedResponseSchema.optional(),
+  feed_stats: feedStatsSchema.optional(),
+});
 
 // --- Scenario templates (browse + validate only, never execution) ------------
 
+// --- Live vulnerability feed (NVD / CISA KEV / EPSS) -------------------------
+
+const boundedText512 = z.string().max(512);
+
+export const vulnerabilityFeedRecordSchema = z.object({
+  cve_id: boundedText512,
+  description: z.string().max(8192).nullable(),
+  cvss_score: z.number().nullable(),
+  severity: boundedText512.nullable(),
+  cwe_ids: z.array(boundedText512).max(100),
+  affected_products: z.array(z.string().max(2048)).max(100),
+  epss_score: z.number().nullable(),
+  epss_percentile: z.number().nullable(),
+  is_known_exploited: z.boolean(),
+  kev_date_added: nullableDate,
+  kev_due_date: nullableDate,
+  kev_ransomware_use: z.boolean(),
+  kev_required_action: z.string().max(2048).nullable(),
+  sources: z.array(boundedText512).max(10),
+  published: nullableDate,
+  fetched_at: apiTimestampSchema,
+});
+
+export const vulnerabilityFeedResponseSchema = z.object({
+  view: z.enum(["recent", "exploited", "epss"]),
+  total: z.number().int().nonnegative(),
+  records: z.array(vulnerabilityFeedRecordSchema).max(500),
+});
+
+export const feedStatsSchema = z.object({
+  total: z.number().int().nonnegative(),
+  known_exploited: z.number().int().nonnegative(),
+  ransomware_linked: z.number().int().nonnegative(),
+  with_epss: z.number().int().nonnegative(),
+  critical: z.number().int().nonnegative(),
+  high: z.number().int().nonnegative(),
+  last_sync: z
+    .object({
+      source: boundedText512,
+      status: boundedText512,
+      records_written: z.number().int().nonnegative(),
+      error: z.string().max(2048).nullable(),
+      finished_at: apiTimestampSchema,
+    })
+    .nullable(),
+});
+
+export const threatIntelAggregateSchema = z.object({
+  actors: z.array(threatActorSchema).max(200),
+  campaigns: z.array(threatCampaignSchema).max(200),
+  indicators: z.array(threatIndicatorSchema).max(200),
+  ttps: z.array(threatTtpSchema).max(200),
+  vulnerability_feed: vulnerabilityFeedResponseSchema.optional(),
+  feed_stats: feedStatsSchema.optional(),
+});
 export const templateSummarySchema = z.object({
   category: boundedText,
   name: boundedText,
@@ -428,66 +545,7 @@ export type TemplateSummary = z.infer<typeof templateSummarySchema>;
 export type TemplateCatalog = z.infer<typeof templateCatalogSchema>;
 export type TemplateDetail = z.infer<typeof templateDetailSchema>;
 export type FindingRecord = z.infer<typeof findingRecordSchema>;
-export type FindingList = z.infer<typeof findingListSchema>;
-export type OnboardingProfile = z.infer<typeof onboardingProfileSchema>;
-export type OnboardingUseCases = z.infer<typeof onboardingUseCasesSchema>;
-export type OnboardingEnvironments = z.infer<typeof onboardingEnvironmentsSchema>;
-export type OnboardingData = z.infer<typeof onboardingDataSchema>;
-export type ExerciseSummary = z.infer<typeof exerciseSummarySchema>;
-export type ExerciseList = z.infer<typeof exerciseListSchema>;
-export type DisclosureRecord = z.infer<typeof disclosureRecordSchema>;
-export type DisclosureList = z.infer<typeof disclosureListSchema>;
-export type BillingOffer = z.infer<typeof billingOfferSchema>;
-export type BillingStatus = z.infer<typeof billingStatusSchema>;
-export type BillingStatusValue = z.infer<typeof billingStatusValueSchema>;
-export type Health = z.infer<typeof healthSchema>;
-export type AttackStats = z.infer<typeof attackStatsSchema>;
-export type ToolUsage = z.infer<typeof toolUsageSchema>;
-
-// --- Real-time ingestion (Django /api/realtime/*) --------------------------
-// Shapes mirror vorsyghta/core/realtime_ingest.py IngestResult.details and
-// RealTimeIngestService.get_status()/get_jvm_cve_hypotheses().
-
-export const ingestDomainResultSchema = z.object({
-  domain: z.string(),
-  status: z.enum(["ok", "degraded", "error"]),
-  items_ingested: z.number().int().nonnegative(),
-  error: z.string().nullable(),
-});
-
-export const ingestAllResponseSchema = z.object({
-  last_run: z.string().nullable(),
-  domains: z.record(z.string(), ingestDomainResultSchema),
-  total_items: z.number().int().nonnegative(),
-  // Tenant the snapshot was scoped to. Optional so responses from a backend
-  // without tenant scoping still validate.
-  tenant_id: z.string().nullable().optional(),
-});
-
-export const domainPayloadSchema = z.object({
-  domain: z.string(),
-  status: z.enum(["ok", "degraded", "error"]),
-  items_ingested: z.number().int().nonnegative(),
-  error: z.string().nullable(),
-  details: z.record(z.string(), z.any()),
-});
-
-export const jvmHypothesisSchema = z.object({
-  cve_id: z.string(),
-  title: z.string(),
-  description: z.string(),
-  severity: z.string(),
-  source: z.string(),
-  in_kev: z.boolean(),
-  mitre_technique: z.string(),
-});
-
-export const ingestDomainResultSchemaZod = ingestDomainResultSchema;
-export const ingestAllResponseSchemaZod = ingestAllResponseSchema;
-export const domainPayloadSchemaZod = domainPayloadSchema;
-export const jvmHypothesisSchemaZod = jvmHypothesisSchema;
-
-export type IngestDomainResult = z.infer<typeof ingestDomainResultSchema>;
-export type IngestAllResponse = z.infer<typeof ingestAllResponseSchema>;
-export type JvmHypothesis = z.infer<typeof jvmHypothesisSchema>;
-export type DomainPayload = z.infer<typeof domainPayloadSchema>;
+export type VulnerabilityFeedRecord = z.infer<typeof vulnerabilityFeedRecordSchema>;
+export type VulnerabilityFeedResponse = z.infer<typeof vulnerabilityFeedResponseSchema>;
+export type FeedStats = z.infer<typeof feedStatsSchema>;
+export type ThreatIntelAggregate = z.infer<typeof threatIntelAggregateSchema>;
