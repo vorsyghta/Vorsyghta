@@ -108,9 +108,20 @@ case "$TARGET" in
         TARGET_HOST_PORT="$BANK_VULN_PORT"
         TARGET_HEALTH_PATH="/"
         TARGET_NAME="Altoro Mutual (Vulnerable Banking App)"
+        TARGET_SLUG="bank-vuln"
+        TARGET_INTERNAL_PORT="8080"
+        ;;
+    juice-shop|juice_shop)
+        COMPOSE_TARGET="$COMPOSE_TARGET_DIR/juice-shop.yml"
+        SCENARIO="$ROOT_DIR/templates/sanctioned_targets/juice_shop_web_pentest.yaml"
+        TARGET_HOST_PORT="${JUICE_SHOP_PORT:-3000}"
+        TARGET_HEALTH_PATH="/"
+        TARGET_NAME="OWASP Juice Shop"
+        TARGET_SLUG="juice-shop"
+        TARGET_INTERNAL_PORT="3000"
         ;;
     *)
-        die "Unknown sanctioned target: '$TARGET'. Available: bank-vuln"
+        die "Unknown sanctioned target: '$TARGET'. Available: bank-vuln, juice-shop"
         ;;
 esac
 [ -f "$COMPOSE_TARGET" ] || die "Target compose fragment not found: $COMPOSE_TARGET"
@@ -179,10 +190,10 @@ fi
 
 # ---- Wait for sanctioned target health ------------------------------------
 # Check from API container since host port mapping may not work
-info "Waiting for sanctioned target ($TARGET_NAME) at http://bank-vuln:8080$TARGET_HEALTH_PATH ..."
+info "Waiting for sanctioned target ($TARGET_NAME) at http://$TARGET_SLUG:$TARGET_INTERNAL_PORT$TARGET_HEALTH_PATH ..."
 TARGET_HEALTHY=0
 for i in $(seq 1 30); do
-    CODE=$("${COMPOSE[@]}" exec -T vorsyghta-api curl -s -o /dev/null -w "%{http_code}" --max-time 5 "http://bank-vuln:8080$TARGET_HEALTH_PATH" 2>/dev/null || true)
+    CODE=$("${COMPOSE[@]}" exec -T vorsyghta-api curl -s -o /dev/null -w "%{http_code}" --max-time 5 "http://$TARGET_SLUG:$TARGET_INTERNAL_PORT$TARGET_HEALTH_PATH" 2>/dev/null || true)
     if [ "$CODE" = "200" ]; then
         TARGET_HEALTHY=1
         info "$TARGET_NAME healthy after ${i}0s (HTTP $CODE from API container)."
@@ -197,11 +208,11 @@ if [ "$TARGET_HEALTHY" -eq 0 ]; then
 fi
 
 # Save a target snapshot as a proven artifact (from API container).
-"${COMPOSE[@]}" exec -T vorsyghta-api curl -s "http://bank-vuln:8080/" > "$RUN_DIR/target_index.html" 2>/dev/null || true
+"${COMPOSE[@]}" exec -T vorsyghta-api curl -s "http://$TARGET_SLUG:$TARGET_INTERNAL_PORT$TARGET_HEALTH_PATH" > "$RUN_DIR/target_index.html" 2>/dev/null || true
 "${COMPOSE[@]}" ps > "$RUN_DIR/compose_ps.txt" 2>&1 || true
 
 # Set target base URL for display purposes
-TARGET_BASE="http://bank-vuln:8080"
+TARGET_BASE="http://$TARGET_SLUG:$TARGET_INTERNAL_PORT"
 
 # ---- Wait for tool server health --------------------------------------------
 info "Waiting for tool server at http://vorsyghta-tool-server:9090/health ..."
@@ -225,7 +236,7 @@ fi
 # Use internal tool server URL (reachable from API container on vorsyghta-network)
 TOOL_SERVER_URL="http://vorsyghta-tool-server:9090"
 # Use internal target URL (reachable from API container on vorsyghta-network)
-ATTACK_CMD="vorsyghta red-team attack -s \"$SCENARIO\" -t \"http://bank-vuln:8080\" -o \"$RUN_DIR/findings.json\""
+ATTACK_CMD="vorsyghta red-team attack -s \"$SCENARIO\" -t \"$TARGET_BASE\" -o \"$RUN_DIR/findings.json\""
 
 echo ""
 echo -e "${BOLD}========================================================================${NC}"

@@ -30,13 +30,23 @@ from pydantic import BaseModel
 
 app = FastAPI(title="Vorsyghta Tool Server", version="1.0.0")
 
-# Allowlist mirrors the Azure Kali VM deployment. Adding a tool here does
-# NOT grant it — the binary must also be installed in the image (see
-# Dockerfile.tool-server).
+# Allowlist mirrors the Azure Kali VM deployment plus the zero-day research
+# toolchain consumed by vorsyghta/mcp/tools/discovery_tools.py. Adding a tool
+# here does NOT grant it — the binary must also be installed in the image (see
+# Dockerfile.tool-server). Keep the two lists in sync.
 ALLOWED = [
     "nmap", "nikto", "dirb", "gobuster", "hydra", "sqlmap",
     "curl", "wget", "whatweb", "ffuf", "nuclei",
     "whois", "dig", "ping", "traceroute",
+    # ---- Zero-day research toolchain (discovery_tools.py) ----
+    "afl-fuzz", "afl-showmap", "afl-tmin", "afl-cmin",
+    "honggfuzz",
+    "semgrep", "codeql",
+    "analyzeHeadless", "ghidra",
+    "r2", "rabin2", "radiff2", "rafind2", "rasm2", "rax2", "r2pm",
+    "schemathesis",
+    "bandit",
+    "python3", "pip3",
 ]
 
 
