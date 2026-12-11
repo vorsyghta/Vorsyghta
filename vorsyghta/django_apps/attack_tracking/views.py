@@ -6,9 +6,10 @@ instead of an empty "no data" state. GET views read from the database;
 POST views create records so actions persist across sessions.
 """
 
+import logging
 import uuid
 from collections import defaultdict
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 
 from django.http import JsonResponse
 from rest_framework.decorators import api_view, permission_classes
@@ -27,7 +28,11 @@ from .models import (
     ThreatCampaign,
     ThreatIndicator,
     ThreatTTP,
+    VulnerabilityFeedRecord,
+    FeedSyncRun,
 )
+
+logger = logging.getLogger(__name__)
 
 
 def _tenant_id_for(request) -> str | None:
@@ -294,7 +299,9 @@ def list_threat_actors(request):
         for row in qs:
             records.append(
                 {
-                    "id": str(row.id),
+                    "actor_id": str(row.id),
+                    "created_at": row.created_at.isoformat(),
+                    "updated_at": row.updated_at.isoformat(),
                     "name": row.name,
                     "aliases": row.aliases or [],
                     "description": row.description,
@@ -325,7 +332,9 @@ def list_threat_campaigns(request):
         for row in qs:
             records.append(
                 {
-                    "id": str(row.id),
+                    "campaign_id": str(row.id),
+                    "created_at": row.created_at.isoformat(),
+                    "updated_at": row.updated_at.isoformat(),
                     "actor_id": row.actor_id,
                     "name": row.name,
                     "description": row.description,
@@ -358,7 +367,8 @@ def list_threat_indicators(request):
         for row in qs:
             records.append(
                 {
-                    "id": str(row.id),
+                    "indicator_id": str(row.id),
+                    "created_at": row.created_at.isoformat(),
                     "campaign_id": row.campaign_id,
                     "indicator_type": row.indicator_type,
                     "indicator_value": row.indicator_value,
@@ -386,7 +396,8 @@ def list_threat_ttps(request):
         for row in qs:
             records.append(
                 {
-                    "id": str(row.id),
+                    "ttp_id": str(row.id),
+                    "created_at": row.created_at.isoformat(),
                     "campaign_id": row.campaign_id,
                     "mitre_technique_id": row.mitre_technique_id,
                     "mitre_tactic": row.mitre_tactic,
@@ -739,3 +750,139 @@ def approve_exercise(request):
 def reject_exercise(request):
     """POST /api/exercises/reject — sponsor refuses a pending exercise."""
     return _decide_approval(request, "rejected")
+
+
+# ---------------------------------------------------------------------------
+# Live vulnerability feed — NVD / CISA KEV / EPSS (current threats)
+# ---------------------------------------------------------------------------
+
+def _serialize_feed_record(row: VulnerabilityFeedRecord) -> dict:
+    return {
+        "cve_id": row.cve_id,
+        "description": row.description,
+        "cvss_score": row.cvss_score,
+        "severity": row.severity,
+        "cwe_ids": row.cwe_ids or [],
+        "affected_products": row.affected_products or [],
+        "epss_score": row.epss_score,
+        "epss_percentile": row.epss_percentile,
+        "is_known_exploited": row.is_known_exploited,
+        "kev_date_added": row.kev_date_added.isoformat() if row.kev_date_added else None,
+        "kev_due_date": row.kev_due_date.isoformat() if row.kev_due_date else None,
+        "kev_ransomware_use": row.kev_ransomware_use,
+        "kev_required_action": row.kev_required_action,
+        "sources": row.sources or [],
+        "published": row.published.isoformat() if row.published else None,
+        "fetched_at": row.fetched_at.isoformat(),
+    }
+
+
+def _feed_queryset(tenant_id: str, view: str):
+    """Return (rows, total) for a feed view: recent, exploited, or epss."""
+    qs = VulnerabilityFeedRecord.objects.filter(tenant_id=tenant_id)
+    if view == "exploited":
+        qs = qs.filter(is_known_exploited=True).order_by(
+            "-kev_date_added", "cve_id"
+        )
+    elif view == "epss":
+        qs = qs.filter(epss_score__isnull=False).order_by(
+            "-epss_score", "cve_id"
+        )
+    else:
+        qs = qs.order_by("-published", "cve_id")
+    return qs
+
+
+@api_view(["GET"])
+@permission_classes([IsAuthenticated])
+def list_vulnerability_feed(request):
+    """GET /api/threat-intel/feed — current threats for this tenant.
+
+    Query params:
+        view    recent | exploited | epss (default: recent)
+        limit   1..500 (default: 100)
+        days    only rows published in the last N days (optional)
+        refresh 1 to re-ingest from upstream before returning (analyst+)
+    """
+    tenant_id = _tenant_id_for(request)
+    if not tenant_id:
+        return Response({"error": "no tenant"}, status=400)
+
+    view = (request.GET.get("view") or "recent").lower()
+    if view not in {"recent", "exploited", "epss"}:
+        return Response({"error": "unknown view"}, status=400)
+
+    try:
+        limit = min(int(request.GET.get("limit", 100)), 500)
+    except (TypeError, ValueError):
+        limit = 100
+    limit = max(limit, 1)
+
+    days_raw = request.GET.get("days")
+    since = None
+    if days_raw:
+        try:
+            since = datetime.now(timezone.utc) - timedelta(days=max(int(days_raw), 1))
+        except (TypeError, ValueError):
+            since = None
+
+    if request.GET.get("refresh"):
+        role = _require_role(request, PRIVILEGED_ROLES)
+        if role is not None:
+            return role
+        ingest_days = int(days_raw) if days_raw else 7
+        _run_feed_ingest(tenant_id, ingest_days)
+
+    qs = _feed_queryset(tenant_id, view)
+    if since is not None and view == "recent":
+        qs = qs.filter(published__gte=since)
+
+    total = qs.count()
+    rows = [_serialize_feed_record(r) for r in qs[:limit]]
+
+    return Response({"view": view, "total": total, "records": rows})
+
+
+@api_view(["GET"])
+@permission_classes([IsAuthenticated])
+def feed_stats(request):
+    """GET /api/threat-intel/feed/stats — counts by source and severity."""
+    tenant_id = _tenant_id_for(request)
+    if not tenant_id:
+        return Response({"error": "no tenant"}, status=400)
+
+    qs = VulnerabilityFeedRecord.objects.filter(tenant_id=tenant_id)
+    latest_run = FeedSyncRun.objects.filter(tenant_id=tenant_id).first()
+
+    return Response(
+        {
+            "total": qs.count(),
+            "known_exploited": qs.filter(is_known_exploited=True).count(),
+            "ransomware_linked": qs.filter(kev_ransomware_use=True).count(),
+            "with_epss": qs.filter(epss_score__isnull=False).count(),
+            "critical": qs.filter(severity="CRITICAL").count(),
+            "high": qs.filter(severity="HIGH").count(),
+            "last_sync": (
+                {
+                    "source": latest_run.source,
+                    "status": latest_run.status,
+                    "records_written": latest_run.records_written,
+                    "error": latest_run.error,
+                    "finished_at": latest_run.finished_at.isoformat(),
+                }
+                if latest_run
+                else None
+            ),
+        }
+    )
+
+
+def _run_feed_ingest(tenant_id: str, days: int) -> dict:
+    """Run the feed ingest synchronously; log and swallow failures."""
+    from .feeds import ingest_vulnerability_feed
+
+    try:
+        return ingest_vulnerability_feed(tenant_id, days=days)
+    except Exception as exc:  # a failed refresh must not 500 the read
+        logger.warning("Feed ingest failed for tenant %s: %s", tenant_id, exc)
+        return {"written": 0, "errors": [str(exc)]}

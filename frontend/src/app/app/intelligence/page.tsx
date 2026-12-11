@@ -4,8 +4,10 @@ import { redirect } from "next/navigation";
 import {
   fetchBillingStatus,
   fetchThreatIntel,
+  fetchVulnerabilityFeed,
+  fetchFeedStats,
 } from "@/lib/api/client";
-import type { ThreatActor, ThreatCampaign, ThreatIndicator, ThreatTtp } from "@/lib/api/schemas";
+import type { ThreatActor, ThreatCampaign, ThreatIndicator, ThreatTtp, VulnerabilityFeedRecord } from "@/lib/api/schemas";
 import { hasProductAccess } from "@/lib/billing";
 import { formatDateTime } from "@/lib/format";
 import { requireSession } from "@/lib/session";
@@ -82,6 +84,7 @@ function CampaignsTable({ campaigns }: { campaigns: ThreatCampaign[] }) {
             <th>Status</th>
             <th>Targets</th>
             <th>MITRE techniques</th>
+            <th>Impact</th>
             <th>Confidence</th>
             <th>Started</th>
           </tr>
@@ -90,9 +93,10 @@ function CampaignsTable({ campaigns }: { campaigns: ThreatCampaign[] }) {
           {campaigns.map((campaign) => (
             <tr key={campaign.campaign_id}>
               <td><strong>{campaign.name}</strong><span className="table-id">{campaign.campaign_id}</span></td>
-              <td><span className="table-id">{campaign.campaign_status}</span></td>
-              <td>{[...campaign.target_organizations, ...campaign.target_sectors].slice(0, 3).join(", ") || "Not reported"}</td>
-              <td>{campaign.mitre_techniques.slice(0, 4).join(", ") || "Not reported"}</td>
+              <td>{campaign.campaign_status}</td>
+              <td>{[...campaign.target_sectors, ...campaign.target_geography].slice(0, 3).join(", ") || "Not reported"}</td>
+              <td>{campaign.mitre_techniques.slice(0, 3).join(", ") || "Not reported"}</td>
+              <td>{campaign.impact_assessment ?? "Not reported"}</td>
               <td><span className="table-id">{campaign.confidence_level}</span></td>
               <td>{campaign.start_date ? formatDateTime(campaign.start_date) : "Not reported"}</td>
             </tr>
@@ -110,26 +114,28 @@ function IndicatorsTable({ indicators }: { indicators: ThreatIndicator[] }) {
   return (
     <div className="table-scroll" role="region" aria-label="Threat indicators" tabIndex={0}>
       <table>
-        <caption className="visually-hidden">Threat indicator records for this tenant</caption>
+        <caption className="visually-hidden">Indicator records for this tenant</caption>
         <thead>
           <tr>
             <th>Indicator</th>
             <th>Type</th>
             <th>State</th>
             <th>Score</th>
-            <th>Technique</th>
-            <th>Last seen</th>
+            <th>Confidence</th>
+            <th>MITRE technique</th>
+            <th>First seen</th>
           </tr>
         </thead>
         <tbody>
           {indicators.map((indicator) => (
             <tr key={indicator.indicator_id}>
-              <td><strong>{indicator.indicator_value}</strong><span className="table-id">{indicator.indicator_id}</span></td>
+              <td><code>{indicator.indicator_value}</code><span className="table-id">{indicator.indicator_id}</span></td>
               <td>{indicator.indicator_type}</td>
-              <td><span className="table-id">{indicator.indicator_state}</span></td>
+              <td>{indicator.indicator_state}</td>
               <td>{indicator.threat_score ?? "Not scored"}</td>
+              <td><span className="table-id">{indicator.confidence_level}</span></td>
               <td>{indicator.mitre_technique ?? "Not mapped"}</td>
-              <td>{indicator.last_seen ? formatDateTime(indicator.last_seen) : "Not reported"}</td>
+              <td>{indicator.first_seen ? formatDateTime(indicator.first_seen) : "Not reported"}</td>
             </tr>
           ))}
         </tbody>
@@ -149,11 +155,11 @@ function TtpsTable({ ttps }: { ttps: ThreatTtp[] }) {
         <thead>
           <tr>
             <th>TTP</th>
-            <th>Technique</th>
+            <th>MITRE technique</th>
             <th>Tactic</th>
             <th>Category</th>
             <th>Confidence</th>
-            <th>Recorded</th>
+            <th>Created</th>
           </tr>
         </thead>
         <tbody>
@@ -169,6 +175,74 @@ function TtpsTable({ ttps }: { ttps: ThreatTtp[] }) {
           ))}
         </tbody>
       </table>
+    </div>
+  );
+}
+
+function VulnerabilityFeedTable({ records }: { records: VulnerabilityFeedRecord[] }) {
+  if (records.length === 0) {
+    return <p className="empty-state">No vulnerability feed records for this view.</p>;
+  }
+  return (
+    <div className="table-scroll" role="region" aria-label="Vulnerability feed" tabIndex={0}>
+      <table>
+        <caption className="visually-hidden">Current vulnerability feed</caption>
+        <thead>
+          <tr>
+            <th>CVE</th>
+            <th>CVSS</th>
+            <th>Severity</th>
+            <th>CWEs</th>
+            <th>KEV</th>
+            <th>EPSS</th>
+            <th>Sources</th>
+            <th>Published</th>
+          </tr>
+        </thead>
+        <tbody>
+          {records.map((r) => (
+            <tr key={r.cve_id}>
+              <td><strong>{r.cve_id}</strong></td>
+              <td>{r.cvss_score ?? "—"}</td>
+              <td>{r.severity ?? "—"}</td>
+              <td>{r.cwe_ids.slice(0, 3).join(", ") || "—"}</td>
+              <td>
+                {r.is_known_exploited ? (
+                  <span className="status-chip status-chip--warn">Exploited</span>
+                ) : (
+                  <span className="status-chip status-chip--idle">Not in KEV</span>
+                )}
+              </td>
+              <td>
+                {r.epss_score !== null ? (
+                  <>
+                    {r.epss_score.toFixed(4)} ({r.epss_percentile ? (r.epss_percentile * 100).toFixed(1) + "%" : "—"})
+                    {r.kev_ransomware_use && " 🔴"}
+                  </>
+                ) : (
+                  "—"
+                )}
+              </td>
+              <td>{r.sources.join(", ")}</td>
+              <td>{r.published ? formatDateTime(r.published) : "—"}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  );
+}
+
+function FeedStatsCards({ stats }: { stats: any }) {
+  if (!stats) return null;
+  return (
+    <div className="intel-count intel-count--stats">
+      <div className="stat-card"><dt>Total</dt><dd>{stats.total.toLocaleString("en-GB")}</dd></div>
+      <div className="stat-card"><dt>Exploited (KEV)</dt><dd>{stats.known_exploited.toLocaleString("en-GB")}</dd></div>
+      <div className="stat-card"><dt>Ransomware-linked</dt><dd>{stats.ransomware_linked.toLocaleString("en-GB")}</dd></div>
+      <div className="stat-card"><dt>With EPSS</dt><dd>{stats.with_epss.toLocaleString("en-GB")}</dd></div>
+      <div className="stat-card"><dt>Critical</dt><dd>{stats.critical.toLocaleString("en-GB")}</dd></div>
+      <div className="stat-card"><dt>High</dt><dd>{stats.high.toLocaleString("en-GB")}</dd></div>
     </div>
   );
 }
@@ -199,6 +273,14 @@ export default async function ThreatIntelPage() {
   const intel = await fetchThreatIntel(session.token);
   if (!intel.ok && (intel.kind === "unauthorized" || intel.kind === "forbidden")) redirect("/sign-in?next=%2Fapp%2Fintelligence");
 
+  // Feed views
+  const [exploited, recent, epss, feedStats] = await Promise.all([
+    fetchVulnerabilityFeed(session.token, "exploited", 50),
+    fetchVulnerabilityFeed(session.token, "recent", 50),
+    fetchVulnerabilityFeed(session.token, "epss", 50),
+    fetchFeedStats(session.token),
+  ]);
+
   return (
     <main className="app-main" id="main-content">
       <div className="app-page-heading">
@@ -218,6 +300,7 @@ export default async function ThreatIntelPage() {
             <CountChip label="TTPs" count={intel.data.ttps.length} />
           </dl>
         )}
+        {feedStats.ok && <FeedStatsCards stats={feedStats.data} />}
       </div>
 
       {!intel.ok ? (
@@ -255,11 +338,41 @@ export default async function ThreatIntelPage() {
             </div>
             <TtpsTable ttps={intel.data.ttps} />
           </section>
+
+          {/* Live vulnerability feed — NVD / KEV / EPSS */}
+          {exploited.ok && (
+            <section className="data-panel" aria-labelledby="feed-exploited-heading">
+              <div className="data-panel__heading">
+                <div><p className="card-kicker">CISA KEV — actively exploited</p><h2 id="feed-exploited-heading">Exploited vulnerabilities</h2></div>
+                <span className="source-label">Source: CISA KEV + NVD + EPSS</span>
+              </div>
+              <VulnerabilityFeedTable records={exploited.data.records} />
+            </section>
+          )}
+          {recent.ok && (
+            <section className="data-panel" aria-labelledby="feed-recent-heading">
+              <div className="data-panel__heading">
+                <div><p className="card-kicker">NVD — published in last 7 days</p><h2 id="feed-recent-heading">Recent CVEs</h2></div>
+                <span className="source-label">Source: NVD + EPSS</span>
+              </div>
+              <VulnerabilityFeedTable records={recent.data.records} />
+            </section>
+          )}
+          {epss.ok && (
+            <section className="data-panel" aria-labelledby="feed-epss-heading">
+              <div className="data-panel__heading">
+                <div><p className="card-kicker">EPSS — highest exploitation probability</p><h2 id="feed-epss-heading">Exploitation likelihood</h2></div>
+                <span className="source-label">Source: EPSS + NVD + KEV</span>
+              </div>
+              <VulnerabilityFeedTable records={epss.data.records} />
+            </section>
+          )}
         </div>
       )}
       <p className="panel-footnote">
         Intelligence records inform simulation and detection design. They are not evidence that
-        an attack or detection occurred in your environment.
+        an attack or detection occurred in your environment. Feed data is live from NVD, CISA KEV,
+        and EPSS; cached for 2 hours (KEV) / 1 hour (EPSS) / 30 min (NVD).
       </p>
     </main>
   );

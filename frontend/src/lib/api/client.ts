@@ -191,6 +191,57 @@ export async function fetchThreatIntel(token: string): Promise<ApiResult<ThreatI
   };
   return { ok: true, data };
 }
+export async function fetchThreatIntel(token: string): Promise<ApiResult<ThreatIntelLists>> {
+  const limit = "50";
+  const [actors, campaigns, indicators, ttps] = await Promise.all([
+    apiRequest(`/api/threat-intel/actors?limit=${limit}`, z.array(threatActorSchema).max(200), { token }),
+    apiRequest(`/api/threat-intel/campaigns?limit=${limit}`, z.array(threatCampaignSchema).max(200), { token }),
+    apiRequest(`/api/threat-intel/indicators?limit=${limit}`, z.array(threatIndicatorSchema).max(200), { token }),
+    apiRequest(`/api/threat-intel/ttps?limit=${limit}`, z.array(threatTtpSchema).max(200), { token }),
+  ]);
+
+  const parts = { actors, campaigns, indicators, ttps };
+
+  const data = {
+    actors: "actors" in parts && parts.actors.ok ? parts.actors.data : [],
+    campaigns: "campaigns" in parts && parts.campaigns.ok ? parts.campaigns.data : [],
+    indicators: "indicators" in parts && parts.indicators.ok ? parts.indicators.data : [],
+    ttps: "ttps" in parts && parts.ttps.ok ? parts.ttps.data : [],
+  };
+  return { ok: true, data };
+}
+
+export async function fetchVulnerabilityFeed(
+  token: string,
+  view: "recent" | "exploited" | "epss" = "recent",
+  limit: number = 100,
+  days?: number
+): Promise<ApiResult<{ view: string; total: number; records: any[] }>> {
+  const params = new URLSearchParams({ view, limit: String(limit) });
+  if (days) params.set("days", String(days));
+  return apiRequest(
+    `/api/threat-intel/feed?${params.toString()}`,
+    vulnerabilityFeedResponseSchema,
+    { token },
+  );
+}
+
+export async function fetchFeedStats(token: string): Promise<ApiResult<any>> {
+  return apiRequest("/api/threat-intel/feed/stats", feedStatsSchema, { token });
+}
+
+export async function refreshThreatFeed(token: string, days: number = 7): Promise<ApiResult<any>> {
+  return apiRequest(
+    `/api/threat-intel/feed?refresh=1&days=${days}`,
+    z.object({
+      view: z.string(),
+      total: z.number(),
+      records: z.array(z.any()),
+    }),
+    { token, method: "GET" },
+  );
+}
+export function fetchRealtimeIngest(token: string) {
 export function fetchRealtimeIngest(token: string) {
   return apiRequest("/api/realtime/ingest", IngestAllResponseSchema, { token });
 }

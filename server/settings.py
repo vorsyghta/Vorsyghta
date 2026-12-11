@@ -48,9 +48,6 @@ INSTALLED_APPS = [
     "vorsyghta.django_apps.audit",
     "vorsyghta.django_apps.api_health",
     "vorsyghta.django_apps.knowledge",
-    "vorsyghta.django_apps.threat_intel",
-    "vorsyghta.django_apps.operations",
-    "vorsyghta.django_apps.exercises",
     "vorsyghta.django_apps.billing",
     "vorsyghta.django_apps.attack_tracking",
     "vorsyghta.django_apps.integrations",
@@ -130,6 +127,11 @@ def _database_from_url(url: str) -> dict:
         from urllib.parse import urlparse
 
         parsed = urlparse(url)
+        # DATABASE_SCHEMA pins the Postgres search_path so Django reads and
+        # writes the schema Alembic builds (Vorsyghta's one shared database),
+        # rather than defaulting to "public" and rediscovering it as new.
+        schema = os.environ.get("DATABASE_SCHEMA", "public")
+        options = {"options": f"-c search_path={schema}"} if schema else {}
         return {
             "ENGINE": "django.db.backends.postgresql",
             "NAME": parsed.path.lstrip("/"),
@@ -137,6 +139,7 @@ def _database_from_url(url: str) -> dict:
             "PASSWORD": parsed.password or "",
             "HOST": parsed.hostname or "localhost",
             "PORT": str(parsed.port or 5432),
+            "OPTIONS": options,
         }
     if url.startswith("sqlite"):
         path = url.split("///", 1)[-1] or "vorsyghta_django.db"
