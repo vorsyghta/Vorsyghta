@@ -8420,5 +8420,5 @@ test = ["factory-boy", "faker", "httpx", "respx"]
 
 [metadata]
 lock-version = "2.1"
-python-versions = ">=3.10,<4.0,!=3.12.0"
-content-hash = "afd3f516936caf1460d9ff24a9acb4323d923ff4da1350556bd289e5d64ef61b"
+python-versions = ">=3.10,!=3.12.0,<4.0"
+content-hash = "5bc492a40ddd647731544c0962a7ce98cdf8c1bab6dd5581c04004c0cb377202"

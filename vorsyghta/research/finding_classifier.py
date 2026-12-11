@@ -403,6 +403,14 @@ _CURL_EXPOSURE_SIGNATURES = (
      "An unauthenticated metrics endpoint discloses operational telemetry "
      "(request counts, error rates, internal counters) useful for "
      "reconnaissance and capacity inference."),
+    # The OpenMetrics/HTTP exposition Content-Type. Present regardless of
+    # whether the body carries `#` comment lines, so a truncated or
+    # comment-stripped dump is not weaker evidence of disclosure.
+    ("content-type: text/plain; version=0.0.4",
+     "Metrics endpoint exposed (Prometheus/OpenMetrics)",
+     "An unauthenticated metrics endpoint discloses operational telemetry "
+     "(request counts, error rates, internal counters) useful for "
+     "reconnaissance and capacity inference."),
     # Directory index pages.
     ("<title>index of", "Directory listing exposed",
      "A directory index is served without authentication, exposing the file "
@@ -429,7 +437,12 @@ def _curl_exposure(line: str, tech: str) -> Optional[ClassifiedFinding]:
     low = line.lower()
     for needle, title, description in _CURL_EXPOSURE_SIGNATURES:
         if needle in low:
-            sensitive = any(k in low for k in ("help ", "index of", "[core]"))
+            # Severity keys off the matched rule's title, not off body text:
+            # a Content-Type match carries no "help " text and must still score
+            # medium, while a bare status line falls through to no finding.
+            sensitive = any(
+                k in title.lower() for k in ("metrics", "prometheus")
+            ) or any(k in low for k in ("index of", "[core]"))
             score = 5.3 if sensitive else 3.7
             return _finding(
                 title=title,
