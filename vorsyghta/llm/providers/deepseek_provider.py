@@ -119,13 +119,15 @@ class DeepSeekProvider(BaseLLMProvider):
                 content=content,
                 provider="deepseek",
                 model=self.model,
-                metadata={
-                    "temperature": temperature,
-                    "max_tokens": max_tokens,
-                    "prompt_length": len(prompt),
-                    "finish_reason": data.get("choices", [{}])[0].get("finish_reason", ""),
-                }
             )
+            # LLMResponse sets its own timestamp; metadata is assigned after
+            # construction (the ctor accepts only content/provider/model).
+            llm_response.metadata = {
+                "temperature": temperature,
+                "max_tokens": max_tokens,
+                "prompt_length": len(prompt),
+                "finish_reason": data.get("choices", [{}])[0].get("finish_reason", ""),
+            }
 
             # Extract token usage
             usage = data.get("usage", {})

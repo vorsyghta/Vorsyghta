@@ -304,6 +304,210 @@ def _dir_found(line: str, tech: str) -> Optional[ClassifiedFinding]:
     )
 
 
+# whatweb: an identified web technology / exposed surface (CWE-200, info).
+# whatweb prints one line per target: "http://host/ [200 OK] Title[...], Script[...]".
+def _whatweb_tech(line: str, tech: str) -> Optional[ClassifiedFinding]:
+    low = line.lower()
+    if not ("200 ok" in low or "title[" in low):
+        return None
+    return _finding(
+        title="Web technology fingerprint",
+        cwe_id="CWE-200",
+        cvss_score=0.0,
+        cvss_vector="CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:N",
+        description=(
+            "The web application was fingerprinted, identifying the framework, "
+            "title and server headers that shape its attack surface."
+        ),
+        evidence=line,
+        remediation=(
+            "Review the disclosed technology stack for out-of-date components; "
+            "suppress verbose headers where they aid reconnaissance."
+        ),
+        tool="whatweb",
+        technique_id=tech,
+    )
+
+
+# nuclei: a template-matched finding, e.g.
+# "[swagger-api] [http] [info] http://host/api-docs/swagger.json"
+# Exposed API documentation is an information-disclosure finding (CWE-200).
+def _nuclei_finding(line: str, tech: str) -> Optional[ClassifiedFinding]:
+    low = line.lower()
+    if not low.startswith("[") or "] [" not in low:
+        return None
+    if "no results found" in low or not low.strip().strip("[]").strip():
+        return None
+    return _finding(
+        title="Nuclei template match",
+        cwe_id="CWE-200",
+        cvss_score=0.0,
+        cvss_vector="CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:L/I:N/A:N",
+        description=(
+            "nuclei matched a template against the target, exposing a "
+            "noteworthy surface (e.g. API docs, misconfiguration, known CVE)."
+        ),
+        evidence=line,
+        remediation=(
+            "Remove or authenticate the exposed resource and upgrade any "
+            "out-of-date component it identifies."
+        ),
+        tool="nuclei",
+        technique_id=tech,
+    )
+
+
+# ffuf: a discovered content path, e.g.
+# "admin  [Status: 200, Size: 1234, Words: 45, Lines: 12, Duration: 5ms]"
+def _ffuf_hit(line: str, tech: str) -> Optional[ClassifiedFinding]:
+    low = line.lower()
+    if "status:" not in low or "[status:" not in low:
+        return None
+    sensitive = any(k in low for k in ("admin", "backup", ".git", "config", ".env", "phpinfo"))
+    score = 5.3 if sensitive else 0.0
+    return _finding(
+        title="Sensitive path exposed" if sensitive else "Discovered path",
+        cwe_id="CWE-200",
+        cvss_score=score,
+        cvss_vector=(
+            "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:L/I:N/A:N" if sensitive
+            else "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:N"
+        ),
+        description=(
+            "A path was discovered by content fuzzing"
+            + (" that appears sensitive (admin/backup/config)." if sensitive else ".")
+        ),
+        evidence=line,
+        remediation=(
+            "Remove or authenticate sensitive paths; ensure backups and VCS "
+            "metadata are not web-accessible."
+        ),
+        tool="ffuf",
+        technique_id=tech,
+    )
+
+
+# curl: an HTTP response from a probe. Two distinct evidence classes matter.
+#   1. Raw body containing a known exposure signature (metrics dump, challenge
+#      list, VCS metadata, open directory listing) -> CWE-200 information
+#      disclosure. This is the recall gap: the deterministic MITRE map ran
+#      nmap/nikto only, so no HTTP body was ever classified.
+#   2. A 2xx status on a path that should not be public -> exposure inventory.
+_CURL_EXPOSURE_SIGNATURES = (
+    # Prometheus/OpenMetrics exposition format.
+    ("# help ", "Metrics endpoint exposed (Prometheus/OpenMetrics)",
+     "An unauthenticated metrics endpoint discloses operational telemetry "
+     "(request counts, error rates, internal counters) useful for "
+     "reconnaissance and capacity inference."),
+    ("# type ", "Metrics endpoint exposed (Prometheus/OpenMetrics)",
+     "An unauthenticated metrics endpoint discloses operational telemetry "
+     "(request counts, error rates, internal counters) useful for "
+     "reconnaissance and capacity inference."),
+    # Directory index pages.
+    ("<title>index of", "Directory listing exposed",
+     "A directory index is served without authentication, exposing the file "
+     "tree to any client."),
+    ("listing directory", "Directory listing exposed",
+     "A directory index is served without authentication, exposing the file "
+     "tree to any client."),
+    # VCS metadata.
+    ("[core]", "Version-control metadata exposed",
+     "A .git/config or equivalent VCS metadata file is web-accessible, "
+     "leaking repository structure, remotes, and potentially credentials."),
+    ("ref: refs/heads", "Version-control metadata exposed",
+     "A .git/HEAD or equivalent VCS ref file is web-accessible, leaking branch "
+     "structure to an attacker."),
+    # Structured challenge/test inventory (training apps and internal tooling).
+    ("\"key\":", "Application challenge inventory exposed",
+     "An unauthenticated endpoint returns the application's full challenge/"
+     "vulnerability inventory, handing an attacker its own ground truth."),
+)
+
+
+def _curl_exposure(line: str, tech: str) -> Optional[ClassifiedFinding]:
+    """Match a raw HTTP body against known information-disclosure signatures."""
+    low = line.lower()
+    for needle, title, description in _CURL_EXPOSURE_SIGNATURES:
+        if needle in low:
+            sensitive = any(k in low for k in ("help ", "index of", "[core]"))
+            score = 5.3 if sensitive else 3.7
+            return _finding(
+                title=title,
+                cwe_id="CWE-200",
+                cvss_score=score,
+                cvss_vector=(
+                    "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:L/I:N/A:N" if sensitive
+                    else "CVSS:3.1/AV:N/AC:H/PR:N/UI:N/S:U/C:L/I:N/A:N"
+                ),
+                description=description,
+                evidence=line,
+                remediation=(
+                    "Require authentication on the endpoint, restrict it to "
+                    "internal networks, or remove the telemetry/inventory data "
+                    "from the response."
+                ),
+                tool="curl",
+                technique_id=tech,
+            )
+    return None
+
+
+def _curl_status_body(line: str, tech: str) -> Optional[ClassifiedFinding]:
+    """Match a curl status-code-only probe that returned a 2xx.
+
+    Only meaningful for probes whose body carries no exposure signature
+    (``curl -o /dev/null -w %{http_code}``); a bare status line from a full-body
+    probe adds no evidence beyond what the body findings already state.
+    """
+    low = line.lower()
+    body_signatures = ("# help ", "# type ", "<title>index of",
+                       "listing directory", "[core]", '"key":')
+    if any(sig in low for sig in body_signatures):
+        return None
+    is_status_only = ("http_code" in low or "http-code" in low
+                      or low.strip().isdigit())
+    if not is_status_only and "<" in line:
+        return None
+    if not (is_status_only or "200" in low):
+        return None
+    if is_status_only and "200" not in low:
+        return None
+    return _finding(
+        title="Public HTTP 200 on probed path",
+        cwe_id="CWE-200",
+        cvss_score=0.0,
+        cvss_vector="CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:N",
+        description=(
+            "A probed path returned HTTP 200 without authentication, enlarging "
+            "the public attack surface."
+        ),
+        evidence=line,
+        remediation=(
+            "Confirm the resource is intended to be public; authenticate or "
+            "remove it if not."
+        ),
+        tool="curl",
+        technique_id=tech,
+    )
+
+
+def _drop_status_probe(
+    findings: List[ClassifiedFinding],
+) -> List[ClassifiedFinding]:
+    """Drop the info-level status-probe finding when a substantive one exists.
+
+    ``curl -s -i`` prints ``HTTP/1.1 200 OK`` followed by the body. When the
+    body yields a real exposure finding, the status line adds no evidence and
+    duplicates the same CWE — a report listing both is noise, not signal.
+    """
+    if len(findings) <= 1:
+        return findings
+    return [
+        f for f in findings
+        if not (f.severity == "info" and f.title == "Public HTTP 200 on probed path")
+    ] or findings
+
+
 # Rule registry keyed by tool. Each entry is a list of builder callables.
 _RULES: Dict[str, List[Callable[[str, str], Optional[ClassifiedFinding]]]] = {
     "sqlmap": [_sqlmap_injection],
@@ -311,7 +515,11 @@ _RULES: Dict[str, List[Callable[[str, str], Optional[ClassifiedFinding]]]] = {
     "nikto": [_nikto_issue],
     "nmap": [_nmap_open_port],
     "gobuster": [_dir_found],
+    "whatweb": [_whatweb_tech],
+    "nuclei": [_nuclei_finding],
+    "ffuf": [_ffuf_hit],
     "dirb": [_dir_found],
+    "curl": [_curl_exposure, _curl_status_body],
 }
 
 
@@ -387,6 +595,8 @@ class FindingClassifier:
                 result = builder(line, technique_id)
                 if result is not None and dedup.accept(result):
                     findings.append(result)
+        if tool_name.lower() == "curl":
+            findings = _drop_status_probe(findings)
         return findings
 
     def classify_many(

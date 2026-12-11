@@ -83,6 +83,7 @@ class LLMManager:
         self.provider: Optional[BaseLLMProvider] = provider
         self._providers: Dict[str, BaseLLMProvider] = {}
         self._session: Optional[Any] = None  # For HTTP session management
+        self._fallback_chain: Optional[Any] = None  # Built lazily over _providers
         self._initialize_providers()
 
         # Postcondition: if any provider initialized, self.provider must be a
@@ -124,6 +125,25 @@ class LLMManager:
         # Resolve Azure secrets from Key Vault when configured (production path).
         LLMManager._resolve_azure_key_vault(llm_cfg.get("azure", {}))
         return llm_cfg
+
+    @staticmethod
+    def _is_placeholder_credential(value: Optional[str]) -> bool:
+        """True when a credential is an unfilled template value, not a secret.
+
+        Shares the rule with ``vorsyghta.config.validate_env.EnvVar.validate``:
+        template values shipped in ``.env.example``/``config.yaml`` are truthy,
+        so a plain ``if api_key`` check cannot tell them from real secrets and
+        would initialize a provider against an endpoint it can never reach.
+
+        Args:
+            value: The api key (or token) to inspect; may be None.
+
+        Returns:
+            True when the value looks like an unedited placeholder.
+        """
+        if not value:
+            return False
+        return value.startswith(("your_", "change_this", "changeme", "CHANGE_ME"))
 
     @staticmethod
     def _resolve_azure_key_vault(azure_cfg: Dict[str, Any]) -> None:
@@ -183,6 +203,12 @@ class LLMManager:
         """Clean up resources."""
         if self._session and hasattr(self._session, 'close') and not self._session.closed:
             await self._session.close()
+        chain = getattr(self, '_fallback_chain', None)
+        if chain is not None and hasattr(chain, 'stop_health_checks'):
+            try:
+                await chain.stop_health_checks()
+            except Exception as exc:  # noqa: BLE001 - shutdown must not raise
+                logger.debug("fallback chain shutdown: %s", exc)
 
     def _initialize_providers(self) -> None:
         """Initialize available LLM providers."""
@@ -194,30 +220,43 @@ class LLMManager:
             azure_deployment = azure_config.get('deployment') or os.getenv('AZURE_OPENAI_DEPLOYMENT')
             azure_api_version = azure_config.get('api_version') or os.getenv('AZURE_OPENAI_API_VERSION', '2024-10-21')
             if azure_api_key and azure_endpoint and azure_deployment:
-                azure_provider_config = {
-                    'api_key': azure_api_key,
-                    'endpoint': azure_endpoint,
-                    'deployment': azure_deployment,
-                    'api_version': azure_api_version,
-                    'model': azure_config.get('model', azure_deployment),
-                    'temperature': azure_config.get('temperature', 0.7),
-                    'max_tokens': azure_config.get('max_tokens', 3000),
-                    # Resiliency: forward the configured request timeout and
-                    # retry cap so both the direct Azure client and the
-                    # pydantic-ai client are time-bounded (never unbounded).
-                    'timeout_seconds': azure_config.get('timeout_seconds', 60),
-                    'retry_attempts': azure_config.get('retry_attempts', 3),
-                }
-                self._providers['azure'] = AzureOpenAIProvider(azure_provider_config)
-                logger.info("Azure OpenAI provider initialized")
-                # Strict, typed pydantic-ai provider over the SAME Azure
-                # deployment (gpt-4o). Selectable via default_provider:
-                # pydantic_ai; used by agentic teams (red team) for typed I/O.
-                try:
-                    self._providers['pydantic_ai'] = PydanticAIProvider(azure_provider_config)
-                    logger.info("pydantic-ai provider initialized (Azure gpt-4o)")
-                except Exception as exc:  # noqa: BLE001 - reported, not hidden
-                    logger.warning("pydantic-ai provider not initialized: %s", exc)
+                # A placeholder credential is not a credential. The shipped
+                # `your_azure_openai_api_key_here` value is truthy, so the plain
+                # truthiness gate used to initialize Azure/pydantic-ai against
+                # a real endpoint that cannot answer, and the red-team agent
+                # (which prefers pydantic_ai) then failed on every call while a
+                # working NVIDIA provider sat unused. Same placeholder rule as
+                # vorsyghta/config/validate_env.py.
+                if self._is_placeholder_credential(azure_api_key):
+                    logger.warning(
+                        "Azure OpenAI api_key is a placeholder value - provider not "
+                        "initialized. Set AZURE_OPENAI_API_KEY or resolve it from Key Vault."
+                    )
+                else:
+                    azure_provider_config = {
+                        'api_key': azure_api_key,
+                        'endpoint': azure_endpoint,
+                        'deployment': azure_deployment,
+                        'api_version': azure_api_version,
+                        'model': azure_config.get('model', azure_deployment),
+                        'temperature': azure_config.get('temperature', 0.7),
+                        'max_tokens': azure_config.get('max_tokens', 3000),
+                        # Resiliency: forward the configured request timeout and
+                        # retry cap so both the direct Azure client and the
+                        # pydantic-ai client are time-bounded (never unbounded).
+                        'timeout_seconds': azure_config.get('timeout_seconds', 60),
+                        'retry_attempts': azure_config.get('retry_attempts', 3),
+                    }
+                    self._providers['azure'] = AzureOpenAIProvider(azure_provider_config)
+                    logger.info("Azure OpenAI provider initialized")
+                    # Strict, typed pydantic-ai provider over the SAME Azure
+                    # deployment (gpt-4o). Selectable via default_provider:
+                    # pydantic_ai; used by agentic teams (red team) for typed I/O.
+                    try:
+                        self._providers['pydantic_ai'] = PydanticAIProvider(azure_provider_config)
+                        logger.info("pydantic-ai provider initialized (Azure gpt-4o)")
+                    except Exception as exc:  # noqa: BLE001 - reported, not hidden
+                        logger.warning("pydantic-ai provider not initialized: %s", exc)
 
             # Initialize OpenAI if configured
             openai_config = self.config.get('openai', {})
@@ -396,6 +435,75 @@ class LLMManager:
             asyncio.set_event_loop(None)
             loop.close()
 
+    def _build_fallback_chain(self) -> Optional[Any]:
+        """Build a ModelFallbackChain over the wired providers (lazy, cached).
+
+        Returns:
+            A configured chain with one entry per provider, ordered so the
+            current default provider is tried first, or None when the module
+            is unavailable or fewer than two providers are wired (failover
+            needs at least one alternative).
+        """
+        if self._fallback_chain is not None:
+            return self._fallback_chain
+        if len(self._providers) < 2:
+            return None
+        try:
+            from .fallback_chain import SelectionStrategy, create_fallback_chain
+        except ImportError as exc:  # noqa: BLE001 - report, not hidden
+            logger.debug("fallback chain not available: %s", exc)
+            return None
+
+        default_name = None
+        if self.provider is not None:
+            for name, prov in self._providers.items():
+                if prov is self.provider:
+                    default_name = name
+                    break
+
+        # Priority: the active provider first, then the rest in wire order.
+        priorities = {
+            name: (0 if name == default_name else index + 1)
+            for index, name in enumerate(self._providers)
+        }
+
+        try:
+            chain = create_fallback_chain(
+                providers=dict(self._providers),
+                strategy=SelectionStrategy.PRIORITY,
+                priorities=priorities,
+            )
+        except Exception as exc:  # noqa: BLE001 - report, not hidden
+            logger.warning("Failed to build fallback chain: %s", exc)
+            return None
+        self._fallback_chain = chain
+        logger.info(
+            "Fallback chain built over %d providers (default first: %s)",
+            len(self._providers), default_name,
+        )
+        return chain
+
+    async def _generate_via_fallback_chain(
+        self,
+        prompt: str,
+        max_tokens: int,
+        temperature: float,
+    ) -> Optional[LLMResponse]:
+        """Try the wired providers in order until one answers.
+
+        Returns:
+            The first non-empty real response, or None when no provider in the
+            chain produced content (the caller then degrades explicitly).
+        """
+        chain = self._build_fallback_chain()
+        if chain is None:
+            return None
+        return await chain.generate(
+            prompt=prompt,
+            max_tokens=max_tokens,
+            temperature=temperature,
+        )
+
     async def generate_content(
         self,
         prompt: str,
@@ -428,8 +536,13 @@ class LLMManager:
         enhanced_prompt = self._enhance_prompt_with_safety(prompt, scenario_type)
 
         try:
-            provider_name = type(provider).__name__
-            logger.info(f"Attempting to generate content with {provider_name}")
+            # Keep `provider_name` (the caller's requested provider, or None for
+            # "use the default") intact: the failure path below needs to know
+            # whether a specific provider was named, because an explicit
+            # request must not silently fail over. Shadowing it with the class
+            # name disabled the fallback chain entirely.
+            provider_label = type(provider).__name__
+            logger.info(f"Attempting to generate content with {provider_label}")
             logger.info(f"Prompt length: {len(enhanced_prompt)} characters")
             logger.info(f"Scenario type: {scenario_type}")
 
@@ -450,7 +563,7 @@ class LLMManager:
                 response.is_real_ai = True
                 return response
             else:
-                logger.warning(f"Received mock/simulated content from {provider_name}")
+                logger.warning(f"Received mock/simulated content from {provider_label}")
                 if response:
                     response.is_real_ai = False
                     return response
@@ -459,6 +572,30 @@ class LLMManager:
 
         except Exception as e:
             logger.error(f"Content generation failed with {type(provider).__name__}: {str(e)}")
+
+            # Failover before degrading. The configured provider may be down
+            # (endpoint 410/401/404, no network) while another wired provider
+            # is healthy; without this the manager returned canned
+            # "[FALLBACK CONTENT]" text and callers silently produced
+            # non-autonomous output. Only an explicit single-provider request
+            # (provider_name) is exempt — the caller named that provider.
+            chain_response = None
+            if provider_name is None:
+                try:
+                    chain_response = await self._generate_via_fallback_chain(
+                        prompt=enhanced_prompt,
+                        max_tokens=max_tokens,
+                        temperature=temperature,
+                    )
+                except Exception as chain_exc:  # noqa: BLE001 - report, then degrade
+                    logger.warning(f"Fallback chain unavailable: {chain_exc}")
+
+            if chain_response is not None and getattr(chain_response, "content", None):
+                logger.info(f"Recovered content via fallback chain (model={chain_response.model})")
+                chain_response = self._validate_response(chain_response, scenario_type)
+                chain_response.is_real_ai = True
+                return chain_response
+
             logger.error(f"Returning fallback content for {scenario_type} scenario")
 
             # Create clear fallback response

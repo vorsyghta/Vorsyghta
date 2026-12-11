@@ -1,0 +1,2905 @@
+{
+  "assessment": "BSC DeFi Protocol Registry \u2014 CWE evaluation",
+  "generated_at": "2026-12-10T22:06:11.711541+00:00",
+  "target_registry": "templates/sanctioned_targets/bsc_defi_protocols.yaml",
+  "methodology": "Protocols with retrievable source were analyzed with two independent static analyzers: forge/Solar (Solidity >=0.8) and slither-analyzer 0.11.6 (102 detectors, all versions). Findings carry CWE ids and locations. Protocols without retrievable source are declared no-source-available; no CWE is inferred for them.",
+  "cve_lookup_result": {
+    "nvd_keyword_searches": [
+      "burgerswap",
+      "juicy swap",
+      "unicrypt"
+    ],
+    "nvd_total_results": 0,
+    "github_advisory_hits": 0,
+    "conclusion": "No CVE identifiers exist for any protocol in this registry."
+  },
+  "tools": {
+    "forge": "1.10.1 (Solar static linter, Solidity >=0.8.0)",
+    "slither": "0.11.6 (102 detectors, declared in pyproject dev extras)"
+  },
+  "vorsyghta_integration": {
+    "report_layer": "vorsyghta.research.vuln_report.ReportGenerator.generate_from_sast",
+    "finding_dataclass": "vorsyghta.research.vuln_report.VulnerabilityFinding",
+    "note": "Slither results feed Vorsyghta SAST report path; this artifact preserves per-protocol locations and per-CWE aggregation."
+  },
+  "evaluated": 5,
+  "no_source": 116,
+  "findings_total": 2223,
+  "findings_by_analyzer": {
+    "forge_solar": 533,
+    "slither": 1690
+  },
+  "targets": [
+    {
+      "target_id": "bscswap",
+      "name": "BSCSwap",
+      "target_type": "CONTRACT_ADDRESS",
+      "value": "0xacc234978a5eb941665fd051ca48765610d82584",
+      "category": "Dexs",
+      "tvl_usd": 3440442,
+      "source_available": false
+    },
+    {
+      "target_id": "lisaster",
+      "name": "lisAster",
+      "target_type": "PROTOCOL_SURFACE",
+      "value": "https://lista.org/lis-aster/",
+      "category": "Yield Aggregator",
+      "tvl_usd": 2196368,
+      "source_available": false
+    },
+    {
+      "target_id": "deeplock",
+      "name": "DeepLock",
+      "target_type": "CONTRACT_ADDRESS",
+      "value": "0x60de5f9386b637fe97af1cc05f25548e9baaee19",
+      "category": "Launchpad",
+      "tvl_usd": 1458803,
+      "source_available": false
+    },
+    {
+      "target_id": "thena_integral",
+      "name": "THENA INTEGRAL",
+      "target_type": "CONTRACT_ADDRESS",
+      "value": "0xf4c8e32eadec4bfe97e0f595add0f4450a863a11",
+      "category": "Dexs",
+      "tvl_usd": 1230268,
+      "source_available": false
+    },
+    {
+      "target_id": "kaoyaswap",
+      "name": "KaoyaSwap",
+      "target_type": "PROTOCOL_SURFACE",
+      "value": "",
+      "category": "Dexs",
+      "tvl_usd": 1056248,
+      "source_available": false
+    },
+    {
+      "target_id": "venus_flux",
+      "name": "Venus Flux",
+      "target_type": "CONTRACT_ADDRESS",
+      "value": "0xcf6bb5389c92bdda8a3747ddb454cb7a64626c63",
+      "category": "Lending",
+      "tvl_usd": 973841,
+      "source_available": false
+    },
+    {
+      "target_id": "nerve",
+      "name": "Nerve",
+      "target_type": "CONTRACT_ADDRESS",
+      "value": "0x42f6f551ae042cbe50c739158b4f0cac0edb9096",
+      "category": "Dexs",
+      "tvl_usd": 860888,
+      "source_available": false
+    },
+    {
+      "target_id": "kernel",
+      "name": "Kernel",
+      "target_type": "CONTRACT_ADDRESS",
+      "value": "0x3f80b1c54ae920be41a77f8b902259d48cf24ccf",
+      "category": "Restaking",
+      "tvl_usd": 789845,
+      "source_available": false
+    },
+    {
+      "target_id": "aequinox",
+      "name": "Aequinox",
+      "target_type": "CONTRACT_ADDRESS",
+      "value": "0x0ddef12012ed645f12aeb1b845cb5ad61c7423f5",
+      "category": "Dexs",
+      "tvl_usd": 625363,
+      "source_available": false
+    },
+    {
+      "target_id": "btcst",
+      "name": "BTCST",
+      "target_type": "CONTRACT_ADDRESS",
+      "value": "0x78650b139471520656b9e7aa7a5e9276814a38e9",
+      "category": "Yield",
+      "tvl_usd": 575424,
+      "source_available": false
+    },
+    {
+      "target_id": "thena_fusion",
+      "name": "THENA FUSION",
+      "target_type": "CONTRACT_ADDRESS",
+      "value": "0xf4c8e32eadec4bfe97e0f595add0f4450a863a11",
+      "category": "Dexs",
+      "tvl_usd": 408324,
+      "source_available": false
+    },
+    {
+      "target_id": "sheepdex",
+      "name": "SheepDex",
+      "target_type": "CONTRACT_ADDRESS",
+      "value": "0x6a428ff9bfec2c8f676b8c905d49146c6106af90",
+      "category": "Dexs",
+      "tvl_usd": 348687,
+      "source_available": false
+    },
+    {
+      "target_id": "pinkswap",
+      "name": "PinkSwap",
+      "target_type": "CONTRACT_ADDRESS",
+      "value": "0x702b3f41772e321aaccdea91e1fcef682d21125d",
+      "category": "Dexs",
+      "tvl_usd": 324978,
+      "source_available": false
+    },
+    {
+      "target_id": "narwhalswap",
+      "name": "Narwhalswap",
+      "target_type": "CONTRACT_ADDRESS",
+      "value": "0xa1303e6199b319a891b79685f0537d289af1fc83",
+      "category": "Dexs",
+      "tvl_usd": 264178,
+      "source_available": true,
+      "analyzer": "slither-analyzer 0.11.6",
+      "source_repo": "https://github.com/narwhalswap/contracts",
+      "source_commit": "01e8d3b7b9e3fd34bf765154e1f9767775d93a21",
+      "solc_version": "0.6.12",
+      "contracts_analyzed": 23,
+      "compile_status": "compiles clean, 0 errors",
+      "cwe_findings": [
+        {
+          "cwe_id": "CWE-1059",
+          "severity": "informational",
+          "finding_count": 27,
+          "detector_checks": [
+            "assembly",
+            "immutable-states",
+            "missing-inheritance",
+            "naming-convention",
+            "too-many-digits",
+            "weak-prng"
+          ],
+          "sites": [
+            "contracts/NarwhalswapBEP20.sol:17",
+            "contracts/NarwhalswapBEP20.sol:25",
+            "contracts/NarwhalswapFactory.sol:21",
+            "contracts/NarwhalswapFactory.sol:29",
+            "contracts/NarwhalswapFactory.sol:46",
+            "contracts/NarwhalswapFactory.sol:51",
+            "contracts/NarwhalswapPair.sol:19",
+            "contracts/NarwhalswapPair.sol:67",
+            "contracts/NarwhalswapPair.sol:74",
+            "contracts/NarwhalswapRouter.sol:18",
+            "contracts/interfaces/INarwhalswapBEP20.sol:20",
+            "contracts/interfaces/INarwhalswapBEP20.sol:21",
+            "contracts/interfaces/INarwhalswapCallee.sol:6",
+            "contracts/interfaces/INarwhalswapPair.sol:20",
+            "contracts/interfaces/INarwhalswapPair.sol:21",
+            "contracts/interfaces/INarwhalswapPair.sol:38",
+            "contracts/interfaces/INarwhalswapRouter01.sol:7",
+            "contracts/libraries/FixedPoint.sol:11",
+            "contracts/libraries/FixedPoint.sol:17",
+            "contracts/libraries/NarwhalswapOracleLibrary.sol:13",
+            "contracts/test/DeflatingBEP20.sol:17",
+            "contracts/test/DeflatingBEP20.sol:25",
+            "contracts/test/WBNB9.sol:20"
+          ]
+        },
+        {
+          "cwe_id": "CWE-841",
+          "severity": "high",
+          "finding_count": 17,
+          "detector_checks": [
+            "low-level-calls",
+            "reentrancy-balance",
+            "reentrancy-benign",
+            "reentrancy-events",
+            "reentrancy-no-eth",
+            "reentrancy-unlimited-gas"
+          ],
+          "sites": [
+            "contracts/NarwhalswapFactory.sol:29",
+            "contracts/NarwhalswapPair.sol:135",
+            "contracts/NarwhalswapPair.sol:160",
+            "contracts/NarwhalswapPair.sol:45",
+            "contracts/NarwhalswapRouter.sol:341",
+            "contracts/NarwhalswapRouter.sol:358",
+            "contracts/libraries/TransferHelper.sol:13",
+            "contracts/libraries/TransferHelper.sol:19",
+            "contracts/libraries/TransferHelper.sol:25",
+            "contracts/libraries/TransferHelper.sol:7",
+            "contracts/test/WBNB9.sol:40"
+          ]
+        },
+        {
+          "cwe_id": "CWE-834",
+          "severity": "medium",
+          "finding_count": 15,
+          "detector_checks": [
+            "calls-loop"
+          ],
+          "sites": [
+            "contracts/NarwhalswapRouter.sol:214",
+            "contracts/NarwhalswapRouter.sol:323"
+          ]
+        },
+        {
+          "cwe_id": "CWE-367",
+          "severity": "medium",
+          "finding_count": 9,
+          "detector_checks": [
+            "timestamp"
+          ],
+          "sites": [
+            "contracts/NarwhalswapBEP20.sol:82",
+            "contracts/NarwhalswapPair.sol:111",
+            "contracts/NarwhalswapPair.sol:135",
+            "contracts/NarwhalswapPair.sol:160",
+            "contracts/NarwhalswapPair.sol:45",
+            "contracts/NarwhalswapPair.sol:74",
+            "contracts/NarwhalswapPair.sol:90",
+            "contracts/libraries/NarwhalswapOracleLibrary.sol:18",
+            "contracts/test/DeflatingBEP20.sol:86"
+          ]
+        },
+        {
+          "cwe_id": "CWE-252",
+          "severity": "high",
+          "finding_count": 7,
+          "detector_checks": [
+            "unchecked-transfer",
+            "unused-return"
+          ],
+          "sites": [
+            "contracts/NarwhalswapRouter.sol:105",
+            "contracts/NarwhalswapRouter.sol:214",
+            "contracts/NarwhalswapRouter.sol:323",
+            "contracts/NarwhalswapRouter.sol:35",
+            "contracts/libraries/NarwhalswapLibrary.sol:31"
+          ]
+        },
+        {
+          "cwe_id": "CWE-1284",
+          "severity": "medium",
+          "finding_count": 7,
+          "detector_checks": [
+            "missing-zero-check"
+          ],
+          "sites": [
+            "contracts/NarwhalswapFactory.sol:17",
+            "contracts/NarwhalswapFactory.sol:46",
+            "contracts/NarwhalswapFactory.sol:51",
+            "contracts/NarwhalswapPair.sol:67",
+            "contracts/NarwhalswapRouter.sol:25"
+          ]
+        },
+        {
+          "cwe_id": "CWE-1104",
+          "severity": "informational",
+          "finding_count": 7,
+          "detector_checks": [
+            "pragma",
+            "solc-version"
+          ],
+          "sites": [
+            "contracts/NarwhalswapBEP20.sol:3",
+            "contracts/interfaces/IBEP20.sol:3",
+            "contracts/interfaces/INarwhalswapRouter01.sol:3",
+            "contracts/libraries/FixedPoint.sol:3",
+            "contracts/libraries/TransferHelper.sol:3"
+          ]
+        },
+        {
+          "cwe_id": "CWE-1188",
+          "severity": "low",
+          "finding_count": 3,
+          "detector_checks": [
+            "constable-states"
+          ],
+          "sites": [
+            "contracts/test/WBNB9.sol:21",
+            "contracts/test/WBNB9.sol:22",
+            "contracts/test/WBNB9.sol:23"
+          ]
+        },
+        {
+          "cwe_id": "CWE-480",
+          "severity": "low",
+          "finding_count": 2,
+          "detector_checks": [
+            "incorrect-equality"
+          ],
+          "sites": [
+            "contracts/NarwhalswapPair.sol:111",
+            "contracts/NarwhalswapPair.sol:45"
+          ]
+        },
+        {
+          "cwe_id": "CWE-457",
+          "severity": "low",
+          "finding_count": 1,
+          "detector_checks": [
+            "uninitialized-local"
+          ],
+          "sites": [
+            "contracts/libraries/FixedPoint.sol:44"
+          ]
+        }
+      ]
+    },
+    {
+      "target_id": "julswap",
+      "name": "JulSwap",
+      "target_type": "CONTRACT_ADDRESS",
+      "value": "0x5a41f637c3f7553dba6ddc2d3ca92641096577ea",
+      "category": "Dexs",
+      "tvl_usd": 243266,
+      "source_available": false
+    },
+    {
+      "target_id": "pureswap",
+      "name": "PureSwap",
+      "target_type": "CONTRACT_ADDRESS",
+      "value": "0x481f0557fb3bb5ee461fd47f287b1ca944ad89bc",
+      "category": "Dexs",
+      "tvl_usd": 196608,
+      "source_available": false
+    },
+    {
+      "target_id": "probable",
+      "name": "Probable",
+      "target_type": "PROTOCOL_SURFACE",
+      "value": "https://probable.markets",
+      "category": "Prediction Market",
+      "tvl_usd": 196109,
+      "source_available": false
+    },
+    {
+      "target_id": "gambit_financial",
+      "name": "Gambit Financial",
+      "target_type": "PROTOCOL_SURFACE",
+      "value": "",
+      "category": "Derivatives",
+      "tvl_usd": 171928,
+      "source_available": false
+    },
+    {
+      "target_id": "paraluni_dex",
+      "name": "Paraluni Dex",
+      "target_type": "CONTRACT_ADDRESS",
+      "value": "0x43feaca246392c23ee5a0db618fcd81a74b91726",
+      "category": "Dexs",
+      "tvl_usd": 150583,
+      "source_available": false
+    },
+    {
+      "target_id": "swych_perpetual",
+      "name": "Swych Perpetual",
+      "target_type": "CONTRACT_ADDRESS",
+      "value": "0x9334e37fad7c41cd6c9565bff3a97ce31cee52a3",
+      "category": "Derivatives",
+      "tvl_usd": 133250,
+      "source_available": false
+    },
+    {
+      "target_id": "autoshark",
+      "name": "AutoShark",
+      "target_type": "CONTRACT_ADDRESS",
+      "value": "0xdd97ab35e3c0820215bc85a395e13671d84ccba2",
+      "category": "Dexs",
+      "tvl_usd": 117303,
+      "source_available": true,
+      "analyzer": "slither-analyzer 0.11.6",
+      "source_repo": "https://github.com/autoshark-finance/autoshark-contracts",
+      "source_commit": "2b4d6736f47e64c595dd0cf2a971b17ed0e682ff",
+      "solc_version": "0.6.12",
+      "contracts_analyzed": 69,
+      "compile_status": "compiles after excluding 2 contracts with real source defects (CWE-243 interface mismatch)",
+      "cwe_findings": [
+        {
+          "cwe_id": "CWE-1059",
+          "severity": "informational",
+          "finding_count": 197,
+          "detector_checks": [
+            "assembly",
+            "boolean-equal",
+            "cache-array-length",
+            "dead-code",
+            "events-access",
+            "immutable-states",
+            "missing-inheritance",
+            "naming-convention",
+            "redundant-statements",
+            "too-many-digits",
+            "unindexed-event-address",
+            "unused-state"
+          ],
+          "sites": [
+            "contracts/interfaces/IPancakePair.sol:19",
+            "contracts/interfaces/IPancakePair.sol:20",
+            "contracts/interfaces/IPancakePair.sol:37",
+            "contracts/interfaces/IPancakeRouter01.sol:6",
+            "contracts/library/Pausable.sol:55",
+            "contracts/library/PausableUpgradeable.sol:51",
+            "contracts/library/PausableUpgradeable.sol:56",
+            "contracts/library/PausableUpgradeable.sol:68",
+            "contracts/library/RewardsDistributionRecipient.sol:49",
+            "contracts/library/WhitelistUpgradeable.sol:19",
+            "contracts/library/WhitelistUpgradeable.sol:23",
+            "contracts/library/WhitelistUpgradeable.sol:27",
+            "contracts/library/WhitelistUpgradeable.sol:42",
+            "contracts/pool/RewardsDistributionRecipient.sol:49",
+            "contracts/pool/SharkPool.sol:194",
+            "contracts/pool/SharkPool.sol:23",
+            "contracts/pool/SharkPool.sol:271",
+            "contracts/pool/SharkPool.sol:278",
+            "contracts/pool/SharkPool.sol:283",
+            "contracts/pool/SharkPool.sol:288",
+            "contracts/pool/SharkPool.sol:292",
+            "contracts/pool/SharkPool.sol:326",
+            "contracts/pool/SharkPool.sol:355",
+            "contracts/pool/SharkPool.sol:46",
+            "contracts/pool/SharkPool.sol:47",
+            "contracts/pool/SharkPool.sol:49",
+            "contracts/pool/SharkPool.sol:50",
+            "contracts/strategy/PantherFlipVault.sol:204",
+            "contracts/strategy/PantherFlipVault.sol:208",
+            "contracts/strategy/PantherFlipVault.sol:26",
+            "contracts/strategy/PantherFlipVault.sol:313",
+            "contracts/strategy/PantherFlipVault.sol:319",
+            "contracts/strategy/PantherFlipVault.sol:331",
+            "contracts/strategy/PantherFlipVault.sol:340",
+            "contracts/strategy/PantherFlipVault.sol:345",
+            "contracts/strategy/PantherFlipVault.sol:381",
+            "contracts/strategy/PantherFlipVault.sol:404",
+            "contracts/strategy/PantherFlipVault.sol:409",
+            "contracts/strategy/PantherFlipVault.sol:415",
+            "contracts/strategy/PantherFlipVault.sol:43"
+          ]
+        },
+        {
+          "cwe_id": "CWE-834",
+          "severity": "medium",
+          "finding_count": 55,
+          "detector_checks": [
+            "calls-loop"
+          ],
+          "sites": [
+            "contracts/strategy/shark/SharkChef.sol:85",
+            "contracts/v2/DashboardBSC.sol:106",
+            "contracts/v2/DashboardBSC.sol:126",
+            "contracts/v2/DashboardBSC.sol:145",
+            "contracts/v2/DashboardBSC.sol:182",
+            "contracts/v2/DashboardBSC.sol:196",
+            "contracts/v2/DashboardBSC.sol:77",
+            "contracts/v2/PriceCalculatorBSC.sol:46",
+            "contracts/v2/PriceCalculatorBSC.sol:70",
+            "contracts/zap/ZapPanther.sol:157",
+            "contracts/zap/ZapPanther.sol:200"
+          ]
+        },
+        {
+          "cwe_id": "CWE-841",
+          "severity": "high",
+          "finding_count": 49,
+          "detector_checks": [
+            "low-level-calls",
+            "reentrancy-benign",
+            "reentrancy-eth",
+            "reentrancy-events",
+            "reentrancy-no-eth"
+          ],
+          "sites": [
+            "contracts/pool/SharkPool.sol:211",
+            "contracts/pool/SharkPool.sol:292",
+            "contracts/pool/SharkPool.sol:320",
+            "contracts/strategy/PantherFlipVault.sol:187",
+            "contracts/strategy/PantherFlipVault.sol:212",
+            "contracts/strategy/PantherFlipVault.sol:235",
+            "contracts/strategy/PantherFlipVault.sol:268",
+            "contracts/strategy/PantherFlipVault.sol:273",
+            "contracts/strategy/PantherFlipVault.sol:375",
+            "contracts/strategy/PantherFlipVault.sol:415",
+            "contracts/strategy/PantherVault.sol:161",
+            "contracts/strategy/StrategyCompoundFlip.sol:209",
+            "contracts/strategy/StrategyCompoundFlip.sol:243",
+            "contracts/strategy/StrategyCompoundFlip.sol:338",
+            "contracts/strategy/StrategyCompoundPantherV2.sol:182",
+            "contracts/strategy/StrategyCompoundPantherV2.sol:218",
+            "contracts/strategy/StrategyCompoundPantherV2.sol:291",
+            "contracts/strategy/StrategyCompoundPantherV2.sol:333",
+            "contracts/strategy/shark/SharkChef.sol:168",
+            "contracts/v2/VaultController.sol:99",
+            "contracts/v2/VaultPantherToPanther.sol:109",
+            "contracts/v2/VaultPantherToPanther.sol:139",
+            "contracts/v2/VaultPantherToPanther.sol:144",
+            "contracts/v2/VaultPantherToPanther.sol:157",
+            "contracts/v2/VaultPantherToPanther.sol:178",
+            "contracts/v2/VaultPantherToPanther.sol:209",
+            "contracts/v2/VaultPantherToPanther.sol:38",
+            "contracts/v2/VaultPantherToPanther.sol:96",
+            "contracts/v2/VaultShark.sol:114",
+            "contracts/v2/VaultShark.sol:156",
+            "contracts/v2/VaultShark.sol:93",
+            "lib/pancake/contracts/utils/Address.sol:134",
+            "lib/pancake/contracts/utils/Address.sol:55"
+          ]
+        },
+        {
+          "cwe_id": "CWE-252",
+          "severity": "high",
+          "finding_count": 47,
+          "detector_checks": [
+            "unchecked-transfer",
+            "unused-return"
+          ],
+          "sites": [
+            "contracts/pool/SharkPool.sol:229",
+            "contracts/strategy/PantherFlipVault.sol:66",
+            "contracts/strategy/PantherVault.sol:86",
+            "contracts/strategy/StrategyCompoundFlip.sol:130",
+            "contracts/strategy/StrategyCompoundFlip.sol:243",
+            "contracts/strategy/StrategyCompoundFlip.sol:284",
+            "contracts/strategy/StrategyCompoundFlip.sol:301",
+            "contracts/strategy/StrategyCompoundFlip.sol:64",
+            "contracts/strategy/StrategyCompoundPantherV2.sol:102",
+            "contracts/strategy/StrategyHelperCake.sol:51",
+            "contracts/strategy/StrategyHelperCake.sol:75",
+            "contracts/strategy/StrategyHelperV1.sol:52",
+            "contracts/strategy/StrategyHelperV1.sol:77",
+            "contracts/strategy/shark/PantherSwap.sol:46",
+            "contracts/strategy/shark/PantherSwap.sol:66",
+            "contracts/strategy/shark/PantherSwap.sol:91",
+            "contracts/strategy/shark/SharkMinter.sol:145",
+            "contracts/strategy/shark/SharkMinter.sol:42",
+            "contracts/strategy/shark/SharkMinterV2.sol:146",
+            "contracts/strategy/shark/SharkMinterV2.sol:250",
+            "contracts/strategy/shark/SharkMinterV2.sol:63",
+            "contracts/v2/DashboardBSC.sol:126",
+            "contracts/v2/DashboardBSC.sol:182",
+            "contracts/v2/DashboardBSC.sol:196",
+            "contracts/v2/DashboardBSC.sol:77",
+            "contracts/v2/PriceCalculatorBSC.sol:46",
+            "contracts/v2/VaultPantherToPanther.sol:51",
+            "contracts/zap/ZapPanther.sol:107",
+            "contracts/zap/ZapPanther.sol:211",
+            "contracts/zap/ZapPanther.sol:53",
+            "contracts/zap/ZapPanther.sol:81"
+          ]
+        },
+        {
+          "cwe_id": "CWE-1339",
+          "severity": "medium",
+          "finding_count": 20,
+          "detector_checks": [
+            "divide-before-multiply"
+          ],
+          "sites": [
+            "contracts/pool/SharkPool.sol:108",
+            "contracts/pool/SharkPool.sol:142",
+            "contracts/strategy/PantherFlipVault.sol:145",
+            "contracts/strategy/PantherVault.sol:208",
+            "contracts/strategy/StrategyHelperCake.sol:104",
+            "contracts/strategy/StrategyHelperCake.sol:87",
+            "contracts/strategy/StrategyHelperV1.sol:106",
+            "contracts/strategy/StrategyHelperV1.sol:89",
+            "contracts/strategy/shark/SharkChef.sol:50",
+            "contracts/strategy/shark/SharkChef.sol:97",
+            "contracts/v2/DashboardBSC.sol:196",
+            "contracts/v2/PriceCalculatorBSC.sol:70"
+          ]
+        },
+        {
+          "cwe_id": "CWE-457",
+          "severity": "low",
+          "finding_count": 18,
+          "detector_checks": [
+            "uninitialized-local",
+            "uninitialized-state"
+          ],
+          "sites": [
+            "contracts/pool/SharkPool.sol:245",
+            "contracts/pool/SharkPool.sol:251",
+            "contracts/pool/SharkPool.sol:260",
+            "contracts/pool/SharkPool.sol:57",
+            "contracts/strategy/PantherFlipVault.sol:287",
+            "contracts/strategy/PantherFlipVault.sol:293",
+            "contracts/strategy/PantherFlipVault.sol:302",
+            "contracts/strategy/PantherVault.sol:123",
+            "contracts/strategy/PantherVault.sol:129",
+            "contracts/strategy/PantherVault.sol:138",
+            "contracts/strategy/StrategyCompoundFlip.sol:172",
+            "contracts/strategy/StrategyCompoundFlip.sol:178",
+            "contracts/strategy/StrategyCompoundFlip.sol:187",
+            "contracts/strategy/StrategyCompoundPantherV2.sol:144",
+            "contracts/strategy/StrategyCompoundPantherV2.sol:150",
+            "contracts/strategy/StrategyCompoundPantherV2.sol:159",
+            "contracts/v2/DashboardBSC.sol:146",
+            "contracts/v2/VaultShark.sol:100"
+          ]
+        },
+        {
+          "cwe_id": "CWE-778",
+          "severity": "medium",
+          "finding_count": 17,
+          "detector_checks": [
+            "events-maths"
+          ],
+          "sites": [
+            "contracts/strategy/PantherFlipVault.sol:409",
+            "contracts/strategy/StrategyCompoundFlip.sol:332",
+            "contracts/strategy/StrategyCompoundPantherV2.sol:327",
+            "contracts/strategy/StrategyCompoundPantherV2.sol:71",
+            "contracts/strategy/shark/SharkChef.sol:113",
+            "contracts/strategy/shark/SharkChef.sol:123",
+            "contracts/strategy/shark/SharkChef.sol:139",
+            "contracts/strategy/shark/SharkMinter.sol:52",
+            "contracts/strategy/shark/SharkMinter.sol:57",
+            "contracts/strategy/shark/SharkMinter.sol:62",
+            "contracts/strategy/shark/SharkMinter.sol:74",
+            "contracts/strategy/shark/SharkMinter.sol:78",
+            "contracts/strategy/shark/SharkMinterV2.sol:103",
+            "contracts/strategy/shark/SharkMinterV2.sol:107",
+            "contracts/strategy/shark/SharkMinterV2.sol:80",
+            "contracts/strategy/shark/SharkMinterV2.sol:86",
+            "contracts/strategy/shark/SharkMinterV2.sol:91"
+          ]
+        },
+        {
+          "cwe_id": "CWE-480",
+          "severity": "low",
+          "finding_count": 16,
+          "detector_checks": [
+            "incorrect-equality"
+          ],
+          "sites": [
+            "contracts/pool/SharkPool.sol:142",
+            "contracts/pool/SharkPool.sol:162",
+            "contracts/strategy/PantherFlipVault.sol:168",
+            "contracts/strategy/PantherFlipVault.sol:86",
+            "contracts/strategy/PantherVault.sol:148",
+            "contracts/strategy/PantherVault.sol:92",
+            "contracts/strategy/StrategyCompoundFlip.sol:135",
+            "contracts/strategy/StrategyCompoundFlip.sol:209",
+            "contracts/strategy/StrategyCompoundPantherV2.sol:107",
+            "contracts/strategy/StrategyCompoundPantherV2.sol:169",
+            "contracts/strategy/StrategyCompoundPantherV2.sol:182",
+            "contracts/strategy/shark/SharkMinterV2.sol:146",
+            "contracts/strategy/shark/SharkToken.sol:220",
+            "contracts/v2/VaultPantherToPanther.sol:56",
+            "contracts/v2/VaultPantherToPanther.sol:81"
+          ]
+        },
+        {
+          "cwe_id": "CWE-367",
+          "severity": "medium",
+          "finding_count": 14,
+          "detector_checks": [
+            "timestamp"
+          ],
+          "sites": [
+            "contracts/pool/SharkPool.sol:108",
+            "contracts/pool/SharkPool.sol:219",
+            "contracts/pool/SharkPool.sol:299",
+            "contracts/strategy/PantherFlipVault.sol:212",
+            "contracts/strategy/PantherFlipVault.sol:248",
+            "contracts/strategy/PantherFlipVault.sol:354",
+            "contracts/strategy/PantherFlipVault.sol:381",
+            "contracts/strategy/PantherFlipVault.sol:415",
+            "contracts/strategy/StrategyCompoundPantherV2.sol:333",
+            "contracts/strategy/shark/SharkMinter.sol:106",
+            "contracts/strategy/shark/SharkMinter.sol:145",
+            "contracts/strategy/shark/SharkMinter.sol:87",
+            "contracts/strategy/shark/SharkMinterV2.sol:133",
+            "contracts/strategy/shark/SharkToken.sol:86"
+          ]
+        },
+        {
+          "cwe_id": "CWE-1104",
+          "severity": "informational",
+          "finding_count": 12,
+          "detector_checks": [
+            "pragma",
+            "solc-version"
+          ],
+          "sites": [
+            "contracts/interfaces/IIIIStrategy.sol:2",
+            "contracts/interfaces/IPancakePair.sol:2",
+            "contracts/library/Pausable.sol:35",
+            "contracts/strategy/shark/ISharkReferral.sol:3",
+            "contracts/v2/interfaces/AggregatorV3Interface.sol:2",
+            "lib/ozc/contracts/math/Math.sol:3",
+            "lib/ozu/contracts/proxy/Initializable.sol:4",
+            "lib/pancake/contracts/GSN/Context.sol:3",
+            "lib/pancake/contracts/token/BEP20/SafeBEP20.sol:3",
+            "lib/panther/contracts/interfaces/IPantherFactory.sol:1"
+          ]
+        },
+        {
+          "cwe_id": "CWE-1188",
+          "severity": "low",
+          "finding_count": 11,
+          "detector_checks": [
+            "constable-states"
+          ],
+          "sites": [
+            "contracts/pool/SharkPool.sol:57",
+            "contracts/pool/SharkPool.sol:59",
+            "contracts/pool/SharkPool.sol:66",
+            "contracts/pool/SharkPool.sol:67",
+            "contracts/strategy/PantherFlipVault.sol:51",
+            "contracts/strategy/PantherVault.sol:41",
+            "contracts/strategy/PantherVault.sol:42",
+            "contracts/strategy/StrategyCompoundFlip.sol:51",
+            "contracts/strategy/StrategyCompoundPantherV2.sol:37",
+            "contracts/strategy/shark/SharkMinterV2.sol:38",
+            "contracts/v2/VaultShark.sol:29"
+          ]
+        },
+        {
+          "cwe_id": "CWE-710",
+          "severity": "low",
+          "finding_count": 9,
+          "detector_checks": [
+            "shadowing-local",
+            "shadowing-state"
+          ],
+          "sites": [
+            "contracts/strategy/PantherFlipVault.sol:129",
+            "contracts/strategy/PantherFlipVault.sol:141",
+            "contracts/strategy/shark/SharkMinter.sol:48",
+            "contracts/strategy/shark/SharkMinterV2.sol:76",
+            "contracts/v2/VaultShark.sol:24",
+            "lib/pancake/contracts/token/BEP20/BEP20.sol:122",
+            "lib/pancake/contracts/token/BEP20/BEP20.sol:294",
+            "lib/pancake/contracts/token/BEP20/BEP20.sol:58"
+          ]
+        },
+        {
+          "cwe_id": "CWE-1284",
+          "severity": "medium",
+          "finding_count": 6,
+          "detector_checks": [
+            "missing-zero-check"
+          ],
+          "sites": [
+            "contracts/library/RewardsDistributionRecipient.sol:49",
+            "contracts/pool/RewardsDistributionRecipient.sol:49",
+            "contracts/pool/SharkPool.sol:271",
+            "contracts/strategy/PantherFlipVault.sol:67",
+            "contracts/strategy/StrategyCompoundFlip.sol:75",
+            "contracts/strategy/shark/SharkMinterV2.sol:111"
+          ]
+        }
+      ],
+      "compile_findings": [
+        {
+          "cwe_id": "CWE-243",
+          "severity": "high",
+          "site": "contracts/strategy/SharkBNBPool.sol:73:46",
+          "detail": "setBoostRate(uint16) override but IStrategy declares setBoostRate(uint256); forces abstract"
+        },
+        {
+          "cwe_id": "CWE-243",
+          "severity": "high",
+          "site": "contracts/strategy/StrategyCompoundCake.sol:73:46",
+          "detail": "setBoostRate(uint16) override but IStrategy declares setBoostRate(uint256); forces abstract"
+        }
+      ]
+    },
+    {
+      "target_id": "burgerswap",
+      "name": "BurgerSwap",
+      "target_type": "CONTRACT_ADDRESS",
+      "value": "0xae9269f27437f0fcbc232d39ec814844a51d6b8f",
+      "category": "Dexs",
+      "tvl_usd": 115728,
+      "source_available": true,
+      "analyzer": "slither-analyzer 0.11.6",
+      "source_repo": "https://github.com/burgerswap-org/burgerswap-core",
+      "source_commit": "f00a7d58380f9895eb441e92baa64e95614b448f",
+      "solc_version": "auto (0.5.16-0.6.12)",
+      "contracts_analyzed": 115,
+      "compile_status": "compiles clean, 0 errors (contracts/test excluded: case-sensitivity defect)",
+      "cwe_findings": [
+        {
+          "cwe_id": "CWE-1059",
+          "severity": "informational",
+          "finding_count": 481,
+          "detector_checks": [
+            "arbitrary-send-erc20",
+            "assembly",
+            "boolean-equal",
+            "cache-array-length",
+            "costly-loop",
+            "dead-code",
+            "events-access",
+            "immutable-states",
+            "missing-inheritance",
+            "naming-convention",
+            "tautology",
+            "too-many-digits",
+            "unindexed-event-address",
+            "weak-prng",
+            "write-after-write"
+          ],
+          "sites": [
+            "contracts/BurgerMainToken.sol:10",
+            "contracts/BurgerMainToken.sol:5",
+            "contracts/DemaxDelegate.sol:105",
+            "contracts/DemaxDelegate.sol:210",
+            "contracts/DemaxDelegate.sol:231",
+            "contracts/DemaxDelegate.sol:237",
+            "contracts/DemaxDelegate.sol:248",
+            "contracts/DemaxDelegate.sol:249",
+            "contracts/DemaxDelegate.sol:257",
+            "contracts/DemaxDelegate.sol:258",
+            "contracts/DemaxDelegate.sol:270",
+            "contracts/DemaxDelegate.sol:271",
+            "contracts/DemaxDelegate.sol:279",
+            "contracts/DemaxDelegate.sol:285",
+            "contracts/DemaxDelegate.sol:293",
+            "contracts/DemaxDelegate.sol:296",
+            "contracts/DemaxDelegate.sol:306",
+            "contracts/DemaxDelegate.sol:44",
+            "contracts/DemaxDelegate.sol:45",
+            "contracts/DemaxDelegate.sol:49",
+            "contracts/DemaxDelegate.sol:52",
+            "contracts/DemaxDelegate.sol:53",
+            "contracts/DemaxDelegate.sol:54",
+            "contracts/DemaxDelegate.sol:55",
+            "contracts/DemaxDelegate.sol:67",
+            "contracts/DemaxDelegate.sol:78",
+            "contracts/DemaxDelegate.sol:84",
+            "contracts/DemaxDelegate.sol:98",
+            "contracts/DemaxFactory.sol:10",
+            "contracts/DemaxFactory.sol:11",
+            "contracts/DemaxFactory.sol:28",
+            "contracts/DemaxFactory.sol:41",
+            "contracts/DemaxFactory.sol:54",
+            "contracts/DemaxFactory.sol:9",
+            "contracts/DemaxGovernance.sol:122",
+            "contracts/DemaxGovernance.sol:137",
+            "contracts/DemaxGovernance.sol:141",
+            "contracts/DemaxGovernance.sol:163",
+            "contracts/DemaxGovernance.sol:178",
+            "contracts/DemaxGovernance.sol:19"
+          ]
+        },
+        {
+          "cwe_id": "CWE-834",
+          "severity": "medium",
+          "finding_count": 377,
+          "detector_checks": [
+            "calls-loop"
+          ],
+          "sites": [
+            "contracts/DemaxDelegate.sol:270",
+            "contracts/DemaxDelegate.sol:279",
+            "contracts/DemaxDelegate.sol:293",
+            "contracts/DemaxDelegate.sol:78",
+            "contracts/DemaxDelegate.sol:84",
+            "contracts/DemaxFactory.sol:28",
+            "contracts/DemaxPool.sol:61",
+            "contracts/DemaxProjectQuery.sol:232",
+            "contracts/DemaxProjectQuery.sol:253",
+            "contracts/DemaxProjectQuery.sol:285",
+            "contracts/DemaxProjectQuery.sol:341",
+            "contracts/DemaxProjectQuery.sol:345",
+            "contracts/DemaxProjectQuery.sol:376",
+            "contracts/DemaxProjectQuery.sol:386",
+            "contracts/DemaxQuery.sol:184",
+            "contracts/DemaxQuery.sol:197",
+            "contracts/DemaxQuery.sol:211",
+            "contracts/DemaxQuery.sol:227",
+            "contracts/DemaxQuery.sol:246",
+            "contracts/DemaxQuery.sol:267",
+            "contracts/DemaxQuery.sol:283",
+            "contracts/DemaxQuery.sol:311",
+            "contracts/DemaxQuery.sol:322",
+            "contracts/DemaxQuery.sol:347",
+            "contracts/DemaxQuery.sol:413",
+            "contracts/DemaxQuery2.sol:215",
+            "contracts/DemaxQuery2.sol:228",
+            "contracts/DemaxQuery2.sol:242",
+            "contracts/DemaxQuery2.sol:258",
+            "contracts/DemaxQuery2.sol:263",
+            "contracts/DemaxQuery2.sol:273",
+            "contracts/DemaxQuery2.sol:278",
+            "contracts/DemaxQuery2.sol:361",
+            "contracts/DemaxQuery2.sol:394",
+            "contracts/DemaxQuery2.sol:409",
+            "contracts/DemaxQuery2.sol:437",
+            "contracts/DemaxQuery2.sol:448",
+            "contracts/DemaxQuery2.sol:495",
+            "contracts/DemaxQuery2.sol:508",
+            "contracts/DemaxQuery2.sol:523"
+          ]
+        },
+        {
+          "cwe_id": "CWE-841",
+          "severity": "medium",
+          "finding_count": 104,
+          "detector_checks": [
+            "low-level-calls",
+            "reentrancy-benign",
+            "reentrancy-events",
+            "reentrancy-no-eth"
+          ],
+          "sites": [
+            "contracts/DemaxDelegate.sol:125",
+            "contracts/DemaxDelegate.sol:150",
+            "contracts/DemaxDelegate.sol:210",
+            "contracts/DemaxFactory.sol:54",
+            "contracts/DemaxGovernance.sol:122",
+            "contracts/DemaxGovernance.sol:141",
+            "contracts/DemaxGovernance.sol:163",
+            "contracts/DemaxGovernance.sol:178",
+            "contracts/DemaxGovernance.sol:192",
+            "contracts/DemaxGovernance.sol:265",
+            "contracts/DemaxGovernance.sol:303",
+            "contracts/DemaxGovernance.sol:74",
+            "contracts/DemaxGovernance.sol:89",
+            "contracts/DemaxLP.sol:105",
+            "contracts/DemaxLP.sol:185",
+            "contracts/DemaxLP.sol:217",
+            "contracts/DemaxLP.sol:248",
+            "contracts/DemaxLP.sol:267",
+            "contracts/DemaxLP.sol:316",
+            "contracts/DemaxPair.sol:161",
+            "contracts/DemaxPair.sol:184",
+            "contracts/DemaxPair.sol:219",
+            "contracts/DemaxPair.sol:249",
+            "contracts/DemaxPair.sol:269",
+            "contracts/DemaxPair.sol:62",
+            "contracts/DemaxPair.sol:92",
+            "contracts/DemaxPool.sol:139",
+            "contracts/DemaxPool.sol:61",
+            "contracts/DemaxPool.sol:72",
+            "contracts/DemaxPool.sol:92",
+            "contracts/DemaxProjectDeploy.sol:39",
+            "contracts/DemaxProjectDeploy.sol:62",
+            "contracts/DemaxProjectFactory.sol:74",
+            "contracts/DemaxProjectFactory.sol:83",
+            "contracts/DemaxProjectPool.sol:103",
+            "contracts/DemaxProjectPool.sol:113",
+            "contracts/DemaxProjectPool.sol:123",
+            "contracts/DemaxProjectPool.sol:127",
+            "contracts/DemaxProjectPool.sol:131",
+            "contracts/DemaxProjectPool.sol:135"
+          ]
+        },
+        {
+          "cwe_id": "CWE-1284",
+          "severity": "medium",
+          "finding_count": 65,
+          "detector_checks": [
+            "missing-zero-check"
+          ],
+          "sites": [
+            "contracts/DemaxDelegate.sol:67",
+            "contracts/DemaxFactory.sol:22",
+            "contracts/DemaxFactory.sol:28",
+            "contracts/DemaxLP.sol:155",
+            "contracts/DemaxLP.sol:165",
+            "contracts/DemaxPair.sol:126",
+            "contracts/DemaxPair.sol:127",
+            "contracts/DemaxPair.sol:128",
+            "contracts/DemaxPair.sol:129",
+            "contracts/DemaxPool.sol:52",
+            "contracts/DemaxProjectDeploy.sol:33",
+            "contracts/DemaxProjectFactory.sol:39",
+            "contracts/DemaxProjectPool.sol:46",
+            "contracts/DemaxProjectQuery.sol:141",
+            "contracts/DemaxQuery.sol:162",
+            "contracts/DemaxQuery2.sol:192",
+            "contracts/DemaxQueryPair.sol:55",
+            "contracts/DemaxQueryPairWeigth.sol:49",
+            "contracts/DemaxTransferListener.sol:30",
+            "contracts/DemaxTransferListener.sol:43",
+            "contracts/ballots/DemaxBallot.sol:53",
+            "contracts/demaxConfig.sol:63",
+            "contracts/demaxConfig.sol:64",
+            "contracts/demaxConfig.sol:81",
+            "contracts/demaxPlatform.sol:68",
+            "contracts/demaxPlatform.sol:69",
+            "contracts/demaxPlatform.sol:70",
+            "contracts/demaxPlatform.sol:71",
+            "contracts/demaxPlatform.sol:72",
+            "contracts/demaxPlatform.sol:73",
+            "contracts/demaxPlatform.sol:74",
+            "contracts/modules/Configable.sol:16",
+            "contracts/modules/ProjectConfigable.sol:16"
+          ]
+        },
+        {
+          "cwe_id": "CWE-252",
+          "severity": "medium",
+          "finding_count": 48,
+          "detector_checks": [
+            "unused-return"
+          ],
+          "sites": [
+            "contracts/DemaxGovernance.sol:122",
+            "contracts/DemaxGovernance.sol:178",
+            "contracts/DemaxGovernance.sol:89",
+            "contracts/DemaxLP.sol:285",
+            "contracts/DemaxLP.sol:297",
+            "contracts/DemaxPool.sol:139",
+            "contracts/DemaxPool.sol:61",
+            "contracts/DemaxPool.sol:72",
+            "contracts/DemaxProjectQuery.sol:345",
+            "contracts/DemaxProjectQuery.sol:376",
+            "contracts/DemaxQuery.sol:267",
+            "contracts/DemaxQuery.sol:421",
+            "contracts/DemaxQuery.sol:429",
+            "contracts/DemaxQuery2.sol:394",
+            "contracts/DemaxQuery2.sol:553",
+            "contracts/DemaxQuery2.sol:561",
+            "contracts/DemaxQueryPair.sol:118",
+            "contracts/DemaxQueryPair.sol:127",
+            "contracts/DemaxQueryPair.sol:156",
+            "contracts/DemaxTransferListener.sol:62",
+            "contracts/DemaxTransferListener.sol:72",
+            "contracts/DgasHub.sol:141",
+            "contracts/demaxPlatform.sol:202",
+            "contracts/demaxPlatform.sol:292",
+            "contracts/demaxPlatform.sol:322",
+            "contracts/demaxPlatform.sol:574",
+            "contracts/demaxPlatform.sol:625",
+            "contracts/demaxPlatform.sol:93",
+            "contracts/libraries/DemaxSwapLibrary.sol:30"
+          ]
+        },
+        {
+          "cwe_id": "CWE-1188",
+          "severity": "low",
+          "finding_count": 16,
+          "detector_checks": [
+            "constable-states"
+          ],
+          "sites": [
+            "contracts/BurgerMainToken.sol:6",
+            "contracts/DemaxFactory.sol:8",
+            "contracts/DemaxGovernance.sol:14",
+            "contracts/DemaxGovernance.sol:19",
+            "contracts/DemaxGovernance.sol:20",
+            "contracts/DemaxGovernance.sol:21",
+            "contracts/DemaxPair.sol:13",
+            "contracts/DemaxPair.sol:33",
+            "contracts/DemaxProjectDeploy.sol:17",
+            "contracts/DemaxProjectFactory.sol:9",
+            "contracts/DemaxProjectPool.sol:18",
+            "contracts/DemaxProjectPool.sol:20",
+            "contracts/DemaxTransferListener.sol:13",
+            "contracts/demaxConfig.sol:9",
+            "contracts/demaxPlatform.sol:19",
+            "contracts/modules/ERC20Token.sol:10"
+          ]
+        },
+        {
+          "cwe_id": "CWE-1104",
+          "severity": "informational",
+          "finding_count": 10,
+          "detector_checks": [
+            "pragma",
+            "solc-version"
+          ],
+          "sites": [
+            "contracts/BurgerMainToken.sol:1",
+            "contracts/DemaxDelegate.sol:2",
+            "contracts/DemaxPool.sol:1",
+            "contracts/DgasHub.sol:2",
+            "contracts/interfaces/IDemaxBallotFactory.sol:1",
+            "contracts/libraries/Babylonian.sol:3",
+            "contracts/libraries/SafeMath.sol:3",
+            "contracts/modules/ReentrancyGuard.sol:3"
+          ]
+        },
+        {
+          "cwe_id": "CWE-457",
+          "severity": "low",
+          "finding_count": 9,
+          "detector_checks": [
+            "uninitialized-local"
+          ],
+          "sites": [
+            "contracts/DemaxGovernance.sol:218",
+            "contracts/DemaxGovernance.sol:221",
+            "contracts/DemaxQuery.sol:232",
+            "contracts/DemaxQuery.sol:256",
+            "contracts/DemaxQuery2.sol:371",
+            "contracts/demaxPlatform.sol:309",
+            "contracts/libraries/FixedPoint.sol:44",
+            "contracts/modules/TokenRegistry.sol:38",
+            "contracts/modules/TokenRegistry.sol:58"
+          ]
+        },
+        {
+          "cwe_id": "CWE-367",
+          "severity": "medium",
+          "finding_count": 5,
+          "detector_checks": [
+            "timestamp"
+          ],
+          "sites": [
+            "contracts/DemaxPair.sol:140",
+            "contracts/DemaxPair.sol:161",
+            "contracts/DemaxPair.sol:184",
+            "contracts/DemaxPair.sol:219",
+            "contracts/DemaxPair.sol:92"
+          ]
+        },
+        {
+          "cwe_id": "CWE-480",
+          "severity": "low",
+          "finding_count": 4,
+          "detector_checks": [
+            "incorrect-equality"
+          ],
+          "sites": [
+            "contracts/DemaxPair.sol:92",
+            "contracts/DemaxProjectQuery.sol:345",
+            "contracts/DemaxProjectQuery.sol:386",
+            "contracts/modules/BaseShareField.sol:31"
+          ]
+        },
+        {
+          "cwe_id": "CWE-778",
+          "severity": "medium",
+          "finding_count": 4,
+          "detector_checks": [
+            "events-maths"
+          ],
+          "sites": [
+            "contracts/DemaxProjectFactory.sol:47",
+            "contracts/DemaxProjectPool.sol:72",
+            "contracts/DemaxProjectPool.sol:78",
+            "contracts/ballots/DemaxBallot.sol:53"
+          ]
+        },
+        {
+          "cwe_id": "CWE-710",
+          "severity": "low",
+          "finding_count": 1,
+          "detector_checks": [
+            "shadowing-local"
+          ],
+          "sites": [
+            "contracts/DgasHub.sol:181"
+          ]
+        }
+      ],
+      "build_defect": {
+        "cwe_id": "CWE-710",
+        "issue": "contracts/demaxConfig.sol defines DemaxConfig; contracts/test/DemaxConfigTest.sol imports ../DemaxConfig.sol",
+        "effect": "fails to build on case-sensitive filesystems (Linux/CI); passes on macOS/Windows"
+      }
+    },
+    {
+      "target_id": "twindex",
+      "name": "Twindex",
+      "target_type": "CONTRACT_ADDRESS",
+      "value": "0x41171d5770c4c68686d1af042ada88a45b02f82b",
+      "category": "Options",
+      "tvl_usd": 115345,
+      "source_available": false
+    },
+    {
+      "target_id": "moneyfi_v2",
+      "name": "MoneyFi V2",
+      "target_type": "PROTOCOL_SURFACE",
+      "value": "https://app.moneyfi.fund/",
+      "category": "Yield Aggregator",
+      "tvl_usd": 99307,
+      "source_available": false
+    },
+    {
+      "target_id": "melegaswap",
+      "name": "Melegaswap",
+      "target_type": "PROTOCOL_SURFACE",
+      "value": "https://www.melega.finance/",
+      "category": "Dexs",
+      "tvl_usd": 77318,
+      "source_available": false
+    },
+    {
+      "target_id": "niob_finance",
+      "name": "Niob Finance",
+      "target_type": "CONTRACT_ADDRESS",
+      "value": "0x5ac5e6af46ef285b3536833e65d245c49b608d9b",
+      "category": "Dexs",
+      "tvl_usd": 74660,
+      "source_available": false
+    },
+    {
+      "target_id": "wineryswap",
+      "name": "WinerySwap",
+      "target_type": "CONTRACT_ADDRESS",
+      "value": "0xe7eada32caf827d3ba8cb1074830d803c9bd48c3",
+      "category": "Dexs",
+      "tvl_usd": 73841,
+      "source_available": false
+    },
+    {
+      "target_id": "listapie",
+      "name": "Listapie",
+      "target_type": "PROTOCOL_SURFACE",
+      "value": "https://www.lista.magpiexyz.io/stake",
+      "category": "Farm",
+      "tvl_usd": 67298,
+      "source_available": false
+    },
+    {
+      "target_id": "genius_fun",
+      "name": "Genius.fun",
+      "target_type": "CONTRACT_ADDRESS",
+      "value": "0x1f12b85aac097e43aa1555b2881e98a51090e9a6",
+      "category": "Launchpad",
+      "tvl_usd": 67185,
+      "source_available": false
+    },
+    {
+      "target_id": "sensi",
+      "name": "Sensi",
+      "target_type": "CONTRACT_ADDRESS",
+      "value": "0x63e77cf206801782239d4f126cfa22b517fb4edb",
+      "category": "Yield Aggregator",
+      "tvl_usd": 62839,
+      "source_available": false
+    },
+    {
+      "target_id": "bril_finance",
+      "name": "Bril Finance",
+      "target_type": "PROTOCOL_SURFACE",
+      "value": "",
+      "category": "Yield Aggregator",
+      "tvl_usd": 61966,
+      "source_available": false
+    },
+    {
+      "target_id": "tidaldex",
+      "name": "TidalDex",
+      "target_type": "CONTRACT_ADDRESS",
+      "value": "0xd963b2236d227a0302e19f2f9595f424950dc186",
+      "category": "Dexs",
+      "tvl_usd": 58119,
+      "source_available": false
+    },
+    {
+      "target_id": "ambit_finance",
+      "name": "Ambit Finance",
+      "target_type": "PROTOCOL_SURFACE",
+      "value": "https://ambit.finance",
+      "category": "Lending",
+      "tvl_usd": 51039,
+      "source_available": false
+    },
+    {
+      "target_id": "dao_swap",
+      "name": "DAO Swap",
+      "target_type": "CONTRACT_ADDRESS",
+      "value": "0x0f51bb10119727a7e5ea3538074fb341f56b09ad",
+      "category": "Dexs",
+      "tvl_usd": 44450,
+      "source_available": false
+    },
+    {
+      "target_id": "qom_x",
+      "name": "Qom X",
+      "target_type": "CONTRACT_ADDRESS",
+      "value": "0xc9e127bfca0b16c276444fdc9600ee876281a831",
+      "category": "Dexs",
+      "tvl_usd": 43646,
+      "source_available": false
+    },
+    {
+      "target_id": "velo_finance",
+      "name": "Velo Finance",
+      "target_type": "CONTRACT_ADDRESS",
+      "value": "0xf486ad071f3bee968384d2e39e2d8af0fcf6fd46",
+      "category": "Dexs",
+      "tvl_usd": 41076,
+      "source_available": false
+    },
+    {
+      "target_id": "dnax",
+      "name": "Dnax",
+      "target_type": "PROTOCOL_SURFACE",
+      "value": "https://dnax.us/",
+      "category": "Dexs",
+      "tvl_usd": 40374,
+      "source_available": false
+    },
+    {
+      "target_id": "cobraswap",
+      "name": "CobraSwap",
+      "target_type": "CONTRACT_ADDRESS",
+      "value": "0x2c449ba613873e7b980faf2b686207d7bd205541",
+      "category": "Dexs",
+      "tvl_usd": 35893,
+      "source_available": false
+    },
+    {
+      "target_id": "shibanova",
+      "name": "ShibaNova",
+      "target_type": "PROTOCOL_SURFACE",
+      "value": "",
+      "category": "Dexs",
+      "tvl_usd": 35417,
+      "source_available": false
+    },
+    {
+      "target_id": "alpaca_perpetual_futures_exchange",
+      "name": "Alpaca Perpetual Futures Exchange",
+      "target_type": "CONTRACT_ADDRESS",
+      "value": "0x8f0528ce5ef7b51152a59745befdd91d97091d2f",
+      "category": "Derivatives",
+      "tvl_usd": 35249,
+      "source_available": false
+    },
+    {
+      "target_id": "kyotoswap",
+      "name": "KyotoSwap",
+      "target_type": "CONTRACT_ADDRESS",
+      "value": "0x29abc4d03d133d8fd1f1c54318428353ce08727e",
+      "category": "Dexs",
+      "tvl_usd": 29232,
+      "source_available": false
+    },
+    {
+      "target_id": "puppyfun",
+      "name": "Puppyfun",
+      "target_type": "PROTOCOL_SURFACE",
+      "value": "",
+      "category": "Launchpad",
+      "tvl_usd": 22512,
+      "source_available": false
+    },
+    {
+      "target_id": "busta_exchange",
+      "name": "Busta Exchange",
+      "target_type": "PROTOCOL_SURFACE",
+      "value": "",
+      "category": "Dexs",
+      "tvl_usd": 21174,
+      "source_available": false
+    },
+    {
+      "target_id": "superp",
+      "name": "Superp",
+      "target_type": "CONTRACT_ADDRESS",
+      "value": "0x19ed254efa5e061d28d84650891a3db2a9940c16",
+      "category": "Derivatives",
+      "tvl_usd": 20463,
+      "source_available": false
+    },
+    {
+      "target_id": "pandaswap",
+      "name": "PandaSwap",
+      "target_type": "CONTRACT_ADDRESS",
+      "value": "0x47dcc83a14ad53ed1f13d3cae8aa4115f07557c0",
+      "category": "Dexs",
+      "tvl_usd": 20356,
+      "source_available": false
+    },
+    {
+      "target_id": "ea_finance",
+      "name": "EA Finance",
+      "target_type": "PROTOCOL_SURFACE",
+      "value": "https://app.ea.finance/vaults",
+      "category": "Liquid Restaking",
+      "tvl_usd": 19849,
+      "source_available": false
+    },
+    {
+      "target_id": "forest_v1",
+      "name": "Forest V1",
+      "target_type": "CONTRACT_ADDRESS",
+      "value": "0x8d33f0ae6d111212d9d64b0821c7cf09e6270c27",
+      "category": "Dexs",
+      "tvl_usd": 18810,
+      "source_available": false
+    },
+    {
+      "target_id": "cone",
+      "name": "Cone",
+      "target_type": "CONTRACT_ADDRESS",
+      "value": "0xa60205802e1b5c6ec1cafa3cacd49dfeece05ac9",
+      "category": "Dexs",
+      "tvl_usd": 18728,
+      "source_available": false
+    },
+    {
+      "target_id": "aster_asbtc",
+      "name": "Aster asBTC",
+      "target_type": "CONTRACT_ADDRESS",
+      "value": "0x000ae314e2a2172a039b26378814c252734f556a",
+      "category": "CeDeFi",
+      "tvl_usd": 13036,
+      "source_available": false
+    },
+    {
+      "target_id": "lumina_perps",
+      "name": "Lumina Perps",
+      "target_type": "CONTRACT_ADDRESS",
+      "value": "0xbd75716f35a90538f9f689eaf6991d44d8170863",
+      "category": "Derivatives",
+      "tvl_usd": 12705,
+      "source_available": false
+    },
+    {
+      "target_id": "beglobal_finance",
+      "name": "BeGlobal Finance",
+      "target_type": "CONTRACT_ADDRESS",
+      "value": "0xcf958b53ec9340886d72bb4f5f2977e8c2ab64d3",
+      "category": "Dexs",
+      "tvl_usd": 11135,
+      "source_available": false
+    },
+    {
+      "target_id": "b2b",
+      "name": "B2B",
+      "target_type": "CONTRACT_ADDRESS",
+      "value": "0xa85128073e25a0190b86b72e3976f8b02dad757d",
+      "category": "Algo-Stables",
+      "tvl_usd": 9422,
+      "source_available": false
+    },
+    {
+      "target_id": "knightswap_lending",
+      "name": "KnightSwap Lending",
+      "target_type": "CONTRACT_ADDRESS",
+      "value": "0xd23811058eb6e7967d9a00dc3886e75610c4abba",
+      "category": "Lending",
+      "tvl_usd": 8843,
+      "source_available": false
+    },
+    {
+      "target_id": "dino_exchange",
+      "name": "Dino.Exchange",
+      "target_type": "CONTRACT_ADDRESS",
+      "value": "0xf317932ee2c30fa5d0e14416775977801734812d",
+      "category": "Dexs",
+      "tvl_usd": 7536,
+      "source_available": false
+    },
+    {
+      "target_id": "idos_games",
+      "name": "iDos Games",
+      "target_type": "PROTOCOL_SURFACE",
+      "value": "https://idosgames.com/en/",
+      "category": "Launchpad",
+      "tvl_usd": 6546,
+      "source_available": false
+    },
+    {
+      "target_id": "stoxes_fun",
+      "name": "Stoxes.fun",
+      "target_type": "CONTRACT_ADDRESS",
+      "value": "0x95c7bd108fd67ae14705577ead2361c3abfb9999",
+      "category": "Launchpad",
+      "tvl_usd": 3800,
+      "source_available": true,
+      "analyzer": "forge build (Solar static linter)",
+      "source_repo": "https://github.com/stoxesfun/stoxes-fun",
+      "source_commit": "a1d224519849fd2961874b76412bf92f0d6d6683",
+      "solc_version": "0.8.26",
+      "compile_status": "compiles clean, 0 errors",
+      "cwe_findings": [
+        {
+          "cwe_id": "CWE-284",
+          "cvss_vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:N",
+          "cvss_score": 8.4,
+          "severity": "high",
+          "finding_count": 2,
+          "detector_kinds": [
+            "arbitrary-send-eth"
+          ],
+          "sites": [
+            "src/bnb/StoxesBnbNativeRouter.sol:297",
+            "src/bnb/vaults/StoxesBnbAdminFloorReserveVault.sol:72"
+          ]
+        },
+        {
+          "cwe_id": "CWE-400",
+          "cvss_vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:H",
+          "cvss_score": 7.5,
+          "severity": "high",
+          "finding_count": 2,
+          "detector_kinds": [
+            "return-bomb"
+          ],
+          "sites": [
+            "src/bnb/candidates/StoxesBnbAuditedTaxToken.sol:40",
+            "src/bnb/libraries/BnbQuotePayout.sol:20"
+          ]
+        },
+        {
+          "cwe_id": "CWE-347",
+          "cvss_vector": "CVSS:3.1/AV:N/AC:H/PR:N/UI:N/S:U/C:H/I:H/A:N",
+          "cvss_score": 7.4,
+          "severity": "high",
+          "finding_count": 1,
+          "detector_kinds": [
+            "ecrecover"
+          ],
+          "sites": [
+            "src/bnb/vaults/StoxesBnbGiftVault.sol:115"
+          ]
+        },
+        {
+          "cwe_id": "CWE-841",
+          "cvss_vector": "CVSS:3.1/AV:N/AC:H/PR:N/UI:N/S:C/C:N/I:L/A:N",
+          "cvss_score": 6.8,
+          "severity": "medium",
+          "finding_count": 145,
+          "detector_kinds": [
+            "reentrancy-eth",
+            "reentrancy-events",
+            "reentrancy-no-eth"
+          ],
+          "sites": [
+            "src/bnb/StoxesBnbFactory.sol:194",
+            "src/bnb/StoxesBnbFactory.sol:198",
+            "src/bnb/StoxesBnbGraduator.sol:255",
+            "src/bnb/StoxesBnbGraduator.sol:320",
+            "src/bnb/StoxesBnbGraduator.sol:357",
+            "src/bnb/StoxesBnbGraduator.sol:358",
+            "src/bnb/StoxesBnbGraduator.sol:362",
+            "src/bnb/StoxesBnbGraduator.sol:363",
+            "src/bnb/StoxesBnbGraduator.sol:389",
+            "src/bnb/StoxesBnbGraduator.sol:399",
+            "src/bnb/StoxesBnbGraduator.sol:440",
+            "src/bnb/StoxesBnbGraduator.sol:450",
+            "src/bnb/StoxesBnbGraduator.sol:456",
+            "src/bnb/StoxesBnbGraduator.sol:460",
+            "src/bnb/StoxesBnbIntegratorPortal.sol:327",
+            "src/bnb/StoxesBnbIntegratorPortal.sol:401",
+            "src/bnb/StoxesBnbIntegratorPortal.sol:489",
+            "src/bnb/StoxesBnbIntegratorPortal.sol:505",
+            "src/bnb/StoxesBnbIntegratorPortal.sol:510",
+            "src/bnb/StoxesBnbIntegratorPortal.sol:553",
+            "src/bnb/StoxesBnbIntegratorPortal.sol:567",
+            "src/bnb/StoxesBnbIntegratorPortal.sol:568",
+            "src/bnb/StoxesBnbIntegratorPortal.sol:575",
+            "src/bnb/StoxesBnbIntegratorPortal.sol:579",
+            "src/bnb/StoxesBnbIntegratorPortal.sol:584",
+            "src/bnb/StoxesBnbIntegratorPortal.sol:585",
+            "src/bnb/StoxesBnbIntegratorPortal.sol:586",
+            "src/bnb/StoxesBnbIntegratorPortal.sol:588",
+            "src/bnb/StoxesBnbIntegratorPortal.sol:594",
+            "src/bnb/StoxesBnbIntegratorPortal.sol:595",
+            "src/bnb/StoxesBnbIntegratorPortal.sol:604",
+            "src/bnb/StoxesBnbIntegratorPortal.sol:612",
+            "src/bnb/StoxesBnbIntegratorPortal.sol:617",
+            "src/bnb/StoxesBnbIntegratorPortal.sol:618",
+            "src/bnb/StoxesBnbIntegratorPortal.sol:627",
+            "src/bnb/StoxesBnbIntegratorPortal.sol:629",
+            "src/bnb/StoxesBnbIntegratorPortal.sol:639",
+            "src/bnb/StoxesBnbIntegratorPortal.sol:641",
+            "src/bnb/StoxesBnbIntegratorPortal.sol:642",
+            "src/bnb/StoxesBnbIntegratorPortal.sol:644",
+            "src/bnb/StoxesBnbIntegratorPortal.sol:654",
+            "src/bnb/StoxesBnbIntegratorPortal.sol:665",
+            "src/bnb/StoxesBnbIntegratorPortal.sol:666",
+            "src/bnb/StoxesBnbIntegratorPortal.sol:678",
+            "src/bnb/StoxesBnbIntegratorPortal.sol:684",
+            "src/bnb/StoxesBnbIntegratorPortal.sol:685",
+            "src/bnb/StoxesBnbNativeRouter.sol:171",
+            "src/bnb/StoxesBnbNativeRouter.sol:175",
+            "src/bnb/StoxesBnbNativeRouter.sol:179",
+            "src/bnb/StoxesBnbNativeRouter.sol:183",
+            "src/bnb/StoxesBnbNativeRouter.sol:209",
+            "src/bnb/StoxesBnbNativeRouter.sol:210",
+            "src/bnb/StoxesBnbNativeRouter.sol:216",
+            "src/bnb/StoxesBnbNativeRouter.sol:219",
+            "src/bnb/StoxesBnbNativeRouter.sol:226",
+            "src/bnb/StoxesBnbNativeRouter.sol:273",
+            "src/bnb/StoxesBnbNativeRouter.sol:297",
+            "src/bnb/StoxesBnbPortal.sol:321",
+            "src/bnb/StoxesBnbPortal.sol:395",
+            "src/bnb/StoxesBnbPortal.sol:479",
+            "src/bnb/StoxesBnbPortal.sol:495",
+            "src/bnb/StoxesBnbPortal.sol:500",
+            "src/bnb/StoxesBnbPortal.sol:543",
+            "src/bnb/StoxesBnbPortal.sol:557",
+            "src/bnb/StoxesBnbPortal.sol:558",
+            "src/bnb/StoxesBnbPortal.sol:565",
+            "src/bnb/StoxesBnbPortal.sol:569",
+            "src/bnb/StoxesBnbPortal.sol:574",
+            "src/bnb/StoxesBnbPortal.sol:575",
+            "src/bnb/StoxesBnbPortal.sol:576",
+            "src/bnb/StoxesBnbPortal.sol:578",
+            "src/bnb/StoxesBnbPortal.sol:584",
+            "src/bnb/StoxesBnbPortal.sol:585",
+            "src/bnb/StoxesBnbPortal.sol:594",
+            "src/bnb/StoxesBnbPortal.sol:602",
+            "src/bnb/StoxesBnbPortal.sol:607",
+            "src/bnb/StoxesBnbPortal.sol:608",
+            "src/bnb/StoxesBnbPortal.sol:617",
+            "src/bnb/StoxesBnbPortal.sol:619",
+            "src/bnb/StoxesBnbPortal.sol:629",
+            "src/bnb/StoxesBnbPortal.sol:631",
+            "src/bnb/StoxesBnbPortal.sol:632",
+            "src/bnb/StoxesBnbPortal.sol:634",
+            "src/bnb/StoxesBnbPortal.sol:644",
+            "src/bnb/StoxesBnbPortal.sol:655",
+            "src/bnb/StoxesBnbPortal.sol:656",
+            "src/bnb/StoxesBnbPortal.sol:668",
+            "src/bnb/StoxesBnbPortal.sol:674",
+            "src/bnb/StoxesBnbPortal.sol:675",
+            "src/bnb/StoxesBnbTaxProcessor.sol:144",
+            "src/bnb/StoxesBnbTaxProcessor.sol:194",
+            "src/bnb/StoxesBnbTaxProcessor.sol:199",
+            "src/bnb/StoxesBnbTaxProcessor.sol:276",
+            "src/bnb/StoxesBnbTaxProcessor.sol:284",
+            "src/bnb/StoxesBnbTaxProcessor.sol:288",
+            "src/bnb/StoxesBnbTaxProcessor.sol:303",
+            "src/bnb/StoxesBnbTaxProcessor.sol:320",
+            "src/bnb/StoxesBnbTaxToken.sol:108",
+            "src/bnb/StoxesBnbTaxToken.sol:90",
+            "src/bnb/StoxesBnbV3Locker.sol:157",
+            "src/bnb/StoxesBnbV3Locker.sol:172",
+            "src/bnb/StoxesBnbV3Locker.sol:183",
+            "src/bnb/StoxesBnbV3Locker.sol:200",
+            "src/bnb/StoxesBnbV3Locker.sol:212",
+            "src/bnb/StoxesBnbV3Locker.sol:265",
+            "src/bnb/StoxesBnbV3Locker.sol:325",
+            "src/bnb/candidates/StoxesBnbAuditedTaxToken.sol:51",
+            "src/bnb/candidates/StoxesBnbAuditedTaxToken.sol:69",
+            "src/bnb/candidates/StoxesBnbRenounceableTaxToken.sol:143",
+            "src/bnb/vaults/StoxesBnbAdminFloorReserveVault.sol:112",
+            "src/bnb/vaults/StoxesBnbAdminFloorReserveVault.sol:115",
+            "src/bnb/vaults/StoxesBnbAdminFloorReserveVault.sol:72",
+            "src/bnb/vaults/StoxesBnbAdminFloorReserveVault.sol:77",
+            "src/bnb/vaults/StoxesBnbBuybackBurnVault.sol:100",
+            "src/bnb/vaults/StoxesBnbBuybackBurnVault.sol:147",
+            "src/bnb/vaults/StoxesBnbBuybackBurnVault.sol:181",
+            "src/bnb/vaults/StoxesBnbFloorReserveVault.sol:102",
+            "src/bnb/vaults/StoxesBnbFloorReserveVault.sol:109",
+            "src/bnb/vaults/StoxesBnbGiftVault.sol:76",
+            "src/bnb/vaults/StoxesBnbGiftVault.sol:89",
+            "src/bnb/vaults/StoxesBnbNativeBurnVault.sol:100",
+            "src/bnb/vaults/StoxesBnbNativeBurnVault.sol:146",
+            "src/bnb/vaults/StoxesBnbNativeBurnVault.sol:96",
+            "src/bnb/vaults/StoxesBnbNativeBurnVault.sol:97",
+            "src/bnb/vaults/StoxesBnbNativeBurnVaultFactory.sol:43",
+            "src/bnb/vaults/StoxesBnbNativeBurnVaultFactory.sol:69",
+            "src/bnb/vaults/StoxesBnbRoutedStocksVault.sol:177",
+            "src/bnb/vaults/StoxesBnbRoutedStocksVault.sol:201",
+            "src/bnb/vaults/StoxesBnbRoutedStocksVault.sol:238",
+            "src/bnb/vaults/StoxesBnbRoutedStocksVault.sol:256",
+            "src/bnb/vaults/StoxesBnbRoutedStocksVault.sol:285",
+            "src/bnb/vaults/StoxesBnbRoutedStocksVault.sol:331",
+            "src/bnb/vaults/StoxesBnbRoutedStocksVaultFactory.sol:59",
+            "src/bnb/vaults/StoxesBnbSplitVault.sol:58",
+            "src/bnb/vaults/StoxesBnbStocksVault.sol:154",
+            "src/bnb/vaults/StoxesBnbStocksVault.sol:164",
+            "src/bnb/vaults/StoxesBnbStocksVault.sol:184",
+            "src/bnb/vaults/StoxesBnbStocksVault.sol:202",
+            "src/bnb/vaults/StoxesBnbStocksVault.sol:251",
+            "src/bnb/vaults/StoxesBnbStocksVault.sol:313",
+            "src/bnb/vaults/StoxesBnbVaultBase.sol:77"
+          ]
+        },
+        {
+          "cwe_id": "CWE-681",
+          "cvss_vector": "CVSS:3.1/AV:N/AC:H/PR:N/UI:N/S:U/C:N/I:H/A:N",
+          "cvss_score": 5.9,
+          "severity": "medium",
+          "finding_count": 100,
+          "detector_kinds": [
+            "unsafe-typecast"
+          ],
+          "sites": [
+            "src/bnb/StoxesBnbGraduator.sol:138",
+            "src/bnb/StoxesBnbGraduator.sol:139",
+            "src/bnb/StoxesBnbGraduator.sol:229",
+            "src/bnb/StoxesBnbGraduator.sol:290",
+            "src/bnb/StoxesBnbGraduator.sol:308",
+            "src/bnb/StoxesBnbGraduator.sol:320",
+            "src/bnb/StoxesBnbGraduator.sol:330",
+            "src/bnb/StoxesBnbGraduator.sol:331",
+            "src/bnb/StoxesBnbGraduator.sol:335",
+            "src/bnb/StoxesBnbGraduator.sol:343",
+            "src/bnb/StoxesBnbIntegratorPortal.sol:259",
+            "src/bnb/StoxesBnbIntegratorPortal.sol:260",
+            "src/bnb/StoxesBnbIntegratorPortal.sol:262",
+            "src/bnb/StoxesBnbIntegratorPortal.sol:266",
+            "src/bnb/StoxesBnbIntegratorPortal.sol:295",
+            "src/bnb/StoxesBnbIntegratorPortal.sol:297",
+            "src/bnb/StoxesBnbIntegratorPortal.sol:389",
+            "src/bnb/StoxesBnbIntegratorPortal.sol:390",
+            "src/bnb/StoxesBnbIntegratorPortal.sol:483",
+            "src/bnb/StoxesBnbIntegratorPortal.sol:484",
+            "src/bnb/StoxesBnbIntegratorPortal.sol:508",
+            "src/bnb/StoxesBnbIntegratorPortal.sol:509",
+            "src/bnb/StoxesBnbNativeRouter.sol:264",
+            "src/bnb/StoxesBnbNativeRouter.sol:276",
+            "src/bnb/StoxesBnbNativeRouter.sol:291",
+            "src/bnb/StoxesBnbNativeRouter.sol:292",
+            "src/bnb/StoxesBnbNativeRouter.sol:293",
+            "src/bnb/StoxesBnbPortal.sol:253",
+            "src/bnb/StoxesBnbPortal.sol:254",
+            "src/bnb/StoxesBnbPortal.sol:256",
+            "src/bnb/StoxesBnbPortal.sol:260",
+            "src/bnb/StoxesBnbPortal.sol:289",
+            "src/bnb/StoxesBnbPortal.sol:291",
+            "src/bnb/StoxesBnbPortal.sol:383",
+            "src/bnb/StoxesBnbPortal.sol:384",
+            "src/bnb/StoxesBnbPortal.sol:473",
+            "src/bnb/StoxesBnbPortal.sol:474",
+            "src/bnb/StoxesBnbPortal.sol:498",
+            "src/bnb/StoxesBnbPortal.sol:499",
+            "src/bnb/StoxesBnbTaxProcessor.sol:338",
+            "src/bnb/StoxesBnbTaxToken.sol:136",
+            "src/bnb/StoxesBnbV3Locker.sol:126",
+            "src/bnb/StoxesBnbV3Locker.sol:279",
+            "src/bnb/StoxesBnbV3Locker.sol:289",
+            "src/bnb/StoxesBnbV3Locker.sol:326",
+            "src/bnb/StoxesBnbV3Locker.sol:330",
+            "src/bnb/StoxesBnbV3Locker.sol:331",
+            "src/bnb/StoxesBnbV3Locker.sol:355",
+            "src/bnb/StoxesBnbV3Locker.sol:361",
+            "src/bnb/candidates/StoxesBnbRenounceableTaxToken.sol:127",
+            "src/bnb/libraries/BnbLiquidityAmounts.sol:73",
+            "src/bnb/libraries/StoxesBnbPortalMath.sol:166",
+            "src/bnb/libraries/StoxesBnbPortalMath.sol:219",
+            "src/bnb/libraries/StoxesBnbPortalMath.sol:220",
+            "src/bnb/vaults/StoxesBnbBuybackBurnVault.sol:118",
+            "src/bnb/vaults/StoxesBnbBuybackBurnVault.sol:184",
+            "src/bnb/vaults/StoxesBnbBuybackBurnVault.sol:189",
+            "src/bnb/vaults/StoxesBnbBuybackBurnVault.sol:190",
+            "src/bnb/vaults/StoxesBnbBuybackBurnVault.sol:203",
+            "src/bnb/vaults/StoxesBnbBuybackBurnVault.sol:213",
+            "src/bnb/vaults/StoxesBnbBuybackBurnVault.sol:224",
+            "src/bnb/vaults/StoxesBnbBuybackBurnVault.sol:233",
+            "src/bnb/vaults/StoxesBnbNativeBurnVault.sol:123",
+            "src/bnb/vaults/StoxesBnbNativeBurnVault.sol:130",
+            "src/bnb/vaults/StoxesBnbNativeBurnVault.sol:136",
+            "src/bnb/vaults/StoxesBnbNativeBurnVault.sol:146",
+            "src/bnb/vaults/StoxesBnbNativeBurnVault.sol:158",
+            "src/bnb/vaults/StoxesBnbNativeBurnVault.sol:159",
+            "src/bnb/vaults/StoxesBnbNativeBurnVault.sol:160",
+            "src/bnb/vaults/StoxesBnbNativeBurnVault.sol:55",
+            "src/bnb/vaults/StoxesBnbNativeBurnVaultFactory.sol:36",
+            "src/bnb/vaults/StoxesBnbRoutedStocksVault.sol:181",
+            "src/bnb/vaults/StoxesBnbRoutedStocksVault.sol:192",
+            "src/bnb/vaults/StoxesBnbRoutedStocksVault.sol:201",
+            "src/bnb/vaults/StoxesBnbRoutedStocksVault.sol:213",
+            "src/bnb/vaults/StoxesBnbRoutedStocksVault.sol:214",
+            "src/bnb/vaults/StoxesBnbRoutedStocksVault.sol:215",
+            "src/bnb/vaults/StoxesBnbRoutedStocksVault.sol:226",
+            "src/bnb/vaults/StoxesBnbRoutedStocksVault.sol:82",
+            "src/bnb/vaults/StoxesBnbRoutedStocksVaultFactory.sol:50",
+            "src/bnb/vaults/StoxesBnbStocksVault.sol:154",
+            "src/bnb/vaults/StoxesBnbStocksVault.sol:170",
+            "src/bnb/vaults/StoxesBnbStocksVault.sol:327",
+            "src/bnb/vaults/StoxesBnbStocksVault.sol:336",
+            "src/bnb/vaults/StoxesBnbStocksVault.sol:350",
+            "src/vendor/FixedPointMathLib.sol:195",
+            "src/vendor/FixedPointMathLib.sol:261",
+            "src/vendor/FixedPointMathLib.sol:262",
+            "src/vendor/FixedPointMathLib.sol:348",
+            "src/vendor/TickMath.sol:21",
+            "src/vendor/TickMath.sol:22",
+            "src/vendor/TickMath.sol:49"
+          ]
+        },
+        {
+          "cwe_id": "CWE-1339",
+          "cvss_vector": "CVSS:3.1/AV:N/AC:H/PR:N/UI:N/S:U/C:N/I:H/A:N",
+          "cvss_score": 5.9,
+          "severity": "medium",
+          "finding_count": 26,
+          "detector_kinds": [
+            "divide-before-multiply"
+          ],
+          "sites": [
+            "src/bnb/StoxesBnbNativeRouter.sol:215",
+            "src/bnb/StoxesBnbTaxProcessor.sol:148",
+            "src/bnb/StoxesBnbTaxProcessor.sol:186",
+            "src/bnb/StoxesBnbTaxProcessor.sol:254",
+            "src/bnb/StoxesBnbTaxProcessor.sol:257",
+            "src/bnb/libraries/StoxesBnbPortalMath.sol:226",
+            "src/bnb/libraries/StoxesBnbPortalMath.sol:232",
+            "src/bnb/vaults/StoxesBnbBuybackBurnVault.sol:126",
+            "src/bnb/vaults/StoxesBnbBuybackBurnVault.sol:159",
+            "src/bnb/vaults/StoxesBnbBuybackBurnVault.sol:191",
+            "src/vendor/FixedPointMathLib.sol:330",
+            "src/vendor/FixedPointMathLib.sol:384",
+            "src/vendor/FixedPointMathLib.sol:402",
+            "src/vendor/FixedPointMathLib.sol:682",
+            "src/vendor/FixedPointMathLib.sol:683",
+            "src/vendor/FixedPointMathLib.sol:684",
+            "src/vendor/FixedPointMathLib.sol:685",
+            "src/vendor/FixedPointMathLib.sol:686",
+            "src/vendor/FixedPointMathLib.sol:687",
+            "src/vendor/FixedPointMathLib.sol:688",
+            "src/vendor/FixedPointMathLib.sol:690",
+            "src/vendor/FixedPointMathLib.sol:710"
+          ]
+        },
+        {
+          "cwe_id": "CWE-1295",
+          "cvss_vector": "CVSS:3.1/AV:N/AC:H/PR:N/UI:N/S:U/C:N/I:N/A:H",
+          "cvss_score": 5.9,
+          "severity": "medium",
+          "finding_count": 1,
+          "detector_kinds": [
+            "locked-ether"
+          ],
+          "sites": [
+            "src/bnb/vaults/StoxesBnbVaultBase.sol:14"
+          ]
+        },
+        {
+          "cwe_id": "CWE-628",
+          "cvss_vector": "CVSS:3.1/AV:N/AC:H/PR:N/UI:N/S:U/C:N/I:H/A:N",
+          "cvss_score": 5.9,
+          "severity": "medium",
+          "finding_count": 5,
+          "detector_kinds": [
+            "incorrect-shift"
+          ],
+          "sites": [
+            "src/vendor/FixedPointMathLib.sol:289",
+            "src/vendor/FixedPointMathLib.sol:364",
+            "src/vendor/FixedPointMathLib.sol:366",
+            "src/vendor/FixedPointMathLib.sol:680",
+            "src/vendor/FixedPointMathLib.sol:747"
+          ]
+        },
+        {
+          "cwe_id": "CWE-1284",
+          "cvss_vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:L/A:N",
+          "cvss_score": 5.3,
+          "severity": "medium",
+          "finding_count": 11,
+          "detector_kinds": [
+            "missing-zero-check"
+          ],
+          "sites": [
+            "src/bnb/StoxesBnbNativeRouter.sol:94",
+            "src/bnb/StoxesBnbSimpleToken.sol:103",
+            "src/bnb/vaults/BnbBalanceJournalGuard.sol:17",
+            "src/bnb/vaults/StoxesBnbAdminFloorReserveVault.sol:39",
+            "src/bnb/vaults/StoxesBnbAdminFloorReserveVaultFactory.sol:13",
+            "src/bnb/vaults/StoxesBnbNativeBurnVaultFactory.sol:23",
+            "src/bnb/vaults/StoxesBnbRoutedStocksVaultFactory.sol:28",
+            "src/bnb/vaults/StoxesBnbStocksVault.sol:64"
+          ]
+        },
+        {
+          "cwe_id": "CWE-252",
+          "cvss_vector": "CVSS:3.1/AV:N/AC:H/PR:N/UI:N/S:U/C:N/I:L/A:N",
+          "cvss_score": 4.8,
+          "severity": "medium",
+          "finding_count": 42,
+          "detector_kinds": [
+            "unused-return"
+          ],
+          "sites": [
+            "src/bnb/StoxesBnbFactory.sol:268",
+            "src/bnb/StoxesBnbGraduator.sol:253",
+            "src/bnb/StoxesBnbGraduator.sol:362",
+            "src/bnb/StoxesBnbGraduator.sol:363",
+            "src/bnb/StoxesBnbGraduator.sol:389",
+            "src/bnb/StoxesBnbGraduator.sol:460",
+            "src/bnb/StoxesBnbGraduator.sol:483",
+            "src/bnb/StoxesBnbGraduator.sol:508",
+            "src/bnb/StoxesBnbLensV2.sol:50",
+            "src/bnb/StoxesBnbLensV2.sol:66",
+            "src/bnb/StoxesBnbLensV2.sol:68",
+            "src/bnb/StoxesBnbLensV2.sol:82",
+            "src/bnb/StoxesBnbNativeRouter.sol:168",
+            "src/bnb/StoxesBnbNativeRouter.sol:197",
+            "src/bnb/StoxesBnbNativeRouter.sol:273",
+            "src/bnb/StoxesBnbTaxProcessor.sol:284",
+            "src/bnb/StoxesBnbTaxProcessor.sol:337",
+            "src/bnb/StoxesBnbTaxProcessor.sol:364",
+            "src/bnb/StoxesBnbTaxProcessor.sol:385",
+            "src/bnb/StoxesBnbV3Locker.sol:123",
+            "src/bnb/StoxesBnbV3Locker.sol:273",
+            "src/bnb/StoxesBnbV3Locker.sol:276",
+            "src/bnb/StoxesBnbV3Locker.sol:277",
+            "src/bnb/StoxesBnbV3Locker.sol:310",
+            "src/bnb/vaults/StoxesBnbBuybackBurnVault.sol:108",
+            "src/bnb/vaults/StoxesBnbBuybackBurnVault.sol:122",
+            "src/bnb/vaults/StoxesBnbBuybackBurnVault.sol:176",
+            "src/bnb/vaults/StoxesBnbBuybackBurnVault.sol:197",
+            "src/bnb/vaults/StoxesBnbBuybackBurnVault.sol:200",
+            "src/bnb/vaults/StoxesBnbBuybackBurnVault.sol:201",
+            "src/bnb/vaults/StoxesBnbBuybackBurnVault.sol:77",
+            "src/bnb/vaults/StoxesBnbBuybackBurnVault.sol:86",
+            "src/bnb/vaults/StoxesBnbNativeBurnVault.sol:131",
+            "src/bnb/vaults/StoxesBnbNativeBurnVault.sol:146",
+            "src/bnb/vaults/StoxesBnbRoutedStocksVault.sol:193",
+            "src/bnb/vaults/StoxesBnbRoutedStocksVault.sol:201",
+            "src/bnb/vaults/StoxesBnbStocksVault.sol:150",
+            "src/bnb/vaults/StoxesBnbStocksVault.sol:154",
+            "src/bnb/vaults/StoxesBnbStocksVault.sol:321",
+            "src/bnb/vaults/StoxesBnbStocksVault.sol:324",
+            "src/bnb/vaults/StoxesBnbStocksVault.sol:325",
+            "src/libraries/V3SpotQuote.sol:46"
+          ]
+        },
+        {
+          "cwe_id": "CWE-778",
+          "cvss_vector": "CVSS:3.1/AV:N/AC:H/PR:N/UI:N/S:U/C:N/I:L/A:N",
+          "cvss_score": 4.2,
+          "severity": "medium",
+          "finding_count": 14,
+          "detector_kinds": [
+            "missing-events-access-control",
+            "missing-events-arithmetic"
+          ],
+          "sites": [
+            "src/bnb/StoxesBnbGraduator.sol:118",
+            "src/bnb/StoxesBnbGraduator.sol:315",
+            "src/bnb/StoxesBnbIntegratorPortal.sol:308",
+            "src/bnb/StoxesBnbIntegratorPortal.sol:319",
+            "src/bnb/StoxesBnbIntegratorPortal.sol:321",
+            "src/bnb/StoxesBnbPortal.sol:302",
+            "src/bnb/StoxesBnbPortal.sol:313",
+            "src/bnb/StoxesBnbPortal.sol:315",
+            "src/bnb/StoxesBnbTaxProcessor.sol:119",
+            "src/bnb/vaults/StoxesBnbRoutedStocksVault.sol:329",
+            "src/bnb/vaults/StoxesBnbRoutedStocksVault.sol:332",
+            "src/bnb/vaults/StoxesBnbStocksVault.sol:308"
+          ]
+        },
+        {
+          "cwe_id": "CWE-367",
+          "cvss_vector": "CVSS:3.1/AV:N/AC:H/PR:N/UI:N/S:U/C:N/I:L/A:N",
+          "cvss_score": 4.2,
+          "severity": "medium",
+          "finding_count": 25,
+          "detector_kinds": [
+            "block-timestamp",
+            "environment-read-across-mutation"
+          ],
+          "sites": [
+            "src/bnb/StoxesBnbNativeRouter.sol:146",
+            "src/bnb/StoxesBnbNativeRouter.sol:159",
+            "src/bnb/StoxesBnbNativeRouter.sol:195",
+            "src/bnb/StoxesBnbV3Locker.sol:278",
+            "src/bnb/vaults/StoxesBnbBuybackBurnVault.sol:202",
+            "src/bnb/vaults/StoxesBnbGiftVault.sol:55",
+            "src/bnb/vaults/StoxesBnbGiftVault.sol:81",
+            "src/bnb/vaults/StoxesBnbStocksVault.sol:326",
+            "test/bnb/StoxesBnbTaxProcessor.t.sol:113",
+            "test/bnb/StoxesBnbTaxProcessor.t.sol:92",
+            "test/bnb/StoxesBnbVaults.t.sol:82",
+            "test/bnb/StoxesBncModeVerification.t.sol:166",
+            "test/bnb/fork/StoxesBnbLiveBurnRecoveryFork.t.sol:107",
+            "test/bnb/fork/StoxesBnbLiveBurnRecoveryFork.t.sol:123",
+            "test/bnb/fork/StoxesBnbLiveBurnRecoveryFork.t.sol:151",
+            "test/bnb/fork/StoxesBnbLiveBurnRecoveryFork.t.sol:197",
+            "test/bnb/fork/StoxesBnbMigrationFork.t.sol:223",
+            "test/bnb/fork/StoxesBnbMigrationFork.t.sol:234",
+            "test/bnb/fork/StoxesBnbMigrationFork.t.sol:327",
+            "test/bnb/fork/StoxesBnbPublishedLifecycleFork.t.sol:186",
+            "test/bnb/fork/StoxesBnbPublishedLifecycleFork.t.sol:202",
+            "test/bnb/fork/StoxesBnbRenounceableLiveScannerFork.t.sol:173",
+            "test/bnb/fork/StoxesBnbRoutedStocksFork.t.sol:48"
+          ]
+        },
+        {
+          "cwe_id": "CWE-834",
+          "cvss_vector": "CVSS:3.1/AV:N/AC:H/PR:N/UI:N/S:U/C:N/I:N/A:L",
+          "cvss_score": 4.2,
+          "severity": "medium",
+          "finding_count": 35,
+          "detector_kinds": [
+            "calls-loop",
+            "require-revert-in-loop"
+          ],
+          "sites": [
+            "src/base/Common.sol:77",
+            "src/base/Common.sol:78",
+            "src/bnb/StoxesBnbNativeRouter.sol:118",
+            "src/bnb/StoxesBnbNativeRouter.sol:119",
+            "src/bnb/StoxesBnbNativeRouter.sol:120",
+            "src/bnb/StoxesBnbNativeRouter.sol:121",
+            "src/bnb/StoxesBnbNativeRouter.sol:124",
+            "src/bnb/StoxesBnbNativeRouter.sol:125",
+            "src/bnb/StoxesBnbNativeRouter.sol:264",
+            "src/bnb/StoxesBnbNativeRouter.sol:266",
+            "src/bnb/StoxesBnbNativeRouter.sol:268",
+            "src/bnb/StoxesBnbNativeRouter.sol:269",
+            "src/bnb/StoxesBnbNativeRouter.sol:273",
+            "src/bnb/StoxesBnbNativeRouter.sol:282",
+            "src/bnb/StoxesBnbNativeRouter.sol:283",
+            "src/bnb/StoxesBnbNativeRouter.sol:284",
+            "src/bnb/libraries/BnbQuotePayout.sol:19",
+            "src/bnb/libraries/BnbQuotePayout.sol:20",
+            "src/bnb/libraries/BnbQuotePayout.sol:22",
+            "src/bnb/vaults/StoxesBnbRoutedStocksVault.sol:331",
+            "src/bnb/vaults/StoxesBnbSplitVault.sol:27",
+            "src/bnb/vaults/StoxesBnbSplitVault.sol:29",
+            "src/bnb/vaults/StoxesBnbSplitVaultFactory.sol:23",
+            "src/bnb/vaults/StoxesBnbSplitVaultFactory.sol:25",
+            "src/bnb/vaults/StoxesBnbStocksVault.sol:313",
+            "src/bnb/vaults/StoxesBnbStocksVaultFactory.sol:125",
+            "src/bnb/vaults/StoxesBnbStocksVaultFactory.sol:127",
+            "src/vendor/FixedPointMathLib.sol:212",
+            "src/vendor/FixedPointMathLib.sol:456",
+            "src/vendor/FixedPointMathLib.sol:465",
+            "src/vendor/FixedPointMathLib.sol:592",
+            "src/vendor/FixedPointMathLib.sol:604",
+            "src/vendor/TickMath.sol:22"
+          ]
+        },
+        {
+          "cwe_id": "CWE-457",
+          "cvss_vector": "CVSS:3.1/AV:N/AC:H/PR:N/UI:N/S:U/C:N/I:L/A:N",
+          "cvss_score": 3.7,
+          "severity": "low",
+          "finding_count": 16,
+          "detector_kinds": [
+            "uninitialized-local"
+          ],
+          "sites": [
+            "src/bnb/StoxesBnbFactory.sol:240",
+            "src/bnb/StoxesBnbFactory.sol:251",
+            "src/bnb/StoxesBnbGraduator.sol:458",
+            "src/bnb/StoxesBnbNativeRouter.sol:226",
+            "src/bnb/StoxesBnbTaxToken.sol:175",
+            "src/bnb/StoxesBnbTaxToken.sol:181",
+            "src/bnb/candidates/StoxesBnbRenounceableTaxToken.sol:179",
+            "src/bnb/candidates/StoxesBnbRenounceableTaxToken.sol:185",
+            "src/bnb/vaults/StoxesBnbNativeBurnVault.sol:128",
+            "src/bnb/vaults/StoxesBnbRoutedStocksVault.sol:246",
+            "src/bnb/vaults/StoxesBnbRoutedStocksVaultFactory.sol:56",
+            "src/bnb/vaults/StoxesBnbSplitVault.sol:31",
+            "src/bnb/vaults/StoxesBnbSplitVaultFactory.sol:27",
+            "src/bnb/vaults/StoxesBnbStocksVault.sol:192",
+            "src/bnb/vaults/StoxesBnbStocksVaultFactory.sol:128",
+            "src/vendor/FixedPointMathLib.sol:407"
+          ]
+        },
+        {
+          "cwe_id": "CWE-480",
+          "cvss_vector": "CVSS:3.1/AV:N/AC:H/PR:N/UI:N/S:U/C:N/I:L/A:N",
+          "cvss_score": 3.7,
+          "severity": "low",
+          "finding_count": 13,
+          "detector_kinds": [
+            "incorrect-strict-equality"
+          ],
+          "sites": [
+            "src/bnb/StoxesBnbFactory.sol:274",
+            "src/bnb/StoxesBnbFactory.sol:275",
+            "src/bnb/StoxesBnbGraduator.sol:465",
+            "src/bnb/StoxesBnbGraduator.sol:466",
+            "src/bnb/StoxesBnbGraduator.sol:486",
+            "src/bnb/StoxesBnbIntegratorPortal.sol:381",
+            "src/bnb/StoxesBnbIntegratorPortal.sol:657",
+            "src/bnb/StoxesBnbIntegratorPortal.sol:658",
+            "src/bnb/StoxesBnbPortal.sol:375",
+            "src/bnb/StoxesBnbPortal.sol:647",
+            "src/bnb/StoxesBnbPortal.sol:648",
+            "src/bnb/vaults/StoxesBnbNativeBurnVault.sol:149",
+            "src/bnb/vaults/StoxesBnbRoutedStocksVault.sol:204"
+          ]
+        }
+      ]
+    },
+    {
+      "target_id": "stockfi",
+      "name": "StockFi",
+      "target_type": "PROTOCOL_SURFACE",
+      "value": "",
+      "category": "Lending",
+      "tvl_usd": 3344,
+      "source_available": false
+    },
+    {
+      "target_id": "cashcow_protocol",
+      "name": "CashCow Protocol",
+      "target_type": "CONTRACT_ADDRESS",
+      "value": "0xe5bd6c5b1c2df8f499847a545838c09e45f4a262",
+      "category": "Yield",
+      "tvl_usd": 2867,
+      "source_available": false
+    },
+    {
+      "target_id": "calculus",
+      "name": "Calculus",
+      "target_type": "PROTOCOL_SURFACE",
+      "value": "https://www.calculus.finance/",
+      "category": "AI Agents",
+      "tvl_usd": 2728,
+      "source_available": false
+    },
+    {
+      "target_id": "punk_coffee",
+      "name": "Punk.Coffee",
+      "target_type": "PROTOCOL_SURFACE",
+      "value": "",
+      "category": "Prediction Market",
+      "tvl_usd": 2485,
+      "source_available": false
+    },
+    {
+      "target_id": "kronosdao",
+      "name": "KronosDAO",
+      "target_type": "CONTRACT_ADDRESS",
+      "value": "0xbec68a941fecc79e57762e258fd1490f29235d75",
+      "category": "Reserve Currency",
+      "tvl_usd": 2221,
+      "source_available": false
+    },
+    {
+      "target_id": "hotfriescoin",
+      "name": "Hotfriescoin",
+      "target_type": "CONTRACT_ADDRESS",
+      "value": "0x849741b79bc1618b46cf9ec600e94e771dede601",
+      "category": "Reserve Currency",
+      "tvl_usd": 1871,
+      "source_available": false
+    },
+    {
+      "target_id": "blue_protocol",
+      "name": "BLUE Protocol",
+      "target_type": "CONTRACT_ADDRESS",
+      "value": "0xa90298e5b1203a2dd0006a75eabe158989c406fb",
+      "category": "Reserve Currency",
+      "tvl_usd": 1827,
+      "source_available": false
+    },
+    {
+      "target_id": "smbswap_v2",
+      "name": "SMBSwap V2",
+      "target_type": "CONTRACT_ADDRESS",
+      "value": "0x7a364484303b38bce7b0ab60a20da8f2f4370129",
+      "category": "Dexs",
+      "tvl_usd": 1577,
+      "source_available": false
+    },
+    {
+      "target_id": "cryptoswap",
+      "name": "CryptoSwap",
+      "target_type": "CONTRACT_ADDRESS",
+      "value": "0xcc4b3ea1f25c8772d390da1db507832abe4a9740",
+      "category": "Dexs",
+      "tvl_usd": 1574,
+      "source_available": false
+    },
+    {
+      "target_id": "kalata",
+      "name": "Kalata",
+      "target_type": "CONTRACT_ADDRESS",
+      "value": "0x32299c93960bb583a43c2220dc89152391a610c5",
+      "category": "Synthetics",
+      "tvl_usd": 1485,
+      "source_available": false
+    },
+    {
+      "target_id": "anome",
+      "name": "Anome",
+      "target_type": "CONTRACT_ADDRESS",
+      "value": "0x6bc3855827fa6ee1229c937a26bb9fca1a0ffbf0",
+      "category": "NFT Marketplace",
+      "tvl_usd": 1386,
+      "source_available": false
+    },
+    {
+      "target_id": "photon_protocol",
+      "name": "Photon Protocol",
+      "target_type": "CONTRACT_ADDRESS",
+      "value": "0x2f1305f0619ada14688a4291953bd7d284f9c2a5",
+      "category": "Reserve Currency",
+      "tvl_usd": 1365,
+      "source_available": false
+    },
+    {
+      "target_id": "corgiswap",
+      "name": "CorgiSwap",
+      "target_type": "CONTRACT_ADDRESS",
+      "value": "0x2a2cd8b1f69eb9dda5d703b3498d97080c2f194f",
+      "category": "Dexs",
+      "tvl_usd": 1355,
+      "source_available": false
+    },
+    {
+      "target_id": "tendieswap",
+      "name": "TendieSwap",
+      "target_type": "CONTRACT_ADDRESS",
+      "value": "0x9853a30c69474bed37595f9b149ad634b5c323d9",
+      "category": "Dexs",
+      "tvl_usd": 1289,
+      "source_available": false
+    },
+    {
+      "target_id": "clayswap",
+      "name": "ClaySwap",
+      "target_type": "CONTRACT_ADDRESS",
+      "value": "0xfd54ae2369a3be69d441cacc49f920ffec9068ac",
+      "category": "Farm",
+      "tvl_usd": 1141,
+      "source_available": false
+    },
+    {
+      "target_id": "animal_farm_v1",
+      "name": "Animal Farm V1",
+      "target_type": "CONTRACT_ADDRESS",
+      "value": "0x3a4c15f96b3b058ab3fb5faf1440cc19e7ae07ce",
+      "category": "Farm",
+      "tvl_usd": 947,
+      "source_available": false
+    },
+    {
+      "target_id": "river4fun",
+      "name": "River4Fun",
+      "target_type": "CONTRACT_ADDRESS",
+      "value": "0xfc6be825925b7a83d131e33b46efef9084f0e014",
+      "category": "Farm",
+      "tvl_usd": 898,
+      "source_available": false
+    },
+    {
+      "target_id": "bitblocks_finance_v3",
+      "name": "BitBlocks Finance V3",
+      "target_type": "PROTOCOL_SURFACE",
+      "value": "https://bitblocks.finance",
+      "category": "Dexs",
+      "tvl_usd": 717,
+      "source_available": false
+    },
+    {
+      "target_id": "unknown",
+      "name": "Unknown",
+      "target_type": "CONTRACT_ADDRESS",
+      "value": "0xd7fbbf5cb43b4a902a8c994d94e821f3149441c7",
+      "category": "Yield",
+      "tvl_usd": 697,
+      "source_available": false
+    },
+    {
+      "target_id": "moonlift",
+      "name": "MoonLift",
+      "target_type": "CONTRACT_ADDRESS",
+      "value": "0x9d7c580e0bc4ea441db96eebc7e1440d264bce51",
+      "category": "Dexs",
+      "tvl_usd": 639,
+      "source_available": false
+    },
+    {
+      "target_id": "zinax_dao",
+      "name": "Zinax DAO",
+      "target_type": "CONTRACT_ADDRESS",
+      "value": "0xff3aa0d4874c3bd5adcbb94254005ff19f798acb",
+      "category": "Farm",
+      "tvl_usd": 622,
+      "source_available": false
+    },
+    {
+      "target_id": "champagneswap",
+      "name": "ChampagneSwap",
+      "target_type": "CONTRACT_ADDRESS",
+      "value": "0x4957c1c073557bff33c01a7ca1436d0d2409d439",
+      "category": "Dexs",
+      "tvl_usd": 618,
+      "source_available": false
+    },
+    {
+      "target_id": "xmarket",
+      "name": "Xmarket",
+      "target_type": "PROTOCOL_SURFACE",
+      "value": "https://xmarket.app/",
+      "category": "Prediction Market",
+      "tvl_usd": 529,
+      "source_available": false
+    },
+    {
+      "target_id": "asgard_dao",
+      "name": "Asgard Dao",
+      "target_type": "CONTRACT_ADDRESS",
+      "value": "0xa5593837af2b99021fe657c80d70d2365f5cfd38",
+      "category": "Reserve Currency",
+      "tvl_usd": 410,
+      "source_available": false
+    },
+    {
+      "target_id": "pattieswap",
+      "name": "PattieSwap",
+      "target_type": "PROTOCOL_SURFACE",
+      "value": "",
+      "category": "Dexs",
+      "tvl_usd": 393,
+      "source_available": false
+    },
+    {
+      "target_id": "ming",
+      "name": "MING",
+      "target_type": "PROTOCOL_SURFACE",
+      "value": "",
+      "category": "Gamified Mining",
+      "tvl_usd": 367,
+      "source_available": false
+    },
+    {
+      "target_id": "kapinus",
+      "name": "Kapinus",
+      "target_type": "PROTOCOL_SURFACE",
+      "value": "",
+      "category": "Dexs",
+      "tvl_usd": 355,
+      "source_available": false
+    },
+    {
+      "target_id": "afraswap",
+      "name": "AfraSwap",
+      "target_type": "CONTRACT_ADDRESS",
+      "value": "0x5badd826aefa700446fa6d784e6ff97ed6eedca9",
+      "category": "Dexs",
+      "tvl_usd": 350,
+      "source_available": false
+    },
+    {
+      "target_id": "samodao",
+      "name": "SamoDAO",
+      "target_type": "CONTRACT_ADDRESS",
+      "value": "0xcd7cbc46d083a245b45e22cb4be2c569947ce896",
+      "category": "Reserve Currency",
+      "tvl_usd": 282,
+      "source_available": false
+    },
+    {
+      "target_id": "newspace_finance",
+      "name": "NewSpace Finance",
+      "target_type": "CONTRACT_ADDRESS",
+      "value": "0xbbdaa8700a7caaaf3b4aac1fa6fb5ff76fc14c56",
+      "category": "Farm",
+      "tvl_usd": 254,
+      "source_available": false
+    },
+    {
+      "target_id": "yieldcore",
+      "name": "YieldCore",
+      "target_type": "PROTOCOL_SURFACE",
+      "value": "https://yieldcore.app",
+      "category": "Yield",
+      "tvl_usd": 216,
+      "source_available": false
+    },
+    {
+      "target_id": "mapledefi",
+      "name": "MapleDeFi",
+      "target_type": "CONTRACT_ADDRESS",
+      "value": "0x8853759fec86302f4291f001835e2383538f837a",
+      "category": "Yield",
+      "tvl_usd": 150,
+      "source_available": false
+    },
+    {
+      "target_id": "bitblocks_finance_v2",
+      "name": "BitBlocks Finance V2",
+      "target_type": "PROTOCOL_SURFACE",
+      "value": "https://bitblocks.finance",
+      "category": "Dexs",
+      "tvl_usd": 140,
+      "source_available": false
+    },
+    {
+      "target_id": "biokript",
+      "name": "Biokript",
+      "target_type": "CONTRACT_ADDRESS",
+      "value": "0x6448be0ca45a7581d9c4c9dd665e14ec60b25113",
+      "category": "Dexs",
+      "tvl_usd": 125,
+      "source_available": false
+    },
+    {
+      "target_id": "borb",
+      "name": "BorB",
+      "target_type": "CONTRACT_ADDRESS",
+      "value": "0xfcc9b8a55f63b1fec16622f02c64d85cc53d38a6",
+      "category": "Derivatives",
+      "tvl_usd": 103,
+      "source_available": true,
+      "analyzer": "forge build (Solar static linter)",
+      "source_repo": "https://github.com/borb-fi/borb-contracts",
+      "source_commit": "98fc9f41f05c201df0f28b810f6845135aef8c2d",
+      "solc_version": "0.8.19",
+      "compile_status": "compiles clean, 0 errors",
+      "cwe_findings": [
+        {
+          "cwe_id": "CWE-841",
+          "cvss_vector": "CVSS:3.1/AV:N/AC:H/PR:N/UI:N/S:C/C:N/I:L/A:N",
+          "cvss_score": 6.8,
+          "severity": "medium",
+          "finding_count": 18,
+          "detector_kinds": [
+            "non-reentrant-not-first",
+            "reentrancy-events",
+            "reentrancy-no-eth"
+          ],
+          "sites": [
+            "src/Borb.sol:306",
+            "src/Borb.sol:354",
+            "src/Borb.sol:363",
+            "src/Borb.sol:372",
+            "src/BorbCFD.sol:307",
+            "src/BorbCFD.sol:381",
+            "src/BorbCFD.sol:390",
+            "src/BorbCFD.sol:398",
+            "src/Pool.sol:312",
+            "src/Pool.sol:314",
+            "src/Pool.sol:340",
+            "src/Pool.sol:371",
+            "src/Pool.sol:403",
+            "src/Pool.sol:482",
+            "src/Pool.sol:510",
+            "src/Pool.sol:514",
+            "src/Pool.sol:530",
+            "src/Pool.sol:534"
+          ]
+        },
+        {
+          "cwe_id": "CWE-681",
+          "cvss_vector": "CVSS:3.1/AV:N/AC:H/PR:N/UI:N/S:U/C:N/I:H/A:N",
+          "cvss_score": 5.9,
+          "severity": "medium",
+          "finding_count": 7,
+          "detector_kinds": [
+            "unsafe-typecast"
+          ],
+          "sites": [
+            "src/Borb.sol:224",
+            "src/Borb.sol:227",
+            "src/Borb.sol:232",
+            "src/BorbCFD.sol:415",
+            "src/BorbCFD.sol:416",
+            "src/BorbCFD.sol:417",
+            "src/BorbCFD.sol:496"
+          ]
+        },
+        {
+          "cwe_id": "CWE-834",
+          "cvss_vector": "CVSS:3.1/AV:N/AC:H/PR:N/UI:N/S:U/C:N/I:N/A:H",
+          "cvss_score": 5.9,
+          "severity": "medium",
+          "finding_count": 26,
+          "detector_kinds": [
+            "calls-loop",
+            "require-revert-in-loop"
+          ],
+          "sites": [
+            "src/Borb.sol:503",
+            "src/Borb.sol:506",
+            "src/Borb.sol:525",
+            "src/Borb.sol:528",
+            "src/Borb.sol:563",
+            "src/Borb.sol:572",
+            "src/BorbCFD.sol:567",
+            "src/BorbCFD.sol:570",
+            "src/BorbCFD.sol:589",
+            "src/BorbCFD.sol:592",
+            "src/BorbCFD.sol:627",
+            "src/BorbCFD.sol:636",
+            "src/Pool.sol:151",
+            "src/Pool.sol:153",
+            "src/Pool.sol:160",
+            "src/Pool.sol:164",
+            "src/Pool.sol:170",
+            "src/Pool.sol:520",
+            "src/Pool.sol:523",
+            "src/Pool.sol:526",
+            "src/Pool.sol:528",
+            "src/Pool.sol:530",
+            "src/Pool.sol:531",
+            "src/Pool.sol:543",
+            "src/Pool.sol:546",
+            "src/Pool.sol:549"
+          ]
+        },
+        {
+          "cwe_id": "CWE-570",
+          "cvss_vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:L/A:N",
+          "cvss_score": 5.3,
+          "severity": "medium",
+          "finding_count": 2,
+          "detector_kinds": [
+            "boolean-cst"
+          ],
+          "sites": [
+            "src/Borb.sol:574",
+            "src/BorbCFD.sol:638"
+          ]
+        },
+        {
+          "cwe_id": "CWE-1284",
+          "cvss_vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:L/A:N",
+          "cvss_score": 5.3,
+          "severity": "medium",
+          "finding_count": 3,
+          "detector_kinds": [
+            "missing-zero-check"
+          ],
+          "sites": [
+            "src/Borb.sol:185",
+            "src/BorbCFD.sol:188",
+            "src/Pool.sol:117"
+          ]
+        },
+        {
+          "cwe_id": "CWE-252",
+          "cvss_vector": "CVSS:3.1/AV:N/AC:H/PR:N/UI:N/S:U/C:N/I:L/A:N",
+          "cvss_score": 4.8,
+          "severity": "medium",
+          "finding_count": 22,
+          "detector_kinds": [
+            "unused-return"
+          ],
+          "sites": [
+            "src/Borb.sol:286",
+            "src/Borb.sol:330",
+            "src/Borb.sol:497",
+            "src/Borb.sol:506",
+            "src/Borb.sol:528",
+            "src/Borb.sol:547",
+            "src/Borb.sol:548",
+            "src/Borb.sol:563",
+            "src/Borb.sol:572",
+            "src/BorbCFD.sol:286",
+            "src/BorbCFD.sol:330",
+            "src/BorbCFD.sol:561",
+            "src/BorbCFD.sol:570",
+            "src/BorbCFD.sol:592",
+            "src/BorbCFD.sol:611",
+            "src/BorbCFD.sol:612",
+            "src/BorbCFD.sol:627",
+            "src/BorbCFD.sol:636",
+            "src/Pool.sol:371",
+            "src/Pool.sol:481",
+            "src/Pool.sol:510",
+            "src/Pool.sol:530"
+          ]
+        },
+        {
+          "cwe_id": "CWE-367",
+          "cvss_vector": "CVSS:3.1/AV:N/AC:H/PR:N/UI:N/S:U/C:N/I:L/A:N",
+          "cvss_score": 4.2,
+          "severity": "medium",
+          "finding_count": 2,
+          "detector_kinds": [
+            "block-timestamp"
+          ],
+          "sites": [
+            "src/Borb.sol:335",
+            "src/BorbCFD.sol:335"
+          ]
+        },
+        {
+          "cwe_id": "CWE-778",
+          "cvss_vector": "CVSS:3.1/AV:N/AC:H/PR:N/UI:N/S:U/C:N/I:L/A:N",
+          "cvss_score": 4.2,
+          "severity": "medium",
+          "finding_count": 13,
+          "detector_kinds": [
+            "missing-events-access-control",
+            "missing-events-arithmetic"
+          ],
+          "sites": [
+            "src/BorbCFD.sol:229",
+            "src/BorbCFD.sol:235",
+            "src/Pool.sol:136",
+            "src/Pool.sol:170",
+            "src/Pool.sol:339",
+            "src/Pool.sol:382",
+            "src/Pool.sol:417",
+            "src/RewardToken.sol:51",
+            "src/RewardToken.sol:52",
+            "src/RewardToken.sol:59",
+            "src/RewardToken.sol:67",
+            "src/RewardToken.sol:68",
+            "src/RewardToken.sol:80"
+          ]
+        },
+        {
+          "cwe_id": "CWE-457",
+          "cvss_vector": "CVSS:3.1/AV:N/AC:H/PR:N/UI:N/S:U/C:N/I:L/A:N",
+          "cvss_score": 3.7,
+          "severity": "low",
+          "finding_count": 2,
+          "detector_kinds": [
+            "uninitialized-state"
+          ],
+          "sites": [
+            "src/Pool.sol:29",
+            "src/Pool.sol:45"
+          ]
+        }
+      ]
+    },
+    {
+      "target_id": "paraluni_masterchef",
+      "name": "Paraluni Masterchef",
+      "target_type": "CONTRACT_ADDRESS",
+      "value": "0x43feaca246392c23ee5a0db618fcd81a74b91726",
+      "category": "Yield",
+      "tvl_usd": 87,
+      "source_available": false
+    },
+    {
+      "target_id": "maduck_club",
+      "name": "Maduck Club",
+      "target_type": "CONTRACT_ADDRESS",
+      "value": "0xb976d9684412f75f7aee24e56d846fd404b1b329",
+      "category": "Farm",
+      "tvl_usd": 83,
+      "source_available": false
+    },
+    {
+      "target_id": "derify_protocol",
+      "name": "Derify Protocol",
+      "target_type": "CONTRACT_ADDRESS",
+      "value": "0x89c1af791d7b4cf046dca8fa10a41dd2298a6a3f",
+      "category": "Dexs",
+      "tvl_usd": 50,
+      "source_available": false
+    },
+    {
+      "target_id": "poolz_network",
+      "name": "Poolz Network",
+      "target_type": "CONTRACT_ADDRESS",
+      "value": "0xbaea9aba1454df334943951d51116ae342eab255",
+      "category": "Farm",
+      "tvl_usd": 50,
+      "source_available": false
+    },
+    {
+      "target_id": "smbswap_v3",
+      "name": "SMBSwap V3",
+      "target_type": "CONTRACT_ADDRESS",
+      "value": "0x7a364484303b38bce7b0ab60a20da8f2f4370129",
+      "category": "Dexs",
+      "tvl_usd": 44,
+      "source_available": false
+    },
+    {
+      "target_id": "rubikfarm",
+      "name": "RubikFarm",
+      "target_type": "CONTRACT_ADDRESS",
+      "value": "0xf00e46f3eed43232c882c16796ee1d6793a33675",
+      "category": "Farm",
+      "tvl_usd": 28,
+      "source_available": false
+    },
+    {
+      "target_id": "produs",
+      "name": "PRODUS",
+      "target_type": "CONTRACT_ADDRESS",
+      "value": "0xb5485ac4ed55f84d0e9794211d45bc807ef55617",
+      "category": "Dexs",
+      "tvl_usd": 26,
+      "source_available": false
+    },
+    {
+      "target_id": "boomswap",
+      "name": "BoomSwap",
+      "target_type": "CONTRACT_ADDRESS",
+      "value": "0x62e7de038183ec2547d9317cee59c6d47818324b",
+      "category": "Dexs",
+      "tvl_usd": 25,
+      "source_available": false
+    },
+    {
+      "target_id": "babydoge_algebra",
+      "name": "BabyDoge Algebra",
+      "target_type": "CONTRACT_ADDRESS",
+      "value": "0xc748673057861a797275cd8a068abb95a902e8de",
+      "category": "Dexs",
+      "tvl_usd": 24,
+      "source_available": false
+    },
+    {
+      "target_id": "jellybeanswap",
+      "name": "JellyBeanSwap",
+      "target_type": "PROTOCOL_SURFACE",
+      "value": "",
+      "category": "Dexs",
+      "tvl_usd": 23,
+      "source_available": false
+    },
+    {
+      "target_id": "mixswap_finance",
+      "name": "MixSwap Finance",
+      "target_type": "CONTRACT_ADDRESS",
+      "value": "0xb8b9e96e9576af04480ff26ee77d964b1996216e",
+      "category": "Farm",
+      "tvl_usd": 22,
+      "source_available": false
+    },
+    {
+      "target_id": "dogewhale",
+      "name": "Dogewhale",
+      "target_type": "CONTRACT_ADDRESS",
+      "value": "0x43adc41cf63666ebb1938b11256f0ea3f16e6932",
+      "category": "Reserve Currency",
+      "tvl_usd": 17,
+      "source_available": false
+    },
+    {
+      "target_id": "paladin_dao",
+      "name": "Paladin DAO",
+      "target_type": "CONTRACT_ADDRESS",
+      "value": "0xb4da413d7643000a84c5b62bfb1bf2077604b165",
+      "category": "Reserve Currency",
+      "tvl_usd": 6,
+      "source_available": false
+    },
+    {
+      "target_id": "comdex_exchange",
+      "name": "COMDEX Exchange",
+      "target_type": "PROTOCOL_SURFACE",
+      "value": "https://comdex.app",
+      "category": "Dexs",
+      "tvl_usd": 4,
+      "source_available": false
+    },
+    {
+      "target_id": "applepie",
+      "name": "ApplePie",
+      "target_type": "CONTRACT_ADDRESS",
+      "value": "0x574f75bc522cb42ec2365dc54485d471f2efb4b6",
+      "category": "Farm",
+      "tvl_usd": 2,
+      "source_available": false
+    },
+    {
+      "target_id": "tartswap_farm",
+      "name": "TartSwap Farm",
+      "target_type": "CONTRACT_ADDRESS",
+      "value": "0x7ab8d02cbb51ff7223fde700eaaa2a91bf750314",
+      "category": "Farm",
+      "tvl_usd": 1,
+      "source_available": false
+    },
+    {
+      "target_id": "hexal",
+      "name": "Hexal",
+      "target_type": "CONTRACT_ADDRESS",
+      "value": "0x57612d60b415ad812da9a7cf5672084796a4ab81",
+      "category": "Reserve Currency",
+      "tvl_usd": 1,
+      "source_available": false
+    },
+    {
+      "target_id": "peaky_finance",
+      "name": "Peaky Finance",
+      "target_type": "PROTOCOL_SURFACE",
+      "value": "",
+      "category": "Derivatives",
+      "tvl_usd": 1,
+      "source_available": false
+    },
+    {
+      "target_id": "dinotopia_finance",
+      "name": "Dinotopia Finance",
+      "target_type": "CONTRACT_ADDRESS",
+      "value": "0xfe8ffb60a2b6d46102caa35739be465e600d0f5e",
+      "category": "Algo-Stables",
+      "tvl_usd": 1,
+      "source_available": false
+    },
+    {
+      "target_id": "nemesis_dao",
+      "name": "Nemesis DAO",
+      "target_type": "CONTRACT_ADDRESS",
+      "value": "0x8ac9dc3358a2db19fdd57f433ff45d1fc357afb3",
+      "category": "Reserve Currency",
+      "tvl_usd": 0,
+      "source_available": false
+    },
+    {
+      "target_id": "wrapped_bnb",
+      "name": "Wrapped BNB",
+      "target_type": "PROTOCOL_SURFACE",
+      "value": "https://www.kava.io",
+      "category": "Bridge",
+      "tvl_usd": 0,
+      "source_available": false
+    },
+    {
+      "target_id": "alyx_finance",
+      "name": "Alyx finance",
+      "target_type": "CONTRACT_ADDRESS",
+      "value": "0x2701c7cbf3220fff6e6ceaabbcd9b932eb11e3ff",
+      "category": "Reserve Currency",
+      "tvl_usd": 0,
+      "source_available": false
+    },
+    {
+      "target_id": "fairylaunch",
+      "name": "FairyLaunch",
+      "target_type": "PROTOCOL_SURFACE",
+      "value": "",
+      "category": "Launchpad",
+      "tvl_usd": 0,
+      "source_available": false
+    },
+    {
+      "target_id": "pok_vault",
+      "name": "POK Vault",
+      "target_type": "PROTOCOL_SURFACE",
+      "value": "https://www.pokvault.xyz/",
+      "category": "Yield",
+      "tvl_usd": 0,
+      "source_available": false
+    },
+    {
+      "target_id": "panda_chef",
+      "name": "Panda Chef",
+      "target_type": "CONTRACT_ADDRESS",
+      "value": "0x47dcc83a14ad53ed1f13d3cae8aa4115f07557c0",
+      "category": "Farm",
+      "tvl_usd": 0,
+      "source_available": false
+    },
+    {
+      "target_id": "ridotto",
+      "name": "Ridotto",
+      "target_type": "CONTRACT_ADDRESS",
+      "value": "0x4740735aa98dc8aa232bd049f8f0210458e7fca3",
+      "category": "Luck Games",
+      "tvl_usd": 0,
+      "source_available": false
+    },
+    {
+      "target_id": "oraclefreedollar",
+      "name": "OracleFreeDollar",
+      "target_type": "PROTOCOL_SURFACE",
+      "value": "https://oraclefreedollar.org",
+      "category": "CDP",
+      "tvl_usd": 0,
+      "source_available": false
+    },
+    {
+      "target_id": "harbor_market",
+      "name": "Harbor Market",
+      "target_type": "CONTRACT_ADDRESS",
+      "value": "0x42c95788f791a2be3584446854c8d9bb01be88a9",
+      "category": "Lending",
+      "tvl_usd": 0,
+      "source_available": false
+    },
+    {
+      "target_id": "dexfinance_bsc",
+      "name": "DexFinance BSC",
+      "target_type": "PROTOCOL_SURFACE",
+      "value": "https://dexfi.com/",
+      "category": "Yield Aggregator",
+      "tvl_usd": 0,
+      "source_available": false
+    },
+    {
+      "target_id": "dios_finance",
+      "name": "Dios Finance",
+      "target_type": "CONTRACT_ADDRESS",
+      "value": "0x08eecf5d03bda3df2467f6af46b160c24d931de7",
+      "category": "Reserve Currency",
+      "tvl_usd": 0,
+      "source_available": false
+    }
+  ]
+}

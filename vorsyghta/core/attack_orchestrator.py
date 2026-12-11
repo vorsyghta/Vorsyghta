@@ -90,6 +90,12 @@ class _RunAccumulator:
 
 
 # MITRE technique → tool mapping for common attack phases
+#
+# ``{target}`` substitutes the scenario target verbatim (host/IP for
+# network-level tools); ``{url}`` substitutes a scheme-qualified URL derived
+# from the same target (see :func:`target_url`) for HTTP-level tools. Using the
+# wrong placeholder silently scans the tool server itself, so HTTP tools MUST
+# use ``{url}``.
 MITRE_TO_TOOL_MAP: Dict[str, Dict[str, Any]] = {
     # Reconnaissance
     "T1595": {
@@ -104,11 +110,23 @@ MITRE_TO_TOOL_MAP: Dict[str, Dict[str, Any]] = {
         "phase": "reconnaissance",
         "name": "Scanning IP Blocks",
     },
+    "T1595.002": {
+        "tool": "nuclei",
+        "command_template": "nuclei -u {url} -severity low,medium,high,critical -no-color",
+        "phase": "reconnaissance",
+        "name": "Active Scanning: Vulnerability Scanning",
+    },
     "T1592": {
         "tool": "nmap",
         "command_template": "nmap -O {target}",
         "phase": "reconnaissance",
         "name": "Gather Victim Host Info",
+    },
+    "T1592.004": {
+        "tool": "curl",
+        "command_template": "curl -s -i {url}/metrics",
+        "phase": "reconnaissance",
+        "name": "Gather Victim Host Info: Client Configurations",
     },
     # Discovery
     "T1046": {
@@ -125,22 +143,28 @@ MITRE_TO_TOOL_MAP: Dict[str, Dict[str, Any]] = {
     },
     "T1083": {
         "tool": "dirb",
-        "command_template": "dirb {target}/",
+        "command_template": "dirb {url}/",
         "phase": "discovery",
         "name": "File and Directory Discovery",
     },
     # Web-based
     "T1190": {
         "tool": "nikto",
-        "command_template": "nikto -h {target}",
+        "command_template": "nikto -h {url}",
         "phase": "initial_access",
         "name": "Exploit Public-Facing Application",
     },
     "T1504.003": {
         "tool": "sqlmap",
-        "command_template": "sqlmap -u {target}/ --batch --dbs",
+        "command_template": "sqlmap -u {url}/ --batch --dbs",
         "phase": "execution",
         "name": "SQL Injection",
+    },
+    "T1087": {
+        "tool": "curl",
+        "command_template": "curl -s -i {url}/api-docs",
+        "phase": "discovery",
+        "name": "Account Discovery",
     },
     "T1110": {
         "tool": "hydra",
@@ -149,6 +173,34 @@ MITRE_TO_TOOL_MAP: Dict[str, Dict[str, Any]] = {
         "name": "Brute Force",
     },
 }
+
+
+def target_url(target: str) -> str:
+    """Derive a scheme-qualified URL from a scenario target.
+
+    HTTP-level tools (nikto, nuclei, curl, sqlmap, dirb) need a URL, while
+    network-level tools (nmap) need a bare host. Substituting ``{target}``
+    verbatim into an HTTP command makes the tool server resolve the hostname
+    itself and scan the wrong machine, so HTTP templates use ``{url}`` built
+    here.
+
+    Args:
+        target: Bare host, ``host:port``, or a URL.
+
+    Returns:
+        The target as an ``http://host:port`` URL with any path stripped.
+    """
+    if not target or not target.strip():
+        return "http://localhost"
+    t = target.strip()
+    if "://" in t:
+        scheme, _, rest = t.partition("://")
+    else:
+        scheme, rest = "http", t
+    # Keep host:port intact — dropping the port silently targets the tool
+    # server's own port 80 instead of the sanctioned target.
+    authority = rest.split("/", 1)[0]
+    return f"{scheme}://{authority}"
 
 
 class AttackOrchestrator:
@@ -301,7 +353,9 @@ class AttackOrchestrator:
                 })
                 continue
 
-            command = mapping["command_template"].format(target=target)
+            command = mapping["command_template"].format(
+                target=target, url=target_url(target)
+            )
             tactics.add(mapping["phase"])
             steps_data.append({
                 "technique_id": technique_id,

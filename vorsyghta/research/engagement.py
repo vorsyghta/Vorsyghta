@@ -35,6 +35,18 @@ from uuid import uuid4
 logger = logging.getLogger(__name__)
 
 
+def _enum_value(value: Any) -> Any:
+    """Return the serialisable value of an enum, or the value itself.
+
+    ``to_dict`` runs on hand-constructed objects as well as ones rebuilt by
+    ``_from_dict``. A field passed a plain string (e.g.
+    ``LegalFramework(authorization_type="written_contract")``) made
+    ``self.field.value`` raise ``AttributeError`` on save, so every
+    enumeration is read defensively.
+    """
+    return value.value if isinstance(value, Enum) else value
+
+
 class EngagementStatus(str, Enum):
     """Lifecycle status of an engagement."""
     DRAFT = "draft"
@@ -94,7 +106,7 @@ class TargetEntry:
 
     def to_dict(self) -> dict:
         d = asdict(self)
-        d["target_type"] = self.target_type.value
+        d["target_type"] = _enum_value(self.target_type)
         return d
 
     def matches(self, target_value: str) -> bool:
@@ -170,8 +182,8 @@ class RulesOfEngagement:
 
     def to_dict(self) -> dict:
         d = asdict(self)
-        d["allowed_methods"] = [m.value for m in self.allowed_methods]
-        d["prohibited_methods"] = [m.value for m in self.prohibited_methods]
+        d["allowed_methods"] = [_enum_value(m) for m in self.allowed_methods]
+        d["prohibited_methods"] = [_enum_value(m) for m in self.prohibited_methods]
         return d
 
     def is_method_allowed(self, method: ResearchMethod) -> bool:
@@ -199,7 +211,7 @@ class LegalFramework:
 
     def to_dict(self) -> dict:
         d = asdict(self)
-        d["authorization_type"] = self.authorization_type.value
+        d["authorization_type"] = _enum_value(self.authorization_type)
         return d
 
     def is_valid(self) -> bool:
@@ -243,7 +255,7 @@ class Engagement:
             "id": self.id,
             "client": self.client,
             "engagement_name": self.engagement_name,
-            "status": self.status.value,
+            "status": _enum_value(self.status),
             "targets": [t.to_dict() for t in self.targets],
             "rules": self.rules.to_dict(),
             "legal": self.legal.to_dict(),

@@ -4,7 +4,7 @@ import sys
 import os
 import logging
 from pathlib import Path
-from typing import Optional
+from typing import Dict, Optional
 from datetime import datetime
 
 # Set OpenMP environment variables at the very beginning to prevent conflicts
@@ -838,12 +838,21 @@ def status(env: bool) -> None:
     # System status checks
     status_table.add_row("CLI Interface", "Active", __version__)
     status_table.add_row("Configuration Engine", "Active", "v2.0")
-    status_table.add_row("LLM Integration", "Active", "v1.0")
+
+    # LLM integration is reported from the live provider state, not a constant:
+    # a placeholder credential used to initialize providers that could never
+    # answer, so every run silently fell back to canned content while this row
+    # still claimed "Active".
+    llm_state = _llm_status_line()
+    status_table.add_row(
+        "LLM Integration", llm_state["status"], llm_state["version"]
+    )
     status_table.add_row("Simulation Engine", "Active", "v1.0")
     status_table.add_row("API Gateway", "In Development", "N/A")
     status_table.add_row("Safety Module", "In Development", "N/A")
 
     console.print(status_table)
+    console.print(f"\n[dim]LLM provider:[/dim] {llm_state['detail']}")
 
     # Show environment status if requested
     if env:
@@ -853,6 +862,37 @@ def status(env: bool) -> None:
             print_environment_status()
         except ImportError:
             console.print("[yellow]Environment validation module not available[/yellow]")
+
+
+def _llm_status_line() -> Dict[str, str]:
+    """Report the active LLM provider, or why none is usable.
+
+    Returns:
+        ``{"status", "version", "detail"}`` — status is green when a real
+        provider answers, red when the manager has no usable provider (the
+        autonomy blocker: red-team plans degrade to 0 steps).
+    """
+    empty = {"status": "Unavailable", "version": "N/A", "detail": ""}
+    try:
+        from vorsyghta.llm.manager import LLMManager
+
+        manager = LLMManager()
+        providers = manager.get_available_providers()
+        if not providers:
+            empty["detail"] = "no providers configured — set an API key in .env"
+            return empty
+        provider = manager.provider
+        name = type(provider).__name__ if provider else "none"
+        model = getattr(provider, "model", "unknown") if provider else "unknown"
+        empty["status"] = "Active"
+        empty["version"] = name
+        empty["detail"] = f"{name} (model={model})"
+        if len(providers) > 1:
+            empty["detail"] += f"; available: {', '.join(providers)}"
+        return empty
+    except Exception as exc:  # noqa: BLE001 - status must never raise
+        empty["detail"] = f"provider init failed: {exc}"
+        return empty
 
 
 # Add LLM integration commands
@@ -921,6 +961,10 @@ from .red_team import red_team
 cli.add_command(red_team, name="red-team")
 from .research import research
 cli.add_command(research, name="research")
+
+# Add Web3 smart contract research commands
+from .web3 import web3_group
+cli.add_command(web3_group, name="web3")
 
 # Add enterprise integrations commands
 from .integrations import integrations_group

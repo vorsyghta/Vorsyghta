@@ -169,6 +169,11 @@ def test_providers(openai_key: Optional[str], anthropic_key: Optional[str], open
         if providers_configured == 0:
             console.print("\n[yellow][WARN][/yellow] No valid providers configured for testing.")
             console.print("Set environment variables: OPENAI_API_KEY, ANTHROPIC_API_KEY, or OPENROUTER_API_KEY")
+            # The three keys above are only the legacy provider stack. Check the
+            # application's real providers (nvidia/azure/pydantic_ai) before
+            # bailing out, otherwise `llm test-providers` reports failure while
+            # the app is fully connected.
+            await _test_manager_providers()
             return
 
         # Test providers
@@ -233,7 +238,77 @@ def test_providers(openai_key: Optional[str], anthropic_key: Optional[str], open
             finally:
                 await generation_service.close()
 
+        # The providers the application actually runs on (nvidia, azure,
+        # pydantic_ai) come from LLMManager, not the provider_manager above,
+        # which only models openai/anthropic/openrouter. Without this the
+        # configured default provider was invisible to `llm test-providers`.
+        await _test_manager_providers()
+
     asyncio.run(_test_providers())
+
+
+async def _test_manager_providers() -> None:
+    """Probe every provider LLMManager wired, incl. nvidia and azure.
+
+    Uses ``LLMManager.get_provider_status()`` for configuration and a real
+    ``test_connection()`` for the live check, so a placeholder credential and
+    an unreachable endpoint are reported as distinct states.
+    """
+    try:
+        from vorsyghta.llm.manager import LLMManager
+
+        manager = LLMManager()
+        names = manager.get_available_providers()
+        if not names:
+            console.print(
+                "\n[yellow][WARN][/yellow] LLMManager wired no provider. "
+                "Set an API key in .env (NVIDIA_API_KEY, OPENROUTER_API_KEY, ...)."
+            )
+            return
+
+        status = manager.get_provider_status()
+        console.print(
+            "\n[bold]Application providers (LLMManager) — "
+            f"{len(names)} configured[/bold]"
+        )
+
+        table = Table(title="LLMManager Provider Status", show_header=True)
+        table.add_column("Provider", style="cyan")
+        table.add_column("Configured", style="green")
+        table.add_column("Key", style="yellow")
+        table.add_column("Model", style="white")
+
+        for info in status["available_providers"] + status["unavailable_providers"]:
+            configured = "[green]Yes[/green]" if info["available"] else "[red]No[/red]"
+            key = "[green]Set[/green]" if info["has_api_key"] else "[dim]None[/dim]"
+            model = getattr(
+                manager.get_provider(info["name"]), "model", "unknown"
+            )
+            table.add_row(info["name"], configured, key, str(model))
+        console.print(table)
+
+        current = status.get("current_provider") or {}
+        if current:
+            label = f"{current.get('name')}"
+            console.print(f"\n[dim]Active provider:[/dim] {label}")
+
+        # Live check on the provider that will actually serve requests.
+        active = manager.provider
+        active_name = type(active).__name__ if active else "none"
+        result = await manager.test_connection()
+        if result.get("status") == "success" and result.get("is_real_ai"):
+            console.print(
+                f"[green][OK][/green] {active_name} answered with real AI "
+                f"content (model={result.get('model')}, "
+                f"{result.get('content_length')} chars)."
+            )
+        else:
+            console.print(
+                f"[red][ERROR][/red] {active_name} live check failed: "
+                f"{result.get('error', 'no real-AI response')}"
+            )
+    except Exception as exc:  # noqa: BLE001 - report, never crash the command
+        console.print(f"[red][ERROR][/red] LLMManager probe failed: {exc}")
 
 
 @llm_group.command()

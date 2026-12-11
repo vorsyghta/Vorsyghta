@@ -89,16 +89,17 @@ class OpenAIProvider(BaseLLMProvider):
                 content=content,
                 provider="openai",
                 model=self.model,
-                timestamp=datetime.utcnow(),
-                metadata={
-                    "temperature": temperature,
-                    "max_tokens": max_tokens,
-                    "prompt_length": len(prompt),
-                    "finish_reason": response.choices[0].finish_reason,
-                    "prompt_tokens": response.usage.prompt_tokens if response.usage else 0,
-                    "completion_tokens": response.usage.completion_tokens if response.usage else 0
-                }
             )
+            # LLMResponse sets its own timestamp; metadata is assigned after
+            # construction (the ctor accepts only content/provider/model).
+            llm_response.metadata = {
+                "temperature": temperature,
+                "max_tokens": max_tokens,
+                "prompt_length": len(prompt),
+                "finish_reason": response.choices[0].finish_reason,
+                "prompt_tokens": response.usage.prompt_tokens if response.usage else 0,
+                "completion_tokens": response.usage.completion_tokens if response.usage else 0,
+            }
             llm_response.is_real_ai = True
             llm_response.tokens_used = response.usage.total_tokens if response.usage else 0
 

@@ -8,8 +8,9 @@ Tool Categories:
     - vm_execute: Execute commands on VMs
     - vm_snapshot: Snapshot management
     - computer_use: GUI automation via VNC
-    - attack_tools: Pre-built attack operations (nmap, nuclei, hydra, etc.)
+- attack_tools: Pre-built attack operations (nmap, nuclei, hydra, etc.)
     - discovery_tools: Zero-day research toolchain (fuzzing, SAST, binary analysis, crash triage)
+    - web3_tools: EVM smart contract PoC research (LOCAL chains only)
 """
 
 from .vm_lifecycle import VM_LIFECYCLE_TOOLS, handle_vm_lifecycle
@@ -18,6 +19,7 @@ from .vm_snapshot import VM_SNAPSHOT_TOOLS, handle_vm_snapshot
 from .computer_use import COMPUTER_USE_TOOLS, handle_computer_use
 from .attack_tools import ATTACK_TOOLS, handle_attack_tools
 from .discovery_tools import DISCOVERY_TOOLS, handle_discovery_tools
+from .web3_tools import WEB3_TOOLS, handle_web3_tools
 
 # Aggregate all tools for easy import
 ALL_TOOLS = []
@@ -27,6 +29,7 @@ ALL_TOOLS.extend(VM_SNAPSHOT_TOOLS)
 ALL_TOOLS.extend(COMPUTER_USE_TOOLS)
 ALL_TOOLS.extend(ATTACK_TOOLS)
 ALL_TOOLS.extend(DISCOVERY_TOOLS)
+ALL_TOOLS.extend(WEB3_TOOLS)
 
 __all__ = [
     # Aggregated
@@ -39,6 +42,7 @@ __all__ = [
     "COMPUTER_USE_TOOLS",
     "ATTACK_TOOLS",
     "DISCOVERY_TOOLS",
+    "WEB3_TOOLS",
 
     # Handlers
     "handle_vm_lifecycle",
@@ -47,4 +51,5 @@ __all__ = [
     "handle_computer_use",
     "handle_attack_tools",
     "handle_discovery_tools",
+    "handle_web3_tools",
 ]

@@ -14,6 +14,7 @@ import aiohttp
 from typing import Optional, Dict, Any, List
 
 from ..base import BaseLLMProvider, LLMResponse
+from ..exceptions import ProviderError
 
 logger = logging.getLogger(__name__)
 
@@ -118,24 +119,35 @@ class NVIDIAProvider(BaseLLMProvider):
                 if response.status != 200:
                     error_text = await response.text()
                     logger.error(f"NVIDIA API error {response.status}: {error_text}")
-                    return None
+                    # Surface the real status to the caller instead of returning
+                    # None, which forced `test_connection` into an
+                    # AttributeError on `None.content` and hid whether the fault
+                    # was a bad key (401) or a retired model (410).
+                    raise ProviderError(
+                        f"NVIDIA API error {response.status} for model "
+                        f"'{self.model}': {error_text}"
+                    )
 
                 data = await response.json()
 
             # Parse response - NVIDIA uses OpenAI-compatible format
             content = data.get("choices", [{}])[0].get("message", {}).get("content", "")
 
+            # Same construction convention as the azure/deepseek providers:
+            # LLMResponse takes only (content, provider, model) — metadata is
+            # assigned afterwards. Passing metadata= as a kwarg raised
+            # TypeError and made every successful NVIDIA call fail here.
             llm_response = LLMResponse(
                 content=content,
                 provider="nvidia",
                 model=self.model,
-                metadata={
-                    "temperature": temperature,
-                    "max_tokens": max_tokens,
-                    "prompt_length": len(prompt),
-                    "finish_reason": data.get("choices", [{}])[0].get("finish_reason", ""),
-                }
             )
+            llm_response.metadata = {
+                "temperature": temperature,
+                "max_tokens": max_tokens,
+                "prompt_length": len(prompt),
+                "finish_reason": data.get("choices", [{}])[0].get("finish_reason", ""),
+            }
 
             # Extract token usage
             usage = data.get("usage", {})
@@ -148,13 +160,31 @@ class NVIDIAProvider(BaseLLMProvider):
 
             llm_response.is_real_ai = True
 
-            logger.info(f"NVIDIA API response: {len(content)} chars, "
+            # Reasoning models (nemotron-3.x, step-5) can return
+            # ``content: null`` with everything in ``reasoning_content`` when
+            # max_tokens is small; fall back to the reasoning text so the
+            # caller gets an answer rather than a None-length crash.
+            if not content:
+                reasoning = data.get("choices", [{}])[0].get("message", {}).get("reasoning_content")
+                if reasoning:
+                    logger.warning(
+                        "NVIDIA returned reasoning_content only (max_tokens=%s too "
+                        "low for model '%s'); using reasoning text as content.",
+                        max_tokens, self.model,
+                    )
+                    llm_response.content = reasoning
+                    content = reasoning
+
+            logger.info(f"NVIDIA API response: {len(content or '')} chars, "
                        f"{llm_response.tokens_used} tokens")
             return llm_response
 
         except asyncio.TimeoutError:
             logger.error(f"NVIDIA API timeout after 60 seconds")
             return None
+        except ProviderError:
+            # Already carries the HTTP status and body; do not mask it.
+            raise
         except Exception as e:
             logger.error(f"NVIDIA content generation failed: {e}")
             return None
@@ -186,11 +216,13 @@ class NVIDIAProvider(BaseLLMProvider):
             "base_url": self.base_url,
             "configured": bool(self.api_key),
             "recommended_models": {
-                "nemotron2-4b": "nemotron2-4b",       # Fast, good for chat
-                "nemotron2-8b": "nemotron2-8b",       # Balanced
-                "nemotron3-4b": "nemotron3-4b",       # Newer version
-                "nemotron3-8b": "nemotron3-8b",       # High quality
-                "code-llama-34b": "code-ollama/CodeLlama-34b-Instruct-hf",  # For code tasks
+                # Names served by https://integrate.api.nvidia.com/v1/models.
+                "nemotron-3.5-lightning-30b-a3b": "nvidia/nemotron-3.5-lightning-30b-a3b",  # Fast, strong reasoning
+                "nemotron-3-ultra-550b-a55b": "nvidia/nemotron-3-ultra-550b-a55b",         # Highest quality
+                "nemotron-3.5-super-vl-120b-a12b": "nvidia/nemotron-3.5-super-vl-120b-a12b", # Vision+text
+                "step-5-preview": "stepfun-ai/step-5-preview",   # General-purpose instruct
+                "kimi-k3.1-pro": "moonshotai/kimi-k3.1-pro",     # Long-context instruct
+                "mistral-large-4-1t-a52b": "mistralai/mistral-large-4-1t-a52b",  # 1T context
             }
         }
 

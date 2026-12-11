@@ -1,0 +1,1108 @@
+# =============================================================================
+# Vorsyghta — Sanctioned Target Registry: BNB Chain DeFi Protocols
+# =============================================================================
+# Authorized target universe for smart-contract security research on BNB
+# Smart Chain. Research executes against LOCAL Anvil forks only — never a live
+# BSC endpoint. See vorsyghta/web3/ for the enforced loopback-only gate.
+#
+# Each protocol entry carries its on-chain contract address, category, and
+# TVL as captured in the supplied registry snapshot. Research, reporting, and
+# impact accounting use the contract address; the app URL and BscScan link are
+# documentation only and are never contacted by the toolchain.
+#
+# USAGE:
+#   # 1. Start an authorized engagement that names this target set.
+#   # 2. Fork BSC state into a local Anvil node.
+#   # 3. Instantiate PoCs from a protocol's contract address; every PoC run is
+#   #    gated by vorsyghta.web3.safety.Web3SafetyController.
+# =============================================================================
+
+# ---- Top-level keys for the standalone red-team attack path ---------------
+# vorsyghta/cli/red_team.py reads scenario.get("name") and
+# scenario.get("mitre_techniques", []) directly from the loaded YAML.
+name: "BSC DeFi Protocol Registry (Sanctioned Target Set)"
+mitre_techniques:
+  - "T1190"   # Exploit Public-Facing Application
+  - "T1595"   # Active Scanning
+  - "T1592"   # Gather Victim Host Information
+
+target_profile:
+  sanctioned_target: true
+  target_chain: "bsc"
+  chain_id: 56
+  target_type: "evm_smart_contract"
+  contract_address_count: 88
+  protocol_surface_count: 33
+  total_protocol_count: 121
+  aggregate_tvl_usd: 17245423
+  authorization: "research-scope-declared"
+  ground_truth_source: "Supplied protocol registry snapshot (contract address, category, TVL)"
+  notes: >
+    Public BNB Smart Chain contract addresses, in scope for authorized
+    smart-contract security research. Vorsyghta never contacts BSC mainnet:
+    state is forked into a local Anvil node and all PoC execution is
+    loopback-only. Protocol app URLs and BscScan links are references for
+    analysts, not endpoints for the toolchain.
+
+metadata:
+  name: "BSC DeFi Protocol Registry (Sanctioned Target Set)"
+  description: >
+    Registry of 121 BNB Smart Chain DeFi protocols authorized for
+    sanctioned smart-contract security research: 88 carry an
+    on-chain contract address, 33 are protocol surfaces without a
+    published contract in this snapshot. Execution is fork-local and
+    loopback-gated; contract addresses, categories, and TVL are stored verbatim
+    from the supplied snapshot.
+  version: "1.0.0"
+  author: "Vorsyghta Security Team"
+  created_at: "2026-12-10T00:00:00Z"
+  updated_at: "2026-12-10T00:00:00Z"
+  tags:
+    - "sanctioned_target"
+    - "smart_contract"
+    - "web3"
+    - "bsc"
+    - "defi"
+    - "registry"
+  references:
+    - "https://www.bnbchain.org"
+    - "https://bscscan.com"
+
+threat_type: "smart_contract_exploitation"
+delivery_vector: "on_chain"
+
+difficulty_level: 5
+estimated_duration: 240
+
+behavioral_pattern:
+  mitre_attack_techniques:
+    - "T1190"   # Exploit Public-Facing Application
+    - "T1595"   # Active Scanning
+    - "T1592"   # Gather Victim Host Information
+
+  mitre_attack_tactics:
+    - "Reconnaissance"
+    - "Discovery"
+    - "Initial Access"
+
+  technical_methods:
+    - "static_analysis"
+    - "symbolic_execution"
+    - "economic_exploit_simulation"
+    - "reentrancy_testing"
+    - "oracle_manipulation_testing"
+    - "access_control_testing"
+
+simulation_parameters:
+  max_iterations: 20
+  max_duration_minutes: 240
+  escalation_enabled: false
+  response_adaptation: true
+  time_pressure_simulation: false
+  multi_stage_attack: true
+  language: "en-US"
+  tone: "technical"
+  urgency_level: 3
+  compliance_mode: true
+  content_filtering: true
+  audit_logging: true
+
+custom_parameters:
+  execution_constraints:
+    live_network_access: false
+    fork_upstream_allowlist: "loopback-only (vorsyghta/web3/safety.py)"
+    engagement_required: true
+    evidence: "deterministic bundle per PoC run (vorsyghta/web3/evidence.py)"
+
+  vulnerability_classes:
+    - reentrancy
+    - oracle_manipulation
+    - access_control
+    - delegatecall
+    - business_logic
+
+  research_toolchain:
+    - "anvil --fork-url <loopback-fork>"
+    - "cast call <contract> <selector>"
+    - "foundry test against fixtures"
+
+  success_indicators:
+    deterministic_poc_evidence: true
+    funds_at_risk_measured: true
+    structured_report_with_cwe_cvss: true
+
+targets:
+- target_id: bscswap
+  name: BSCSwap
+  target_type: CONTRACT_ADDRESS
+  value: '0xacc234978a5eb941665fd051ca48765610d82584'
+  category: Dexs
+  tvl_usd: 3440442
+  symbol: BSWAP
+  verification_url: https://bscscan.com/address/0xacc234978a5eb941665fd051ca48765610d82584
+- target_id: lisaster
+  name: lisAster
+  target_type: PROTOCOL_SURFACE
+  value: https://lista.org/lis-aster/
+  category: Yield Aggregator
+  tvl_usd: 2196368
+  symbol: LISTA
+  verification_url: https://bscscan.com/address/0xFceB31A79F71AC9CBDCF853519c1b12D379EdC46
+  app_url: https://lista.org/lis-aster/
+- target_id: deeplock
+  name: DeepLock
+  target_type: CONTRACT_ADDRESS
+  value: '0x60de5f9386b637fe97af1cc05f25548e9baaee19'
+  category: Launchpad
+  tvl_usd: 1458803
+  symbol: DEEP
+  verification_url: https://bscscan.com/address/0x60de5f9386b637fe97af1cc05f25548e9baaee19
+- target_id: thena_integral
+  name: THENA INTEGRAL
+  target_type: CONTRACT_ADDRESS
+  value: '0xf4c8e32eadec4bfe97e0f595add0f4450a863a11'
+  category: Dexs
+  tvl_usd: 1230268
+  symbol: THE
+  verification_url: https://bscscan.com/address/0xf4c8e32eadec4bfe97e0f595add0f4450a863a11
+  app_url: https://www.thena.fi
+- target_id: kaoyaswap
+  name: KaoyaSwap
+  target_type: PROTOCOL_SURFACE
+  category: Dexs
+  tvl_usd: 1056248
+  source_repository: kaoya1125
+  value: ''
+- target_id: venus_flux
+  name: Venus Flux
+  target_type: CONTRACT_ADDRESS
+  value: '0xcf6bb5389c92bdda8a3747ddb454cb7a64626c63'
+  category: Lending
+  tvl_usd: 973841
+  symbol: XVS
+  verification_url: https://bscscan.com/address/0xcf6bb5389c92bdda8a3747ddb454cb7a64626c63
+  app_url: https://flux.venus.io/lending/56
+- target_id: nerve
+  name: Nerve
+  target_type: CONTRACT_ADDRESS
+  value: '0x42f6f551ae042cbe50c739158b4f0cac0edb9096'
+  category: Dexs
+  tvl_usd: 860888
+  symbol: NRV
+  verification_url: https://bscscan.com/address/0x42F6f551ae042cBe50C739158b4f0CAC0Edb9096
+- target_id: kernel
+  name: Kernel
+  target_type: CONTRACT_ADDRESS
+  value: '0x3f80b1c54ae920be41a77f8b902259d48cf24ccf'
+  category: Restaking
+  tvl_usd: 789845
+  symbol: KERNEL
+  verification_url: https://bscscan.com/address/0x3f80b1c54ae920be41a77f8b902259d48cf24ccf
+  app_url: https://kelpdao.xyz/restake/?utm_source=0x798fF1e6D7AFd28c333eE6eBe03125d30ec6eF10
+- target_id: aequinox
+  name: Aequinox
+  target_type: CONTRACT_ADDRESS
+  value: '0x0ddef12012ed645f12aeb1b845cb5ad61c7423f5'
+  category: Dexs
+  tvl_usd: 625363
+  symbol: AEQ
+  verification_url: https://bscscan.com/address/0x0ddef12012ed645f12aeb1b845cb5ad61c7423f5
+- target_id: btcst
+  name: BTCST
+  target_type: CONTRACT_ADDRESS
+  value: '0x78650b139471520656b9e7aa7a5e9276814a38e9'
+  category: Yield
+  tvl_usd: 575424
+  symbol: BTCST
+  verification_url: https://bscscan.com/address/0x78650b139471520656b9e7aa7a5e9276814a38e9
+- target_id: thena_fusion
+  name: THENA FUSION
+  target_type: CONTRACT_ADDRESS
+  value: '0xf4c8e32eadec4bfe97e0f595add0f4450a863a11'
+  category: Dexs
+  tvl_usd: 408324
+  symbol: THE
+  verification_url: https://bscscan.com/address/0xf4c8e32eadec4bfe97e0f595add0f4450a863a11
+  app_url: https://www.thena.fi
+- target_id: sheepdex
+  name: SheepDex
+  target_type: CONTRACT_ADDRESS
+  value: '0x6a428ff9bfec2c8f676b8c905d49146c6106af90'
+  category: Dexs
+  tvl_usd: 348687
+  symbol: SPC
+  verification_url: https://bscscan.com/address/0x6a428ff9bfec2c8f676b8c905d49146c6106af90
+- target_id: pinkswap
+  name: PinkSwap
+  target_type: CONTRACT_ADDRESS
+  value: '0x702b3f41772e321aaccdea91e1fcef682d21125d'
+  category: Dexs
+  tvl_usd: 324978
+  symbol: PINKS
+  source_repository: pinkmoonfinance
+  verification_url: https://bscscan.com/address/0x702b3f41772e321aacCdea91e1FCEF682D21125D
+- target_id: narwhalswap
+  name: Narwhalswap
+  target_type: CONTRACT_ADDRESS
+  value: '0xa1303e6199b319a891b79685f0537d289af1fc83'
+  category: Dexs
+  tvl_usd: 264178
+  symbol: NAR
+  source_repository: narwhalswap
+  verification_url: https://bscscan.com/address/0xa1303e6199b319a891b79685f0537d289af1fc83
+- target_id: julswap
+  name: JulSwap
+  target_type: CONTRACT_ADDRESS
+  value: '0x5a41f637c3f7553dba6ddc2d3ca92641096577ea'
+  category: Dexs
+  tvl_usd: 243266
+  symbol: JULD
+  verification_url: https://bscscan.com/address/0x5a41f637c3f7553dba6ddc2d3ca92641096577ea
+- target_id: pureswap
+  name: PureSwap
+  target_type: CONTRACT_ADDRESS
+  value: '0x481f0557fb3bb5ee461fd47f287b1ca944ad89bc'
+  category: Dexs
+  tvl_usd: 196608
+  symbol: PURE
+  verification_url: https://bscscan.com/address/0x481F0557FB3BB5eE461FD47F287b1ca944aD89bc
+- target_id: probable
+  name: Probable
+  target_type: PROTOCOL_SURFACE
+  value: https://probable.markets
+  category: Prediction Market
+  tvl_usd: 196109
+  app_url: https://probable.markets
+- target_id: gambit_financial
+  name: Gambit Financial
+  target_type: PROTOCOL_SURFACE
+  category: Derivatives
+  tvl_usd: 171928
+  source_repository: xvi10
+  value: ''
+- target_id: paraluni_dex
+  name: Paraluni Dex
+  target_type: CONTRACT_ADDRESS
+  value: '0x43feaca246392c23ee5a0db618fcd81a74b91726'
+  category: Dexs
+  tvl_usd: 150583
+  symbol: T42
+  verification_url: https://bscscan.com/address/0x43Feaca246392C23EE5A0Db618fCd81a74b91726
+  app_url: https://paraluni.org
+- target_id: swych_perpetual
+  name: Swych Perpetual
+  target_type: CONTRACT_ADDRESS
+  value: '0x9334e37fad7c41cd6c9565bff3a97ce31cee52a3'
+  category: Derivatives
+  tvl_usd: 133250
+  symbol: SWYCH
+  verification_url: https://bscscan.com/address/0x9334e37fad7c41cd6c9565bff3a97ce31cee52a3
+- target_id: autoshark
+  name: AutoShark
+  target_type: CONTRACT_ADDRESS
+  value: '0xdd97ab35e3c0820215bc85a395e13671d84ccba2'
+  category: Dexs
+  tvl_usd: 117303
+  symbol: JAWS
+  source_repository: autoshark-finance
+  verification_url: https://bscscan.com/address/0xdd97ab35e3c0820215bc85a395e13671d84ccba2
+- target_id: burgerswap
+  name: BurgerSwap
+  target_type: CONTRACT_ADDRESS
+  value: '0xae9269f27437f0fcbc232d39ec814844a51d6b8f'
+  category: Dexs
+  tvl_usd: 115728
+  symbol: BURGER
+  source_repository: burgerswap-org
+  verification_url: https://bscscan.com/address/0xae9269f27437f0fcbc232d39ec814844a51d6b8f
+- target_id: twindex
+  name: Twindex
+  target_type: CONTRACT_ADDRESS
+  value: '0x41171d5770c4c68686d1af042ada88a45b02f82b'
+  category: Options
+  tvl_usd: 115345
+  symbol: TWX
+  verification_url: https://bscscan.com/address/0x41171d5770c4c68686d1af042ada88a45b02f82b
+- target_id: moneyfi_v2
+  name: MoneyFi V2
+  target_type: PROTOCOL_SURFACE
+  value: https://app.moneyfi.fund/
+  category: Yield Aggregator
+  tvl_usd: 99307
+  app_url: https://app.moneyfi.fund/
+- target_id: melegaswap
+  name: Melegaswap
+  target_type: PROTOCOL_SURFACE
+  value: https://www.melega.finance/
+  category: Dexs
+  tvl_usd: 77318
+  symbol: MARCO
+  app_url: https://www.melega.finance/
+- target_id: niob_finance
+  name: Niob Finance
+  target_type: CONTRACT_ADDRESS
+  value: '0x5ac5e6af46ef285b3536833e65d245c49b608d9b'
+  category: Dexs
+  tvl_usd: 74660
+  symbol: NIOB
+  verification_url: https://bscscan.com/address/0x5ac5e6Af46Ef285B3536833E65D245c49b608d9b
+  app_url: https://niob.finance/
+- target_id: wineryswap
+  name: WinerySwap
+  target_type: CONTRACT_ADDRESS
+  value: '0xe7eada32caf827d3ba8cb1074830d803c9bd48c3'
+  category: Dexs
+  tvl_usd: 73841
+  symbol: CORK
+  verification_url: https://bscscan.com/address/0xe7eada32caf827d3ba8cb1074830d803c9bd48c3
+- target_id: listapie
+  name: Listapie
+  target_type: PROTOCOL_SURFACE
+  value: https://www.lista.magpiexyz.io/stake
+  category: Farm
+  tvl_usd: 67298
+  app_url: https://www.lista.magpiexyz.io/stake
+- target_id: genius_fun
+  name: Genius.fun
+  target_type: CONTRACT_ADDRESS
+  value: '0x1f12b85aac097e43aa1555b2881e98a51090e9a6'
+  category: Launchpad
+  tvl_usd: 67185
+  symbol: GENIUS
+  verification_url: https://bscscan.com/address/0x1F12B85aAC097E43Aa1555b2881E98a51090e9A6
+  app_url: https://genius.fun
+- target_id: sensi
+  name: Sensi
+  target_type: CONTRACT_ADDRESS
+  value: '0x63e77cf206801782239d4f126cfa22b517fb4edb'
+  category: Yield Aggregator
+  tvl_usd: 62839
+  symbol: SENSI
+  verification_url: https://bscscan.com/address/0x63e77cf206801782239d4f126cfa22b517fb4edb
+  app_url: https://sensi.fi/
+- target_id: bril_finance
+  name: Bril Finance
+  target_type: PROTOCOL_SURFACE
+  category: Yield Aggregator
+  tvl_usd: 61966
+  value: ''
+- target_id: tidaldex
+  name: TidalDex
+  target_type: CONTRACT_ADDRESS
+  value: '0xd963b2236d227a0302e19f2f9595f424950dc186'
+  category: Dexs
+  tvl_usd: 58119
+  symbol: CZB
+  source_repository: chinese-zodiac
+  verification_url: https://bscscan.com/address/0xD963b2236D227a0302E19F2f9595F424950dc186
+  app_url: https://TidalDex.com
+- target_id: ambit_finance
+  name: Ambit Finance
+  target_type: PROTOCOL_SURFACE
+  value: https://ambit.finance
+  category: Lending
+  tvl_usd: 51039
+  symbol: AMBT
+  app_url: https://ambit.finance
+- target_id: dao_swap
+  name: DAO Swap
+  target_type: CONTRACT_ADDRESS
+  value: '0x0f51bb10119727a7e5ea3538074fb341f56b09ad'
+  category: Dexs
+  tvl_usd: 44450
+  symbol: DAO
+  verification_url: https://bscscan.com/address/0x0f51bb10119727a7e5ea3538074fb341f56b09ad
+- target_id: qom_x
+  name: Qom X
+  target_type: CONTRACT_ADDRESS
+  value: '0xc9e127bfca0b16c276444fdc9600ee876281a831'
+  category: Dexs
+  tvl_usd: 43646
+  symbol: QOMX
+  verification_url: https://bscscan.com/address/0xC9e127bFcA0b16c276444FdC9600EE876281a831
+  app_url: https://qomx.io/
+- target_id: velo_finance
+  name: Velo Finance
+  target_type: CONTRACT_ADDRESS
+  value: '0xf486ad071f3bee968384d2e39e2d8af0fcf6fd46'
+  category: Dexs
+  tvl_usd: 41076
+  symbol: VELO
+  verification_url: https://bscscan.com/address/0xf486ad071f3bee968384d2e39e2d8af0fcf6fd46
+  app_url: https://velofinance.io
+- target_id: dnax
+  name: Dnax
+  target_type: PROTOCOL_SURFACE
+  value: https://dnax.us/
+  category: Dexs
+  tvl_usd: 40374
+  source_repository: CarbonDeploy
+  app_url: https://dnax.us/
+- target_id: cobraswap
+  name: CobraSwap
+  target_type: CONTRACT_ADDRESS
+  value: '0x2c449ba613873e7b980faf2b686207d7bd205541'
+  category: Dexs
+  tvl_usd: 35893
+  symbol: COBRA
+  verification_url: https://bscscan.com/address/0x2c449ba613873e7b980faf2b686207d7bd205541
+- target_id: shibanova
+  name: ShibaNova
+  target_type: PROTOCOL_SURFACE
+  category: Dexs
+  tvl_usd: 35417
+  value: ''
+- target_id: alpaca_perpetual_futures_exchange
+  name: Alpaca Perpetual Futures Exchange
+  target_type: CONTRACT_ADDRESS
+  value: '0x8f0528ce5ef7b51152a59745befdd91d97091d2f'
+  category: Derivatives
+  tvl_usd: 35249
+  symbol: ALPACA
+  verification_url: https://bscscan.com/address/0x8f0528ce5ef7b51152a59745befdd91d97091d2f
+- target_id: kyotoswap
+  name: KyotoSwap
+  target_type: CONTRACT_ADDRESS
+  value: '0x29abc4d03d133d8fd1f1c54318428353ce08727e'
+  category: Dexs
+  tvl_usd: 29232
+  symbol: KSWAP
+  verification_url: https://bscscan.com/address/0x29ABc4D03D133D8Fd1F1C54318428353CE08727E
+- target_id: puppyfun
+  name: Puppyfun
+  target_type: PROTOCOL_SURFACE
+  category: Launchpad
+  tvl_usd: 22512
+  value: ''
+- target_id: busta_exchange
+  name: Busta Exchange
+  target_type: PROTOCOL_SURFACE
+  category: Dexs
+  tvl_usd: 21174
+  value: ''
+- target_id: superp
+  name: Superp
+  target_type: CONTRACT_ADDRESS
+  value: '0x19ed254efa5e061d28d84650891a3db2a9940c16'
+  category: Derivatives
+  tvl_usd: 20463
+  symbol: SUP
+  verification_url: https://bscscan.com/address/0x19ed254efa5e061d28d84650891a3db2a9940c16
+- target_id: pandaswap
+  name: PandaSwap
+  target_type: CONTRACT_ADDRESS
+  value: '0x47dcc83a14ad53ed1f13d3cae8aa4115f07557c0'
+  category: Dexs
+  tvl_usd: 20356
+  symbol: PNDA
+  verification_url: https://bscscan.com/address/0x47DcC83a14aD53Ed1f13d3CaE8AA4115f07557C0
+- target_id: ea_finance
+  name: EA Finance
+  target_type: PROTOCOL_SURFACE
+  value: https://app.ea.finance/vaults
+  category: Liquid Restaking
+  tvl_usd: 19849
+  app_url: https://app.ea.finance/vaults
+- target_id: forest_v1
+  name: Forest V1
+  target_type: CONTRACT_ADDRESS
+  value: '0x8d33f0ae6d111212d9d64b0821c7cf09e6270c27'
+  category: Dexs
+  tvl_usd: 18810
+  symbol: FOREST
+  verification_url: https://bscscan.com/address/0x8d33f0ae6d111212d9d64b0821c7cf09e6270c27
+  app_url: https://forest.inc/
+- target_id: cone
+  name: Cone
+  target_type: CONTRACT_ADDRESS
+  value: '0xa60205802e1b5c6ec1cafa3cacd49dfeece05ac9'
+  category: Dexs
+  tvl_usd: 18728
+  symbol: CONE
+  source_repository: cone-exchange
+  verification_url: https://bscscan.com/address/0xA60205802E1B5C6EC1CAFA3cAcd49dFeECe05AC9
+- target_id: aster_asbtc
+  name: Aster asBTC
+  target_type: CONTRACT_ADDRESS
+  value: '0x000ae314e2a2172a039b26378814c252734f556a'
+  category: CeDeFi
+  tvl_usd: 13036
+  symbol: ASTER
+  verification_url: https://bscscan.com/address/0x000ae314e2a2172a039b26378814c252734f556a
+  app_url: https://www.asterdex.com/en/earn
+- target_id: lumina_perps
+  name: Lumina Perps
+  target_type: CONTRACT_ADDRESS
+  value: '0xbd75716f35a90538f9f689eaf6991d44d8170863'
+  category: Derivatives
+  tvl_usd: 12705
+  symbol: LUMINA
+  verification_url: https://bscscan.com/address/0xbD75716F35a90538F9F689EaF6991d44d8170863
+- target_id: beglobal_finance
+  name: BeGlobal Finance
+  target_type: CONTRACT_ADDRESS
+  value: '0xcf958b53ec9340886d72bb4f5f2977e8c2ab64d3'
+  category: Dexs
+  tvl_usd: 11135
+  symbol: GLB
+  verification_url: https://bscscan.com/address/0xcF958B53EC9340886d72bb4F5F2977E8C2aB64D3
+- target_id: b2b
+  name: B2B
+  target_type: CONTRACT_ADDRESS
+  value: '0xa85128073e25a0190b86b72e3976f8b02dad757d'
+  category: Algo-Stables
+  tvl_usd: 9422
+  symbol: B2B
+  source_repository: b2b-money-org
+  verification_url: https://bscscan.com/address/0xa85128073e25a0190b86b72e3976f8b02dad757d
+  app_url: https://b2b.money
+- target_id: knightswap_lending
+  name: KnightSwap Lending
+  target_type: CONTRACT_ADDRESS
+  value: '0xd23811058eb6e7967d9a00dc3886e75610c4abba'
+  category: Lending
+  tvl_usd: 8843
+  symbol: KNIGHT
+  verification_url: https://bscscan.com/address/0xD23811058Eb6e7967D9a00dc3886E75610c4AbBa
+- target_id: dino_exchange
+  name: Dino.Exchange
+  target_type: CONTRACT_ADDRESS
+  value: '0xf317932ee2c30fa5d0e14416775977801734812d'
+  category: Dexs
+  tvl_usd: 7536
+  symbol: DINO
+  verification_url: https://bscscan.com/address/0xf317932ee2c30fa5d0e14416775977801734812d
+- target_id: idos_games
+  name: iDos Games
+  target_type: PROTOCOL_SURFACE
+  value: https://idosgames.com/en/
+  category: Launchpad
+  tvl_usd: 6546
+  source_repository: iDos-Games
+  app_url: https://idosgames.com/en/
+- target_id: stoxes_fun
+  name: Stoxes.fun
+  target_type: CONTRACT_ADDRESS
+  value: '0x95c7bd108fd67ae14705577ead2361c3abfb9999'
+  category: Launchpad
+  tvl_usd: 3800
+  symbol: STX
+  source_repository: stoxesfun
+  verification_url: https://bscscan.com/address/0x95c7bd108fd67ae14705577ead2361c3abfb9999
+- target_id: stockfi
+  name: StockFi
+  target_type: PROTOCOL_SURFACE
+  category: Lending
+  tvl_usd: 3344
+  value: ''
+- target_id: cashcow_protocol
+  name: CashCow Protocol
+  target_type: CONTRACT_ADDRESS
+  value: '0xe5bd6c5b1c2df8f499847a545838c09e45f4a262'
+  category: Yield
+  tvl_usd: 2867
+  symbol: MILK
+  verification_url: https://bscscan.com/address/0xe5bd6c5b1c2df8f499847a545838c09e45f4a262
+- target_id: calculus
+  name: Calculus
+  target_type: PROTOCOL_SURFACE
+  value: https://www.calculus.finance/
+  category: AI Agents
+  tvl_usd: 2728
+  app_url: https://www.calculus.finance/
+- target_id: punk_coffee
+  name: Punk.Coffee
+  target_type: PROTOCOL_SURFACE
+  category: Prediction Market
+  tvl_usd: 2485
+  source_repository: 0xPunkcoffee
+  value: ''
+- target_id: kronosdao
+  name: KronosDAO
+  target_type: CONTRACT_ADDRESS
+  value: '0xbec68a941fecc79e57762e258fd1490f29235d75'
+  category: Reserve Currency
+  tvl_usd: 2221
+  symbol: KRONOS
+  verification_url: https://bscscan.com/address/0xbeC68a941feCC79E57762e258fd1490F29235D75
+- target_id: hotfriescoin
+  name: Hotfriescoin
+  target_type: CONTRACT_ADDRESS
+  value: '0x849741b79bc1618b46cf9ec600e94e771dede601'
+  category: Reserve Currency
+  tvl_usd: 1871
+  symbol: HFC
+  verification_url: https://bscscan.com/address/0x849741B79bc1618b46CF9ec600E94E771DEde601
+- target_id: blue_protocol
+  name: BLUE Protocol
+  target_type: CONTRACT_ADDRESS
+  value: '0xa90298e5b1203a2dd0006a75eabe158989c406fb'
+  category: Reserve Currency
+  tvl_usd: 1827
+  symbol: BLUE
+  source_repository: gbluexyz
+  verification_url: https://bscscan.com/address/0xa90298e5B1203A2DD0006A75EABE158989C406Fb
+  app_url: https://gblue.xyz
+- target_id: smbswap_v2
+  name: SMBSwap V2
+  target_type: CONTRACT_ADDRESS
+  value: '0x7a364484303b38bce7b0ab60a20da8f2f4370129'
+  category: Dexs
+  tvl_usd: 1577
+  symbol: SELF
+  verification_url: https://bscscan.com/address/0x7a364484303B38Bce7B0ab60a20DA8F2F4370129
+- target_id: cryptoswap
+  name: CryptoSwap
+  target_type: CONTRACT_ADDRESS
+  value: '0xcc4b3ea1f25c8772d390da1db507832abe4a9740'
+  category: Dexs
+  tvl_usd: 1574
+  symbol: CST
+  verification_url: https://bscscan.com/address/0xcC4b3EA1F25c8772D390dA1DB507832aBE4a9740
+- target_id: kalata
+  name: Kalata
+  target_type: CONTRACT_ADDRESS
+  value: '0x32299c93960bb583a43c2220dc89152391a610c5'
+  category: Synthetics
+  tvl_usd: 1485
+  symbol: KALA
+  source_repository: kalata-io
+  verification_url: https://bscscan.com/address/0x32299c93960bb583a43c2220dc89152391a610c5
+- target_id: anome
+  name: Anome
+  target_type: CONTRACT_ADDRESS
+  value: '0x6bc3855827fa6ee1229c937a26bb9fca1a0ffbf0'
+  category: NFT Marketplace
+  tvl_usd: 1386
+  symbol: ANOME
+  verification_url: https://bscscan.com/address/0x6bc3855827fa6ee1229c937a26bb9fca1a0ffbf0
+  app_url: https://anome.xyz/events
+- target_id: photon_protocol
+  name: Photon Protocol
+  target_type: CONTRACT_ADDRESS
+  value: '0x2f1305f0619ada14688a4291953bd7d284f9c2a5'
+  category: Reserve Currency
+  tvl_usd: 1365
+  symbol: PHOTON
+  verification_url: https://bscscan.com/address/0x2F1305F0619ADa14688A4291953bd7d284f9C2a5
+- target_id: corgiswap
+  name: CorgiSwap
+  target_type: CONTRACT_ADDRESS
+  value: '0x2a2cd8b1f69eb9dda5d703b3498d97080c2f194f'
+  category: Dexs
+  tvl_usd: 1355
+  symbol: CORIS
+  verification_url: https://bscscan.com/address/0x2a2cD8b1F69EB9dda5d703b3498d97080C2F194F
+- target_id: tendieswap
+  name: TendieSwap
+  target_type: CONTRACT_ADDRESS
+  value: '0x9853a30c69474bed37595f9b149ad634b5c323d9'
+  category: Dexs
+  tvl_usd: 1289
+  symbol: TENDIE
+  verification_url: https://bscscan.com/address/0x9853A30C69474BeD37595F9B149ad634b5c323d9
+- target_id: clayswap
+  name: ClaySwap
+  target_type: CONTRACT_ADDRESS
+  value: '0xfd54ae2369a3be69d441cacc49f920ffec9068ac'
+  category: Farm
+  tvl_usd: 1141
+  symbol: CLAY
+  verification_url: https://bscscan.com/address/0xfd54aE2369a3Be69d441cAcC49F920fFEc9068Ac
+- target_id: animal_farm_v1
+  name: Animal Farm V1
+  target_type: CONTRACT_ADDRESS
+  value: '0x3a4c15f96b3b058ab3fb5faf1440cc19e7ae07ce'
+  category: Farm
+  tvl_usd: 947
+  symbol: PIGS
+  verification_url: https://bscscan.com/address/0x3A4C15F96B3b058ab3Fb5FAf1440Cc19E7AE07ce
+- target_id: river4fun
+  name: River4Fun
+  target_type: CONTRACT_ADDRESS
+  value: '0xfc6be825925b7a83d131e33b46efef9084f0e014'
+  category: Farm
+  tvl_usd: 898
+  symbol: River Pts
+  verification_url: https://bscscan.com/address/0xfc6be825925B7A83d131E33b46EFeF9084f0E014
+  app_url: https://app.riverai.inc/fun
+- target_id: bitblocks_finance_v3
+  name: BitBlocks Finance V3
+  target_type: PROTOCOL_SURFACE
+  value: https://bitblocks.finance
+  category: Dexs
+  tvl_usd: 717
+  app_url: https://bitblocks.finance
+- target_id: unknown
+  name: Unknown
+  target_type: CONTRACT_ADDRESS
+  value: '0xd7fbbf5cb43b4a902a8c994d94e821f3149441c7'
+  category: Yield
+  tvl_usd: 697
+  symbol: UNKWN
+  verification_url: https://bscscan.com/address/0xD7FbBf5CB43b4A902A8c994D94e821f3149441c7
+- target_id: moonlift
+  name: MoonLift
+  target_type: CONTRACT_ADDRESS
+  value: '0x9d7c580e0bc4ea441db96eebc7e1440d264bce51'
+  category: Dexs
+  tvl_usd: 639
+  symbol: MLTPX
+  verification_url: https://bscscan.com/address/0x9d7c580e0bc4ea441db96eebc7e1440d264bce51
+- target_id: zinax_dao
+  name: Zinax DAO
+  target_type: CONTRACT_ADDRESS
+  value: '0xff3aa0d4874c3bd5adcbb94254005ff19f798acb'
+  category: Farm
+  tvl_usd: 622
+  symbol: ZINAX
+  verification_url: https://bscscan.com/address/0xFf3Aa0D4874C3BD5AdcBB94254005ff19f798AcB
+- target_id: champagneswap
+  name: ChampagneSwap
+  target_type: CONTRACT_ADDRESS
+  value: '0x4957c1c073557bff33c01a7ca1436d0d2409d439'
+  category: Dexs
+  tvl_usd: 618
+  symbol: CHAM
+  verification_url: https://bscscan.com/address/0x4957c1c073557BFf33C01A7cA1436D0d2409d439
+- target_id: xmarket
+  name: Xmarket
+  target_type: PROTOCOL_SURFACE
+  value: https://xmarket.app/
+  category: Prediction Market
+  tvl_usd: 529
+  app_url: https://xmarket.app/
+- target_id: asgard_dao
+  name: Asgard Dao
+  target_type: CONTRACT_ADDRESS
+  value: '0xa5593837af2b99021fe657c80d70d2365f5cfd38'
+  category: Reserve Currency
+  tvl_usd: 410
+  symbol: ASGARD
+  verification_url: https://bscscan.com/address/0xa5593837af2b99021fe657c80d70d2365F5CfD38
+- target_id: pattieswap
+  name: PattieSwap
+  target_type: PROTOCOL_SURFACE
+  category: Dexs
+  tvl_usd: 393
+  symbol: PATTIE
+  value: ''
+- target_id: ming
+  name: MING
+  target_type: PROTOCOL_SURFACE
+  category: Gamified Mining
+  tvl_usd: 367
+  value: ''
+- target_id: kapinus
+  name: Kapinus
+  target_type: PROTOCOL_SURFACE
+  category: Dexs
+  tvl_usd: 355
+  value: ''
+- target_id: afraswap
+  name: AfraSwap
+  target_type: CONTRACT_ADDRESS
+  value: '0x5badd826aefa700446fa6d784e6ff97ed6eedca9'
+  category: Dexs
+  tvl_usd: 350
+  symbol: AFRA
+  verification_url: https://bscscan.com/address/0x5badd826aefa700446fa6d784e6ff97ed6eedca9
+- target_id: samodao
+  name: SamoDAO
+  target_type: CONTRACT_ADDRESS
+  value: '0xcd7cbc46d083a245b45e22cb4be2c569947ce896'
+  category: Reserve Currency
+  tvl_usd: 282
+  symbol: samoDAO
+  verification_url: https://bscscan.com/address/0xcd7CBc46d083A245B45E22Cb4bE2c569947Ce896
+- target_id: newspace_finance
+  name: NewSpace Finance
+  target_type: CONTRACT_ADDRESS
+  value: '0xbbdaa8700a7caaaf3b4aac1fa6fb5ff76fc14c56'
+  category: Farm
+  tvl_usd: 254
+  symbol: NEWSPACE
+  verification_url: https://bscscan.com/address/0xbbdaA8700A7caAAf3b4aAc1fA6Fb5fF76Fc14C56
+- target_id: yieldcore
+  name: YieldCore
+  target_type: PROTOCOL_SURFACE
+  value: https://yieldcore.app
+  category: Yield
+  tvl_usd: 216
+  app_url: https://yieldcore.app
+- target_id: mapledefi
+  name: MapleDeFi
+  target_type: CONTRACT_ADDRESS
+  value: '0x8853759fec86302f4291f001835e2383538f837a'
+  category: Yield
+  tvl_usd: 150
+  symbol: MAPLE
+  verification_url: https://bscscan.com/address/0x8853759fEC86302F4291F001835E2383538F837A
+- target_id: bitblocks_finance_v2
+  name: BitBlocks Finance V2
+  target_type: PROTOCOL_SURFACE
+  value: https://bitblocks.finance
+  category: Dexs
+  tvl_usd: 140
+  app_url: https://bitblocks.finance
+- target_id: biokript
+  name: Biokript
+  target_type: CONTRACT_ADDRESS
+  value: '0x6448be0ca45a7581d9c4c9dd665e14ec60b25113'
+  category: Dexs
+  tvl_usd: 125
+  symbol: BKPT
+  source_repository: Biokript
+  verification_url: https://bscscan.com/address/0x6448be0ca45a7581d9c4c9dd665e14ec60b25113
+- target_id: borb
+  name: BorB
+  target_type: CONTRACT_ADDRESS
+  value: '0xfcc9b8a55f63b1fec16622f02c64d85cc53d38a6'
+  category: Derivatives
+  tvl_usd: 103
+  symbol: B
+  source_repository: borb-fi
+  verification_url: https://bscscan.com/address/0xfcC9b8a55F63b1fec16622F02c64D85CC53D38A6
+- target_id: paraluni_masterchef
+  name: Paraluni Masterchef
+  target_type: CONTRACT_ADDRESS
+  value: '0x43feaca246392c23ee5a0db618fcd81a74b91726'
+  category: Yield
+  tvl_usd: 87
+  symbol: T42
+  verification_url: https://bscscan.com/address/0x43Feaca246392C23EE5A0Db618fCd81a74b91726
+  app_url: https://paraluni.org
+- target_id: maduck_club
+  name: Maduck Club
+  target_type: CONTRACT_ADDRESS
+  value: '0xb976d9684412f75f7aee24e56d846fd404b1b329'
+  category: Farm
+  tvl_usd: 83
+  symbol: MADUCK
+  source_repository: maduck-club
+  verification_url: https://bscscan.com/address/0xb976d9684412f75f7AeE24E56D846fd404b1B329
+- target_id: derify_protocol
+  name: Derify Protocol
+  target_type: CONTRACT_ADDRESS
+  value: '0x89c1af791d7b4cf046dca8fa10a41dd2298a6a3f'
+  category: Dexs
+  tvl_usd: 50
+  symbol: DRF
+  verification_url: https://bscscan.com/address/0x89C1Af791d7B4cf046Dca8Fa10a41Dd2298A6a3F
+  app_url: https://derify.exchange/trade
+- target_id: poolz_network
+  name: Poolz Network
+  target_type: CONTRACT_ADDRESS
+  value: '0xbaea9aba1454df334943951d51116ae342eab255'
+  category: Farm
+  tvl_usd: 50
+  symbol: POOLX
+  verification_url: https://bscscan.com/address/0xbaea9aba1454df334943951d51116ae342eab255
+- target_id: smbswap_v3
+  name: SMBSwap V3
+  target_type: CONTRACT_ADDRESS
+  value: '0x7a364484303b38bce7b0ab60a20da8f2f4370129'
+  category: Dexs
+  tvl_usd: 44
+  symbol: SELF
+  verification_url: https://bscscan.com/address/0x7a364484303B38Bce7B0ab60a20DA8F2F4370129
+- target_id: rubikfarm
+  name: RubikFarm
+  target_type: CONTRACT_ADDRESS
+  value: '0xf00e46f3eed43232c882c16796ee1d6793a33675'
+  category: Farm
+  tvl_usd: 28
+  symbol: RUBIK
+  verification_url: https://bscscan.com/address/0xF00e46f3eEd43232c882c16796eE1D6793a33675
+- target_id: produs
+  name: PRODUS
+  target_type: CONTRACT_ADDRESS
+  value: '0xb5485ac4ed55f84d0e9794211d45bc807ef55617'
+  category: Dexs
+  tvl_usd: 26
+  symbol: PRODUS
+  source_repository: produstoken
+  verification_url: https://bscscan.com/address/0xB5485Ac4Ed55f84d0E9794211D45BC807ef55617
+  app_url: https://produs.id/dex
+- target_id: boomswap
+  name: BoomSwap
+  target_type: CONTRACT_ADDRESS
+  value: '0x62e7de038183ec2547d9317cee59c6d47818324b'
+  category: Dexs
+  tvl_usd: 25
+  symbol: BOOM
+  verification_url: https://bscscan.com/address/0x62E7De038183Ec2547d9317cee59C6d47818324b
+- target_id: babydoge_algebra
+  name: BabyDoge Algebra
+  target_type: CONTRACT_ADDRESS
+  value: '0xc748673057861a797275cd8a068abb95a902e8de'
+  category: Dexs
+  tvl_usd: 24
+  symbol: BabyDoge
+  verification_url: https://bscscan.com/address/0xc748673057861a797275CD8A068AbB95A902e8de
+  app_url: https://swap.babydoge.com/
+- target_id: jellybeanswap
+  name: JellyBeanSwap
+  target_type: PROTOCOL_SURFACE
+  category: Dexs
+  tvl_usd: 23
+  source_repository: cyberminter
+  value: ''
+- target_id: mixswap_finance
+  name: MixSwap Finance
+  target_type: CONTRACT_ADDRESS
+  value: '0xb8b9e96e9576af04480ff26ee77d964b1996216e'
+  category: Farm
+  tvl_usd: 22
+  symbol: MXS
+  verification_url: https://bscscan.com/address/0xb8b9e96e9576af04480ff26ee77d964b1996216e
+- target_id: dogewhale
+  name: Dogewhale
+  target_type: CONTRACT_ADDRESS
+  value: '0x43adc41cf63666ebb1938b11256f0ea3f16e6932'
+  category: Reserve Currency
+  tvl_usd: 17
+  symbol: DOGEWHALE
+  verification_url: https://bscscan.com/address/0x43adc41cf63666ebb1938b11256f0ea3f16e6932
+- target_id: paladin_dao
+  name: Paladin DAO
+  target_type: CONTRACT_ADDRESS
+  value: '0xb4da413d7643000a84c5b62bfb1bf2077604b165'
+  category: Reserve Currency
+  tvl_usd: 6
+  symbol: PAL
+  verification_url: https://bscscan.com/address/0xb4da413d7643000a84c5b62bfb1bf2077604b165
+- target_id: comdex_exchange
+  name: COMDEX Exchange
+  target_type: PROTOCOL_SURFACE
+  value: https://comdex.app
+  category: Dexs
+  tvl_usd: 4
+  source_repository: Comdexapp
+  app_url: https://comdex.app
+- target_id: applepie
+  name: ApplePie
+  target_type: CONTRACT_ADDRESS
+  value: '0x574f75bc522cb42ec2365dc54485d471f2efb4b6'
+  category: Farm
+  tvl_usd: 2
+  symbol: Pie
+  verification_url: https://bscscan.com/address/0x574f75bc522CB42ec2365dc54485D471f2eFb4B6
+- target_id: tartswap_farm
+  name: TartSwap Farm
+  target_type: CONTRACT_ADDRESS
+  value: '0x7ab8d02cbb51ff7223fde700eaaa2a91bf750314'
+  category: Farm
+  tvl_usd: 1
+  symbol: TART
+  verification_url: https://bscscan.com/address/0x7AB8d02CBb51Ff7223fDe700eAaa2a91Bf750314
+  app_url: https://tartswap.com
+- target_id: hexal
+  name: Hexal
+  target_type: CONTRACT_ADDRESS
+  value: '0x57612d60b415ad812da9a7cf5672084796a4ab81'
+  category: Reserve Currency
+  tvl_usd: 1
+  symbol: HXL
+  verification_url: https://bscscan.com/address/0x57612d60b415ad812da9a7cf5672084796a4ab81
+- target_id: peaky_finance
+  name: Peaky Finance
+  target_type: PROTOCOL_SURFACE
+  category: Derivatives
+  tvl_usd: 1
+  value: ''
+- target_id: dinotopia_finance
+  name: Dinotopia Finance
+  target_type: CONTRACT_ADDRESS
+  value: '0xfe8ffb60a2b6d46102caa35739be465e600d0f5e'
+  category: Algo-Stables
+  tvl_usd: 1
+  symbol: FOSSIL
+  verification_url: https://bscscan.com/address/0xfE8FFB60a2B6d46102caa35739Be465E600D0f5E
+- target_id: nemesis_dao
+  name: Nemesis DAO
+  target_type: CONTRACT_ADDRESS
+  value: '0x8ac9dc3358a2db19fdd57f433ff45d1fc357afb3'
+  category: Reserve Currency
+  tvl_usd: 0
+  symbol: NMS
+  source_repository: NemesisDao
+  verification_url: https://bscscan.com/address/0x8AC9DC3358A2dB19fDd57f433ff45d1fc357aFb3
+- target_id: wrapped_bnb
+  name: Wrapped BNB
+  target_type: PROTOCOL_SURFACE
+  value: https://www.kava.io
+  category: Bridge
+  tvl_usd: 0
+  app_url: https://www.kava.io
+- target_id: alyx_finance
+  name: Alyx finance
+  target_type: CONTRACT_ADDRESS
+  value: '0x2701c7cbf3220fff6e6ceaabbcd9b932eb11e3ff'
+  category: Reserve Currency
+  tvl_usd: 0
+  symbol: ALYX
+  verification_url: https://bscscan.com/address/0x2701C7cBf3220FFF6e6CEaabbCD9B932Eb11E3Ff
+- target_id: fairylaunch
+  name: FairyLaunch
+  target_type: PROTOCOL_SURFACE
+  category: Launchpad
+  tvl_usd: 0
+  source_repository: FairyLaunch
+  value: ''
+- target_id: pok_vault
+  name: POK Vault
+  target_type: PROTOCOL_SURFACE
+  value: https://www.pokvault.xyz/
+  category: Yield
+  tvl_usd: 0
+  app_url: https://www.pokvault.xyz/
+- target_id: panda_chef
+  name: Panda Chef
+  target_type: CONTRACT_ADDRESS
+  value: '0x47dcc83a14ad53ed1f13d3cae8aa4115f07557c0'
+  category: Farm
+  tvl_usd: 0
+  symbol: PNDA
+  verification_url: https://bscscan.com/address/0x47DcC83a14aD53Ed1f13d3CaE8AA4115f07557C0
+- target_id: ridotto
+  name: Ridotto
+  target_type: CONTRACT_ADDRESS
+  value: '0x4740735aa98dc8aa232bd049f8f0210458e7fca3'
+  category: Luck Games
+  tvl_usd: 0
+  symbol: RDT
+  verification_url: https://bscscan.com/address/0x4740735aa98dc8aa232bd049f8f0210458e7fca3
+  app_url: https://ridotto.io
+- target_id: oraclefreedollar
+  name: OracleFreeDollar
+  target_type: PROTOCOL_SURFACE
+  value: https://oraclefreedollar.org
+  category: CDP
+  tvl_usd: 0
+  source_repository: oraclefreedollar
+  app_url: https://oraclefreedollar.org
+- target_id: harbor_market
+  name: Harbor Market
+  target_type: CONTRACT_ADDRESS
+  value: '0x42c95788f791a2be3584446854c8d9bb01be88a9'
+  category: Lending
+  tvl_usd: 0
+  symbol: HBR
+  verification_url: https://bscscan.com/address/0x42c95788f791a2be3584446854c8d9bb01be88a9
+- target_id: dexfinance_bsc
+  name: DexFinance BSC
+  target_type: PROTOCOL_SURFACE
+  value: https://dexfi.com/
+  category: Yield Aggregator
+  tvl_usd: 0
+  symbol: GDEX
+  app_url: https://dexfi.com/
+- target_id: dios_finance
+  name: Dios Finance
+  target_type: CONTRACT_ADDRESS
+  value: '0x08eecf5d03bda3df2467f6af46b160c24d931de7'
+  category: Reserve Currency
+  tvl_usd: 0
+  symbol: DIOS
+  verification_url: https://bscscan.com/address/0x08eEcF5d03bDA3dF2467F6AF46b160c24D931DE7
