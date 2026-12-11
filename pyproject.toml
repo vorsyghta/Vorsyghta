@@ -78,6 +78,7 @@ dev = [
     "mypy>=1.7.0",
     "pre-commit>=3.6.0",
     "bandit>=1.7.5",
+    "slither-analyzer>=0.10.4",
     "coverage>=7.3.2",
     "slither-analyzer>=0.11.2",
     "sphinx>=7.2.6",
