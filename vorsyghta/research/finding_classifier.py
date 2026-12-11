@@ -437,12 +437,16 @@ def _curl_exposure(line: str, tech: str) -> Optional[ClassifiedFinding]:
     low = line.lower()
     for needle, title, description in _CURL_EXPOSURE_SIGNATURES:
         if needle in low:
-            # Severity keys off the matched rule's title, not off body text:
-            # a Content-Type match carries no "help " text and must still score
-            # medium, while a bare status line falls through to no finding.
-            sensitive = any(
-                k in title.lower() for k in ("metrics", "prometheus")
-            ) or any(k in low for k in ("index of", "[core]"))
+            # Severity keys off the matched rule, not body text: a Content-Type
+            # metrics match carries no "# help" line yet is no weaker evidence
+            # of disclosure. Directory listings and bare inventories score low;
+            # metrics telemetry and VCS metadata score medium.
+            title_low = title.lower()
+            sensitive = (
+                ("metrics" in title_low or "prometheus" in title_low)
+                or "version-control" in title_low
+                or "[core]" in low
+            )
             score = 5.3 if sensitive else 3.7
             return _finding(
                 title=title,
