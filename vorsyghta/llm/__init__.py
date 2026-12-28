@@ -1,11 +1,6 @@
-"""Comprehensive LLM integration package for ThreatSimGPT.
+"""LLM integration package for Vorsyghta (community edition).
 
-This package provides complete LLM integration including:
-- Provider abstraction layer (OpenAI, Anthropic)
-- Advanced prompt engineering framework
-- Content generation service
-- Safety validation and quality assessment
-- Request/response models and configuration
+Provides LLM provider abstraction for threat scenario generation.
 """
 
 # Core models and enums
@@ -21,56 +16,26 @@ from .models import (
     PromptTemplate,
 )
 
+# Base provider interface
+from .base import BaseLLMProvider, LLMResponse as BaseLLMResponse
+
 # Provider system
-try:
-    from .providers import (
-        AnthropicProvider,
-        BaseLLMProvider,
-        LLMProviderManager,
-        OpenAIProvider,
-        RateLimiter,
-    )
-except ImportError:
-    # Fallback - providers are not yet implemented in the separate files
-    # Use the implementation from providers.py
-    from .providers_new import (
-        AnthropicProvider,
-        BaseLLMProvider,
-        LLMProviderManager,
-        OpenAIProvider,
-        RateLimiter,
-    )
-
-# Prompt engineering
-from .prompts import (
-    PromptContextBuilder,
-    PromptEngine,
-    PromptTemplateLibrary,
+from .providers import (
+    AnthropicProvider,
+    AzureOpenAIProvider,
+    DeepSeekProvider,
+    NVIDIAProvider,
+    OllamaProvider,
+    OpenAIProvider,
+    OpenRouterProvider,
+    PydanticAIProvider,
 )
 
-# Content generation service
-from .generation import ContentGenerationService
+# Manager
+from .manager import LLMManager
 
-# Validation and safety
-from .validation import (
-    ContentValidator,
-    QualityResult,
-    SafetyFilter,
-    SafetyLevel,
-    SafetyResult,
-)
-
-# Model fallback chain for high availability
-from .fallback_chain import (
-    ModelFallbackChain,
-    FallbackChainConfig,
-    SelectionStrategy,
-    CircuitState,
-    HealthStatus,
-    AllProvidersFailedError,
-    CircuitOpenError,
-    create_fallback_chain,
-)
+# Exceptions
+from .exceptions import LLMError, ProviderError
 
 __all__ = [
     # Models and enums
@@ -84,35 +49,24 @@ __all__ = [
     "PromptContext",
     "PromptTemplate",
 
-    # Provider system
-    "AnthropicProvider",
+    # Base provider
     "BaseLLMProvider",
-    "LLMProviderManager",
+    "BaseLLMResponse",
+
+    # Providers
+    "AnthropicProvider",
+    "AzureOpenAIProvider",
+    "DeepSeekProvider",
+    "NVIDIAProvider",
+    "OllamaProvider",
     "OpenAIProvider",
-    "RateLimiter",
+    "OpenRouterProvider",
+    "PydanticAIProvider",
 
-    # Prompt engineering
-    "PromptContextBuilder",
-    "PromptEngine",
-    "PromptTemplateLibrary",
+    # Manager
+    "LLMManager",
 
-    # Content generation
-    "ContentGenerationService",
-
-    # Validation and safety
-    "ContentValidator",
-    "QualityResult",
-    "SafetyFilter",
-    "SafetyLevel",
-    "SafetyResult",
-
-    # Model fallback chain
-    "ModelFallbackChain",
-    "FallbackChainConfig",
-    "SelectionStrategy",
-    "CircuitState",
-    "HealthStatus",
-    "AllProvidersFailedError",
-    "CircuitOpenError",
-    "create_fallback_chain",
+    # Exceptions
+    "LLMError",
+    "ProviderError",
 ]

@@ -1,0 +1,78 @@
+Vorsyghta Community Edition
+Copyright 2025-2026 Vorsyghta Team
+
+This product includes software developed by the Vorsyghta Team and
+third-party contributors. The following components are included under
+their respective licenses:
+
+Apache License 2.0 components:
+- vorsyghta (core simulation engine, CLI, templates, LLM provider abstraction,
+  configuration, safety primitives, utilities)
+
+Third-party Python dependencies (see pyproject.toml and poetry.lock for
+full list with versions):
+- pydantic, pydantic-settings - MIT
+- pyyaml - MIT
+- click - BSD-3-Clause
+- rich - MIT
+- openai - MIT
+- anthropic - MIT
+- asyncpg - Apache-2.0 / BSD-3-Clause
+- aiosqlite - Apache-2.0
+- redis - MIT
+- SQLAlchemy - MIT
+- greenlet - MIT
+- alembic - MIT
+- httpx - Apache-2.0
+- jinja2 - BSD-3-Clause
+- structlog - Apache-2.0
+- prometheus-client - Apache-2.0
+- aiofiles - Apache-2.0
+- python-multipart - MIT
+- python-jose - MIT
+- passlib - BSD-3-Clause
+- tenacity - Apache-2.0
+- anyio - Apache-2.0 / MIT
+- aiohttp - Apache-2.0
+- requests - Apache-2.0
+- mcp - MIT
+- pyjwt - MIT
+- cryptography - Apache-2.0 / BSD-3-Clause
+- idna - BSD-3-Clause / Unicode-DFS-2020
+- beautifulsoup4 - MIT
+- psutil - BSD-3-Clause
+- python-dotenv - BSD-3-Clause
+- numpy - BSD-3-Clause
+- scipy - BSD-3-Clause
+- scikit-learn - BSD-3-Clause
+- psycopg2-binary - LGPL-3.0
+- lxml - BSD-3-Clause
+- python-dateutil - Apache-2.0 / BSD-3-Clause
+- email-validator - MIT
+- asyncssh - MIT
+- defusedxml - PSF-2.0
+- stripe - MIT
+- pydantic-ai - MIT
+- azure-identity - MIT
+- azure-keyvault-secrets - MIT
+- azure-communication-email - MIT
+- Django - BSD-3-Clause
+- djangorestframework - BSD-3-Clause
+- djangorestframework-simplejwt - MIT
+- django-cors-headers - MIT
+
+Docker images used in docker-compose.yml:
+- postgres:16-alpine - PostgreSQL License
+- redis:7-alpine - BSD-3-Clause
+- ollama/ollama:latest - various (see ollama/ollama repository)
+- prom/prometheus:latest - Apache-2.0
+- grafana/grafana:latest - AGPL-3.0
+- dpage/pgadmin4:latest - PostgreSQL License
+- axllent/mailpit:latest - MIT
+
+The Vorsyghta Community Edition is licensed under Apache License 2.0.
+See LICENSE for details.
+
+Commercial modules are NOT included in this community edition and require
+a separate commercial license. See docs/licensing/COMPONENT_MATRIX.md for
+details on commercial components.

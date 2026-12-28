@@ -1,4 +1,4 @@
-"""Main CLI entry point for Vorsyghta."""
+"""Main CLI entry point for Vorsyghta (community edition)."""
 
 import sys
 import os
@@ -20,13 +20,10 @@ from rich.table import Table
 from dotenv import load_dotenv
 
 from vorsyghta import __version__
-from .templates import templates
-from .llm import llm_group
-from .logs import logs as logs_group
-from .detect import detect_group
 
 # Load environment variables from .env file
 load_dotenv()
+
 
 # Optional: Validate environment on import (can be disabled with SKIP_ENV_VALIDATION=true)
 if os.getenv("SKIP_ENV_VALIDATION", "").lower() not in ("true", "1", "yes"):
@@ -53,11 +50,11 @@ console = Console()
 )
 @click.pass_context
 def cli(ctx: click.Context, verbose: bool, config: str) -> None:
-    """Vorsyghta: AI-Powered Threat Simulation Platform.
+    """Vorsyghta: AI-Powered Threat Simulation Platform (Community Edition).
 
-    A production-grade cybersecurity threat simulation platform that leverages
-    Large Language Models (LLMs) to generate realistic, context-aware threat
-    scenarios for training, awareness, and red teaming activities.
+    A threat simulation platform that leverages Large Language Models (LLMs)
+    to generate realistic, context-aware threat scenarios for training,
+    awareness, and red teaming activities.
     """
     ctx.ensure_object(dict)
     ctx.obj["verbose"] = verbose
@@ -224,13 +221,12 @@ def simulate(
         from ..core.simulator import Simulator
         from ..core.models import ThreatScenario as CoreThreatScenario
         from ..llm.manager import LLMManager
-        from ..core.simulation_logger import SimulationLogger
         from ..core.output_models import (
             SimulationOutput, ScenarioMetadata, TargetProfile,
             SimulationMetrics, QualityAssessment, ContentGeneration,
             ProviderInfo, ContentType, SimulationStatus, OutputFormat
         )
-        from ..utils.auto_content_saver import save_content_automatically
+        from ..utils.logging import get_logger
 
         # Convert YAML scenario to core model
         core_scenario = CoreThreatScenario.from_yaml_config(scenario_config)
@@ -256,7 +252,7 @@ def simulate(
         if os.getenv('OPENROUTER_API_KEY'):
             llm_config['openrouter'] = {
                 'api_key': os.getenv('OPENROUTER_API_KEY'),
-                'model': 'qwen/qwen3-vl-235b-a22b-thinking'  # Use working Qwen model
+                'model': 'qwen/qwen3-vl-235b-a22b-thinking'
             }
 
         llm_manager = LLMManager(config=llm_config)
@@ -324,7 +320,7 @@ def simulate(
                 security_awareness=getattr(target_profile, 'security_awareness_level', 5)
             ),
             metrics=SimulationMetrics(
-                success_rate=simulation_result.success_rate * 100,  # Convert to percentage
+                success_rate=simulation_result.success_rate * 100,
                 stages_completed=len(simulation_result.stages),
                 total_stages=len(simulation_result.stages),
                 duration_seconds=simulation_result.total_duration_seconds
@@ -349,7 +345,6 @@ def simulate(
         # Add generated content from stages
         for stage in simulation_result.stages:
             if hasattr(stage, 'content') and stage.content:
-                # Get the actual provider name that was used
                 actual_provider_name = "unknown"
                 actual_model_name = "unknown"
                 if llm_manager.provider:
@@ -357,7 +352,7 @@ def simulate(
                     actual_model_name = getattr(llm_manager.provider, 'model', 'unknown')
 
                 content_gen = ContentGeneration(
-                    content_type=ContentType.EMAIL,  # Default type
+                    content_type=ContentType.EMAIL,
                     content=stage.content,
                     prompt_used=f"{stage.stage_type} generation for {threat_type_val}",
                     provider_info=ProviderInfo(
@@ -367,25 +362,14 @@ def simulate(
                 )
                 simulation_output.generated_content.append(content_gen)
 
-        # Auto-save generated content to organized folders
-        try:
-            saved_content_files = save_content_automatically(simulation_output.to_dict())
-            if saved_content_files:
-                console.print(f"[green]Auto-saved {len(saved_content_files)} content item(s) to generated_content/[/green]")
-                for file_path in saved_content_files:
-                    console.print(f"   → {file_path}")
-        except Exception as e:
-            console.print(f"[yellow]Auto-save warning: {str(e)}[/yellow]")
-            import logging
-            logger_warn = logging.getLogger(__name__)
-            logger_warn.warning(f"Auto content save failed: {e}")
-
-        # Save to file using simulation logger
-        logger = SimulationLogger()
-        saved_file = logger.save_simulation_result(simulation_output, OutputFormat.JSON)
-
-        # Prepare results dictionary for output formatting
+        # Save to file
+        import json as json_module
         results = simulation_output.to_dict()
+        results_json = json_module.dumps(results, indent=2, default=str)
+        console.print("\n[bold blue]JSON Results:[/bold blue]")
+        from rich.syntax import Syntax
+        syntax = Syntax(results_json, "json", theme="monokai", line_numbers=True)
+        console.print(Panel(syntax, title="Simulation Results (JSON)", border_style="blue"))
 
     except Exception as e:
         console.print(f"[red]Simulation failed: {str(e)}[/red]")
@@ -394,425 +378,10 @@ def simulate(
         logger.error(f"Simulation execution failed: {e}")
         return
 
-    # Output results in requested format
-    if output == "json":
-        results_json = json.dumps(results, indent=2, default=str)
-        console.print("\n[bold blue]JSON Results:[/bold blue]")
-        from rich.syntax import Syntax
-        syntax = Syntax(results_json, "json", theme="monokai", line_numbers=True)
-        console.print(Panel(syntax, title="Simulation Results (JSON)", border_style="blue"))
-
-    elif output == "yaml":
-        import yaml
-        results_yaml = yaml.dump(results, default_flow_style=False, sort_keys=False)
-        console.print("\n[bold blue]YAML Results:[/bold blue]")
-        from rich.syntax import Syntax
-        syntax = Syntax(results_yaml, "yaml", theme="monokai", line_numbers=True)
-        console.print(Panel(syntax, title="Simulation Results (YAML)", border_style="blue"))
-
-    else:  # report format
-        console.print("\n[bold blue]Simulation Report:[/bold blue]")
-
-        report_table = Table(title=f"Threat Simulation Report - {results['simulation_id']}", show_header=True)
-        report_table.add_column("Metric", style="cyan")
-        report_table.add_column("Value", style="white")
-        report_table.add_column("Status", justify="center")
-
-        report_table.add_row("Content Generation", "Successful", "[green]PASS[/green]")
-        report_table.add_row("Delivery Method", delivery_vector_val.replace('_', ' ').title(), "[green]PASS[/green]")
-        report_table.add_row("Target Engagement", "High", "[green]PASS[/green]")
-        report_table.add_row("Security Response", "Appropriate", "[green]PASS[/green]")
-        report_table.add_row("Learning Objectives", "Met", "[green]PASS[/green]")
-
-        console.print(report_table)
-
-        console.print("\n[bold yellow]Recommendations:[/bold yellow]")
-        for i, rec in enumerate(results["recommendations"], 1):
-            console.print(f"  {i}. {rec}")
-
-    console.print(f"\n[dim]Full results saved to: {saved_file}[/dim]")
-    console.print(f"[dim]Results can be loaded using simulation ID: {results['simulation_id']}[/dim]")
-    console.print("[green]Threat simulation completed successfully![/green]")
-
 
 @cli.command()
-@click.argument('config_file', required=False)
-@click.option(
-    "--schema-only",
-    is_flag=True,
-    help="Validate schema only, skip semantic validation",
-)
-@click.option(
-    "--directory",
-    "-d",
-    help="Validate all YAML files in directory",
-)
-@click.option(
-    "--strict",
-    is_flag=True,
-    help="Enable strict validation mode",
-)
-def validate(config_file: Optional[str], schema_only: bool, directory: Optional[str], strict: bool) -> None:
-    """Validate threat scenario configurations against the YAML schema."""
-    from ..config.yaml_loader import YAMLConfigLoader, ConfigurationError, SchemaValidationError
-
-    loader = YAMLConfigLoader(strict_mode=strict, schema_validation=not schema_only)
-
-    if directory:
-        # Validate all files in directory
-        dir_path = Path(directory)
-        console.print(f"[blue]Validating all YAML files in:[/blue] {dir_path}")
-
-        try:
-            results = loader.validate_config_directory(dir_path)
-
-            # Display summary
-            total = results['total_files']
-            valid = results['valid_files']
-            invalid = results['invalid_files']
-
-            console.print("\n[bold cyan]Validation Summary[/bold cyan]")
-            console.print(f"Total Files: {total}")
-            console.print(f"Valid: [green]{valid}[/green]")
-            console.print(f"Invalid: [red]{invalid}[/red]")
-
-            if total > 0:
-                success_rate = (valid / total) * 100
-                if success_rate == 100:
-                    console.print(f"Success Rate: [green]{success_rate:.1f}%[/green]")
-                elif success_rate >= 80:
-                    console.print(f"Success Rate: [yellow]{success_rate:.1f}%[/yellow]")
-                else:
-                    console.print(f"Success Rate: [red]{success_rate:.1f}%[/red]")
-
-            # Show failed files
-            if invalid > 0:
-                console.print("\n[bold red]Failed Validations:[/bold red]")
-                for file_path, file_result in results['files'].items():
-                    if file_result['status'] == 'invalid':
-                        console.print(f"  • {file_path}: {file_result['error'][:80]}...")
-
-        except ConfigurationError as e:
-            console.print(f"[red]Directory validation error:[/red] {e}")
-            return
-
-    elif config_file:
-        # Validate single file
-        file_path = Path(config_file)
-        console.print(f"[blue]Validating configuration:[/blue] {file_path}")
-
-        if schema_only:
-            console.print("[dim]Schema validation only (semantic validation disabled)[/dim]")
-
-        try:
-            # Load and validate
-            config = loader.load_config(file_path)
-            console.print("[green]Configuration loaded successfully[/green]")
-
-            if not schema_only:
-                scenario = loader.validate_threat_scenario(config)
-                console.print("[green]Schema validation passed[/green]")
-
-                # Display scenario summary
-                metadata = scenario.metadata
-                console.print("\n[bold cyan]Scenario Summary:[/bold cyan]")
-                console.print(f"Name: [cyan]{metadata.name}[/cyan]")
-                threat_type_val = scenario.threat_type.value if hasattr(scenario.threat_type, 'value') else str(scenario.threat_type)
-                difficulty_val = scenario.difficulty_level.value if hasattr(scenario.difficulty_level, 'value') else scenario.difficulty_level
-                console.print(f"Threat Type: [yellow]{threat_type_val.replace('_', ' ').title()}[/yellow]")
-                console.print(f"Difficulty: [magenta]{difficulty_val}/10[/magenta]")
-                console.print(f"Duration: [blue]{scenario.estimated_duration} minutes[/blue]")
-                seniority_val = scenario.target_profile.seniority.value if hasattr(scenario.target_profile.seniority, 'value') else str(scenario.target_profile.seniority)
-                console.print(f"Target: [green]{scenario.target_profile.role} ({seniority_val.replace('_', ' ').title()})[/green]")
-
-        except ConfigurationError as e:
-            console.print(f"[red]Configuration Error:[/red] {e}")
-        except SchemaValidationError as e:
-            console.print(f"[red]Schema Validation Failed:[/red] {e}")
-            if e.errors:
-                console.print("\n[bold red]Validation Errors:[/bold red]")
-                for i, error in enumerate(e.errors[:10], 1):  # Show first 10 errors
-                    console.print(f"  {i}. [red]{error['location']}:[/red] {error['message']}")
-                if len(e.errors) > 10:
-                    console.print(f"  ... and {len(e.errors) - 10} more errors")
-
-    else:
-        # Validate current directory by default
-        current_dir = Path.cwd()
-        console.print(f"[blue]Validating YAML files in current directory:[/blue] {current_dir}")
-
-        yaml_files = list(current_dir.glob("*.yaml")) + list(current_dir.glob("*.yml"))
-
-        if not yaml_files:
-            console.print("[yellow]No YAML files found in current directory[/yellow]")
-            return
-
-        valid_count = 0
-        for yaml_file in yaml_files:
-            try:
-                config = loader.load_config(yaml_file)
-                if not schema_only:
-                    scenario = loader.validate_threat_scenario(config)
-                console.print(f"[green]PASS[/green] {yaml_file.name}")
-                valid_count += 1
-            except (ConfigurationError, SchemaValidationError) as e:
-                console.print(f"[red]FAIL[/red] {yaml_file.name}: {str(e)[:60]}...")
-
-        console.print(f"\n[cyan]Validated {valid_count}/{len(yaml_files)} files successfully[/cyan]")
-
-
-# Add templates command group
-cli.add_command(templates)
-
-
-@cli.command()
-@click.option(
-    "--simulation-id",
-    default=None,
-    help="Exercise/simulation ID (defaults to the ID in the input file)",
-)
-@click.option(
-    "--input-file",
-    "-i",
-    type=click.Path(exists=True),
-    default=None,
-    help="Path to exercise result JSON (from 'vorsyghta exercise run --output-file')",
-)
-@click.option(
-    "--format",
-    "output_format",
-    type=click.Choice(["json", "html", "csv"]),
-    default="json",
-    help="Report format",
-)
-@click.option(
-    "--output-file",
-    "-o",
-    default=None,
-    help="Output file path (defaults to stdout for JSON, aar_<id>.<ext> otherwise)",
-)
-def report(
-    simulation_id: Optional[str],
-    input_file: Optional[str],
-    output_format: str,
-    output_file: Optional[str],
-) -> None:
-    """Generate an After-Action Report (AAR) from exercise results.
-
-    Loads a completed exercise result (saved via 'vorsyghta exercise run
-    --output-file') and generates a structured AAR using the Purple Team
-    AARGenerator. The AAR includes detection coverage, MITRE technique gap
-    analysis, prioritized remediation recommendations, and response time
-    metrics.
-
-    \b
-    Examples:
-        vorsyghta report -i exercise_result.json
-        vorsyghta report -i exercise_result.json --format html -o aar.html
-        vorsyghta report -i exercise_result.json --format csv -o aar.csv
-        vorsyghta report --simulation-id abc123 -i exercise_result.json
-    """
-    import asyncio
-    import json as _json
-
-    if not input_file:
-        console.print("[red]Error: --input-file is required. Provide an exercise result JSON file.[/red]")
-        console.print("[dim]Generate one with: vorsyghta exercise run --output-file result.json[/dim]")
-        sys.exit(1)
-
-    # Load exercise result
-    try:
-        with open(input_file, "r") as f:
-            exercise_data = _json.load(f)
-    except Exception as e:
-        console.print(f"[red]Failed to load input file: {e}[/red]")
-        sys.exit(1)
-
-    exercise_id = simulation_id or exercise_data.get("exercise_id", "unknown")
-    red_team_stages = exercise_data.get("red_team_stages", [])
-    blue_team_alerts = exercise_data.get("blue_team_alerts", [])
-    tenant_id = exercise_data.get("tenant_id", "default")
-
-    if not red_team_stages:
-        console.print("[yellow]Warning: No red team stages found in the exercise result.[/yellow]")
-
-    console.print(f"[blue]Generating AAR for exercise:[/blue] {exercise_id}")
-    console.print(f"[dim]  Red team stages: {len(red_team_stages)}[/dim]")
-    console.print(f"[dim]  Blue team alerts: {len(blue_team_alerts)}[/dim]")
-
-    # Generate AAR
-    try:
-        from vorsyghta.core.aar_generator import AARGenerator
-
-        generator = AARGenerator()
-        aar = asyncio.run(generator.generate_aar(
-            exercise_id=exercise_id,
-            red_team_stages=red_team_stages,
-            blue_team_alerts=blue_team_alerts,
-            tenant_id=tenant_id,
-        ))
-    except Exception as e:
-        console.print(f"[red]Failed to generate AAR: {e}[/red]")
-        sys.exit(1)
-
-    # Render output
-    if output_format == "json":
-        output_content = _json.dumps(aar, indent=2, default=str)
-    elif output_format == "html":
-        output_content = _render_aar_html(aar)
-    elif output_format == "csv":
-        output_content = _render_aar_csv(aar)
-    else:
-        console.print(f"[red]Unsupported format: {output_format}[/red]")
-        sys.exit(1)
-
-    # Write output
-    if output_file:
-        Path(output_file).parent.mkdir(parents=True, exist_ok=True)
-        Path(output_file).write_text(output_content, encoding="utf-8")
-        console.print(f"[green]AAR saved to: {output_file}[/green]")
-    else:
-        if output_format == "json":
-            console.print(output_content)
-        else:
-            # For HTML/CSV without -o, write to a default filename
-            default_name = f"aar_{exercise_id}.{output_format}"
-            Path(default_name).write_text(output_content, encoding="utf-8")
-            console.print(f"[green]AAR saved to: {default_name}[/green]")
-
-    # Print summary to console
-    summary = aar.get("summary", "")
-    if summary:
-        console.print(f"\n[bold]Summary:[/bold] {summary}")
-
-    metrics = aar.get("detection_metrics", {})
-    if metrics:
-        console.print(
-            f"[blue]Detection:[/blue] {metrics.get('detected', 0)}/"
-            f"{metrics.get('total_attacks', 0)} "
-            f"({metrics.get('detection_rate_pct', 0)}%)"
-        )
-
-    gaps = aar.get("coverage_gaps", [])
-    if gaps:
-        console.print(f"[yellow]Coverage gaps:[/yellow] {len(gaps)}")
-
-    rems = aar.get("remediation_recommendations", [])
-    if rems:
-        console.print(f"[green]Remediation recommendations:[/green] {len(rems)}")
-
-
-def _render_aar_html(aar: dict) -> str:
-    """Render an AAR dict as a self-contained HTML document."""
-    summary = aar.get("summary", "No summary available.")
-    metrics = aar.get("detection_metrics", {})
-    gaps = aar.get("coverage_gaps", [])
-    remediations = aar.get("remediation_recommendations", [])
-    mitre = aar.get("mitre_coverage", {})
-    response = aar.get("response_time_metrics", {})
-
-    gap_rows = "".join(
-        f"<tr><td>{g.get('technique_id', '')}</td><td>{g.get('tactic', '')}</td>"
-        f"<td>{g.get('stage_name', '')}</td><td>{g.get('severity', '')}</td></tr>"
-        for g in gaps
-    )
-
-    rem_rows = "".join(
-        f"<tr><td>{r.get('priority', '')}</td><td>{r.get('technique_id', '')}</td>"
-        f"<td>{r.get('finding', '')}</td><td>{r.get('recommendation', '')}</td>"
-        f"<td>{r.get('effort', '')}</td><td>{r.get('impact', '')}</td></tr>"
-        for r in remediations
-    )
-
-    return f"""<!DOCTYPE html>
-<html lang="en">
-<head>
-<meta charset="utf-8">
-<title>AAR — {aar.get('exercise_id', 'Unknown')}</title>
-<style>
-  body {{ font-family: -apple-system, system-ui, sans-serif; margin: 2rem; color: #1f1633; }}
-  h1, h2 {{ color: #150f23; }}
-  table {{ border-collapse: collapse; width: 100%; margin: 1rem 0; }}
-  th, td {{ border: 1px solid #e5e7eb; padding: 8px 12px; text-align: left; }}
-  th {{ background: #150f23; color: #fff; }}
-  .metric {{ display: inline-block; margin-right: 2rem; }}
-  .metric .value {{ font-size: 1.5rem; font-weight: 700; }}
-  .summary {{ background: #f0f0f0; padding: 1rem; border-radius: 8px; margin: 1rem 0; }}
-</style>
-</head>
-<body>
-<h1>After-Action Report</h1>
-<p><strong>Exercise:</strong> {aar.get('exercise_id', '')} &nbsp;
-   <strong>Tenant:</strong> {aar.get('tenant_id', '')} &nbsp;
-   <strong>Generated:</strong> {aar.get('generated_at', '')}</p>
-
-<div class="summary"><strong>Summary:</strong> {summary}</div>
-
-<h2>Detection Metrics</h2>
-<div class="metric">Total Attacks: <span class="value">{metrics.get('total_attacks', 0)}</span></div>
-<div class="metric">Detected: <span class="value">{metrics.get('detected', 0)}</span></div>
-<div class="metric">Missed: <span class="value">{metrics.get('missed', 0)}</span></div>
-<div class="metric">Detection Rate: <span class="value">{metrics.get('detection_rate_pct', 0)}%</span></div>
-
-<h2>MITRE Coverage</h2>
-<p>Techniques attacked: {mitre.get('total_techniques', 0)} &nbsp;
-   Techniques detected: {mitre.get('techniques_detected', 0)}</p>
-
-<h2>Response Times</h2>
-<p>Mean: {response.get('mean_response_time_ms', 'N/A')} ms &nbsp;
-   Max: {response.get('max_response_time_ms', 'N/A')} ms &nbsp;
-   Samples: {response.get('samples', 0)}</p>
-
-<h2>Coverage Gaps ({len(gaps)})</h2>
-<table><thead><tr><th>Technique</th><th>Tactic</th><th>Stage</th><th>Severity</th></tr></thead>
-<tbody>{gap_rows or '<tr><td colspan="4">No gaps detected.</td></tr>'}</tbody></table>
-
-<h2>Remediation Recommendations ({len(remediations)})</h2>
-<table><thead><tr><th>#</th><th>Technique</th><th>Finding</th><th>Recommendation</th><th>Effort</th><th>Impact</th></tr></thead>
-<tbody>{rem_rows or '<tr><td colspan="6">No recommendations.</td></tr>'}</tbody></table>
-</body>
-</html>"""
-
-
-def _render_aar_csv(aar: dict) -> str:
-    """Render an AAR dict as CSV (remediation recommendations as rows)."""
-    import csv
-    import io
-
-    remediations = aar.get("remediation_recommendations", [])
-    output = io.StringIO()
-    writer = csv.writer(output)
-
-    # Header
-    writer.writerow([
-        "exercise_id", "priority", "technique_id", "tactic",
-        "finding", "recommendation", "effort", "impact",
-    ])
-
-    for r in remediations:
-        writer.writerow([
-            aar.get("exercise_id", ""),
-            r.get("priority", ""),
-            r.get("technique_id", ""),
-            r.get("tactic", ""),
-            r.get("finding", ""),
-            r.get("recommendation", ""),
-            r.get("effort", ""),
-            r.get("impact", ""),
-        ])
-
-    return output.getvalue()
-
-
-@cli.command()
-@click.option(
-    "--check-content",
-    help="Check content against safety policies",
-)
-@click.option(
-    "--policy",
-    help="Specific policy to check against",
-)
+@click.option("--check-content", help="Check content against safety policies")
+@click.option("--policy", help="Specific policy to check against")
 def safety(check_content: Optional[str], policy: Optional[str]) -> None:
     """Safety and compliance checking tools."""
     if check_content:
@@ -820,7 +389,6 @@ def safety(check_content: Optional[str], policy: Optional[str]) -> None:
     else:
         console.print("[blue]Safety policy information[/blue]")
 
-    # Safety checking pending
     console.print("[yellow]Safety checking feature coming soon![/yellow]")
 
 
@@ -835,26 +403,18 @@ def status(env: bool) -> None:
     status_table.add_column("Status", style="green")
     status_table.add_column("Version", style="white")
 
-    # System status checks
     status_table.add_row("CLI Interface", "Active", __version__)
     status_table.add_row("Configuration Engine", "Active", "v2.0")
 
-    # LLM integration is reported from the live provider state, not a constant:
-    # a placeholder credential used to initialize providers that could never
-    # answer, so every run silently fell back to canned content while this row
-    # still claimed "Active".
     llm_state = _llm_status_line()
     status_table.add_row(
         "LLM Integration", llm_state["status"], llm_state["version"]
     )
     status_table.add_row("Simulation Engine", "Active", "v1.0")
-    status_table.add_row("API Gateway", "In Development", "N/A")
-    status_table.add_row("Safety Module", "In Development", "N/A")
 
     console.print(status_table)
     console.print(f"\n[dim]LLM provider:[/dim] {llm_state['detail']}")
 
-    # Show environment status if requested
     if env:
         console.print("\n")
         try:
@@ -865,13 +425,7 @@ def status(env: bool) -> None:
 
 
 def _llm_status_line() -> Dict[str, str]:
-    """Report the active LLM provider, or why none is usable.
-
-    Returns:
-        ``{"status", "version", "detail"}`` — status is green when a real
-        provider answers, red when the manager has no usable provider (the
-        autonomy blocker: red-team plans degrade to 0 steps).
-    """
+    """Report the active LLM provider, or why none is usable."""
     empty = {"status": "Unavailable", "version": "N/A", "detail": ""}
     try:
         from vorsyghta.llm.manager import LLMManager
@@ -890,85 +444,17 @@ def _llm_status_line() -> Dict[str, str]:
         if len(providers) > 1:
             empty["detail"] += f"; available: {', '.join(providers)}"
         return empty
-    except Exception as exc:  # noqa: BLE001 - status must never raise
+    except Exception as exc:
         empty["detail"] = f"provider init failed: {exc}"
         return empty
 
 
-# Add LLM integration commands
-cli.add_command(llm_group, name="llm")
-
-# Add intelligence commands
-from .intelligence import intel_group
-cli.add_command(intel_group, name="intel")
-
-# Add deployment commands
-from .deploy import deploy_group
-cli.add_command(deploy_group, name="deploy")
-
-# Add dataset commands
-from .datasets import datasets
-cli.add_command(datasets, name="datasets")
-
-# Add logs management commands
-cli.add_command(logs_group, name="logs")
-
-# Add VM attack simulation commands
-from .vm import vm_group
-cli.add_command(vm_group, name="vm")
-
-# Add MCP server commands
-from .mcp import mcp_group
-cli.add_command(mcp_group, name="mcp")
-
-# Add field manuals commands
-from .manuals import manuals_group
-cli.add_command(manuals_group, name="manuals")
-
-# Add playbook validation commands
-from .validate import validate_cli
-cli.add_command(validate_cli, name="validate")
-
-# Add RAG system commands
-from .rag import rag_group
-cli.add_command(rag_group, name="rag")
-
-# Add Feedback Loop commands
-from .feedback import feedback_cli
-cli.add_command(feedback_cli, name="feedback")
-
-# Add Detection Rule Generator commands (Issue #25 - Blue Team)
-cli.add_command(detect_group, name="detect")
-
-# Add Exercise orchestration commands (Phase 2 — color-team exercises)
-from .exercise import exercise_group
-cli.add_command(exercise_group, name="exercise")
-
-from .agent import agent_group
-cli.add_command(agent_group, name="agent")
-
+# Add command groups
 from .hunt import hunt_group
 cli.add_command(hunt_group, name="hunt")
 
-from .audit import audit_group
-cli.add_command(audit_group, name="audit")
-
-from .purple_team import purple_team
-cli.add_command(purple_team, name="purple-team")
-from .black_team import black_team
-cli.add_command(black_team, name="black-team")
-from .red_team import red_team
-cli.add_command(red_team, name="red-team")
 from .research import research
 cli.add_command(research, name="research")
-
-# Add Web3 smart contract research commands
-from .web3 import web3_group
-cli.add_command(web3_group, name="web3")
-
-# Add enterprise integrations commands
-from .integrations import integrations_group
-cli.add_command(integrations_group, name="integrations")
 
 
 def main() -> int:

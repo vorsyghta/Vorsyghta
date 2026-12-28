@@ -16,7 +16,6 @@ from vorsyghta.core.models import (
     SimulationStage,
     SimulationStatus
 )
-from vorsyghta.llm.enhanced_prompts import generate_threat_prompt, ContentType
 
 logger = logging.getLogger(__name__)
 
@@ -365,43 +364,8 @@ class Simulator:
         }
 
     def _create_scenario_generation_prompt(self, scenario: ThreatScenario, stage_type: str, description: str) -> str:
-        """Create stage-specific prompts for generating actual threat scenario samples.
-
-        This method now uses the enhanced prompt system to generate high-quality,
-        context-aware prompts with chain-of-thought reasoning and industry best practices.
-        """
-        try:
-            # Map threat type to content type for enhanced prompts
-            threat_type = scenario.threat_type.value if hasattr(scenario.threat_type, 'value') else str(scenario.threat_type)
-            content_type = self._map_to_enhanced_content_type(threat_type, stage_type)
-
-            # Extract target role and difficulty from scenario
-            target_role = scenario.target_profile.get("role", "Employee") if hasattr(scenario, 'target_profile') else "Employee"
-            difficulty = getattr(scenario, 'difficulty_level', 7)
-
-            # Generate enhanced prompt using the new system
-            enhanced_prompt = generate_threat_prompt(
-                target_role=target_role,
-                threat_type=threat_type.lower(),
-                content_type=content_type,
-                difficulty_level=difficulty,
-                scenario=scenario
-            )
-
-            # Add stage-specific context to the enhanced prompt
-            stage_context = f"""
-
-Stage Context: {stage_type} - {description}
-Scenario Name: {scenario.name}
-Scenario Description: {scenario.description}
-"""
-
-            return enhanced_prompt + stage_context
-
-        except Exception as e:
-            logger.warning(f"Enhanced prompt generation failed: {e}, falling back to basic prompts")
-            # Fallback to basic prompts if enhanced system fails
-            return self._create_fallback_prompt(scenario, stage_type, description)
+        """Create stage-specific prompts for generating actual threat scenario samples."""
+        return self._create_fallback_prompt(scenario, stage_type, description)
 
     def _map_to_enhanced_content_type(self, threat_type: str, stage_type: str) -> str:
         """Map threat type and stage to ContentType for enhanced prompts."""

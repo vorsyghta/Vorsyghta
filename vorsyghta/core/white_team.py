@@ -30,12 +30,30 @@ from datetime import datetime, time, timezone
 from typing import Any, Callable, Dict, List, Optional
 from uuid import uuid4
 
-from vorsyghta.core.event_types import (
-    BusEvent,
-    EventType,
-    WhiteTeamROECheckEvent,
-    WhiteTeamROEViolationEvent,
-)
+# Simple event type definitions for community edition (no event bus dependency)
+@dataclass
+class BusEvent:
+    """Simple event for community edition."""
+    event_type: str
+    payload: Dict[str, Any]
+    timestamp: datetime = field(default_factory=datetime.utcnow)
+
+class EventType:
+    RED_TEAM_ATTACK_STAGE = "red_team_attack_stage"
+
+@dataclass
+class WhiteTeamROECheckEvent:
+    """ROE check event for community edition."""
+    rule_id: str
+    passed: bool
+    details: str
+
+@dataclass
+class WhiteTeamROEViolationEvent:
+    """ROE violation event for community edition."""
+    rule_id: str
+    severity: str
+    details: str
 
 logger = logging.getLogger(__name__)
 
@@ -887,7 +905,7 @@ class WhiteTeamCoordinator:
         return "compliant"
 
     # ------------------------------------------------------------------
-    # Event bus integration
+    # Event bus integration (community edition - stub)
     # ------------------------------------------------------------------
 
     def subscribe_to_event_bus(
@@ -896,116 +914,14 @@ class WhiteTeamCoordinator:
         tenant_id: str,
         exercise_id: Optional[str] = None,
     ) -> None:
-        """Subscribe to red team attack stages for real-time ROE enforcement.
+        """Stub for community edition — event bus integration is a commercial feature.
 
-        When a ``RED_TEAM_ATTACK_STAGE`` event is published, the coordinator
-        runs every enabled ROE rule against the stage payload. For each rule
-        a :class:`WhiteTeamROECheckEvent` is published; for each violation a
-        :class:`WhiteTeamROEViolationEvent` is published with the recommended
-        action (warn/pause/abort).
-
-        Args:
-            bus: The shared :class:`EventBus`.
-            tenant_id: Tenant scope for events to process.
-            exercise_id: Optional exercise identifier included in published
-                events.
+        In the community edition, ROE checks are performed synchronously via
+        :meth:`check_roe_rules` rather than through an event bus.
         """
-        from vorsyghta.core.event_bus import EventBus
-
-        if not isinstance(bus, EventBus):
-            raise TypeError("bus must be an EventBus instance")
-
-        async def _handler(event: BusEvent) -> None:
-            if event.tenant_id != tenant_id:
-                return
-            if event.event_type != EventType.RED_TEAM_ATTACK_STAGE:
-                return
-
-            payload = event.payload
-            stage_id = payload.get("stage_id")
-            self._observed_stages.append(payload)
-
-            for rule in self._roe_rules.values():
-                if not rule.enabled:
-                    continue
-                check_id = str(uuid4())
-                try:
-                    result = rule.check(payload)
-                except Exception as exc:  # pragma: no cover - defensive
-                    logger.warning(
-                        "ROE rule %s raised during event handling: %s",
-                        rule.rule_id,
-                        exc,
-                    )
-                    await bus.publish(
-                        WhiteTeamROECheckEvent(
-                            tenant_id=tenant_id,
-                            exercise_id=exercise_id,
-                            check_id=check_id,
-                            rule_id=rule.rule_id,
-                            rule_description=rule.description,
-                            passed=False,
-                            violation_severity=rule.severity,
-                            details=f"ROE check error: {exc}",
-                        )
-                    )
-                    continue
-
-                passed, details = self._normalize_check_result(result)
-
-                await bus.publish(
-                    WhiteTeamROECheckEvent(
-                        tenant_id=tenant_id,
-                        exercise_id=exercise_id,
-                        check_id=check_id,
-                        rule_id=rule.rule_id,
-                        rule_description=rule.description,
-                        passed=passed,
-                        violation_severity=None if passed else rule.severity,
-                        details=details or ("Compliant" if passed else "Violated"),
-                    )
-                )
-
-                if not passed:
-                    action = self._action_for_severity(rule.severity)
-                    violation_id = str(uuid4())
-                    violation = {
-                        "violation_id": violation_id,
-                        "rule_id": rule.rule_id,
-                        "severity": rule.severity,
-                        "description": rule.description,
-                        "red_team_stage_id": stage_id,
-                        "action_taken": action,
-                        "details": details or "Rule violated",
-                    }
-                    self._observed_violations.append(violation)
-
-                    await bus.publish(
-                        WhiteTeamROEViolationEvent(
-                            tenant_id=tenant_id,
-                            exercise_id=exercise_id,
-                            violation_id=violation_id,
-                            rule_id=rule.rule_id,
-                            severity=rule.severity,
-                            description=details or rule.description,
-                            red_team_stage_id=stage_id,
-                            action_taken=action,
-                        )
-                    )
-
-                    logger.warning(
-                        "ROE violation: rule=%s stage=%s severity=%s action=%s",
-                        rule.rule_id,
-                        stage_id,
-                        rule.severity,
-                        action,
-                    )
-
-        bus.subscribe(EventType.RED_TEAM_ATTACK_STAGE, _handler)
         logger.info(
-            "White Team subscribed to event bus for tenant %s exercise %s",
-            tenant_id,
-            exercise_id,
+            "White Team event bus subscription is a commercial feature. "
+            "Use check_roe_rules() for synchronous ROE validation in community edition."
         )
 
     # ------------------------------------------------------------------
