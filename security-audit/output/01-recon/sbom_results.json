@@ -1,6 +1,0 @@
-{
-  "sbom_generated": false,
-  "trivy_scan": true,
-  "trivy_file": "/Users/oluwaferanmi/Vorsyghta/security-audit/output/01-recon/trivy_scan.json",
-  "vulnerabilities": 4
-}
