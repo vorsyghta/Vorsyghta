@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Free Security Reviews for Web3 Projects — Vorsyghta</title>
+<meta name="description" content="Vorsyghta offers free security reviews for crypto and web3 founders and project teams. Scope and written approval come first — submitting does not start any testing.">
+<style>
+  :root {
+    --bg: #0b0e1a;
+    --bg-soft: #121629;
+    --card: #161b33;
+    --line: #262d4d;
+    --text: #e8eaf6;
+    --muted: #9aa3c7;
+    --accent: #7c6cff;
+    --accent-2: #38d9d9;
+    --warn: #ffb454;
+    --ok: #4ade80;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    line-height: 1.6;
+  }
+  a { color: var(--accent-2); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+  .wrap { max-width: 960px; margin: 0 auto; padding: 0 24px; }
+
+  header {
+    border-bottom: 1px solid var(--line);
+    background: linear-gradient(180deg, #10142a 0%, var(--bg) 100%);
+    padding: 18px 0;
+    position: sticky; top: 0; z-index: 10;
+    backdrop-filter: blur(6px);
+  }
+  .nav { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+  .brand { display: flex; align-items: baseline; gap: 10px; font-weight: 700; font-size: 1.25rem; letter-spacing: 0.4px; }
+  .brand .gate { color: var(--accent); }
+  .brand small { color: var(--muted); font-weight: 400; font-size: 0.75rem; }
+  .nav-links { display: flex; gap: 18px; flex-wrap: wrap; font-size: 0.92rem; }
+
+  .hero { padding: 72px 0 48px; text-align: center; }
+  .hero h1 {
+    font-size: clamp(1.9rem, 4.5vw, 3rem);
+    line-height: 1.15;
+    background: linear-gradient(90deg, var(--accent) 0%, var(--accent-2) 100%);
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+    margin-bottom: 16px;
+  }
+  .hero p.tagline { color: var(--muted); font-size: 1.1rem; max-width: 640px; margin: 0 auto 10px; }
+  .hero p.notice {
+    color: var(--warn); font-size: 0.95rem; max-width: 640px; margin: 0 auto 28px;
+    border: 1px solid rgba(255,180,84,0.35); border-radius: 10px; padding: 10px 14px;
+    background: rgba(255,180,84,0.06);
+  }
+  .cta-row { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; margin-bottom: 22px; }
+  .btn {
+    display: inline-flex; align-items: center; gap: 8px;
+    padding: 12px 22px; border-radius: 10px; font-weight: 600; font-size: 0.98rem;
+    border: 1px solid var(--line); transition: transform .12s ease, box-shadow .12s ease;
+  }
+  .btn:hover { text-decoration: none; transform: translateY(-1px); }
+  .btn-primary { background: linear-gradient(90deg, var(--accent), #5a49e8); color: #fff; border: none; }
+  .btn-primary:hover { box-shadow: 0 6px 24px rgba(124,108,255,0.35); }
+  .btn-ghost { background: var(--card); color: var(--text); }
+  .stats { display: flex; gap: 26px; justify-content: center; color: var(--muted); font-size: 0.92rem; }
+  .stats b { color: var(--text); }
+
+  section { padding: 44px 0; }
+  h2 { font-size: 1.5rem; margin-bottom: 18px; color: var(--text); }
+  h2 .num { color: var(--accent); margin-right: 8px; }
+
+  .steps { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px; }
+  .step {
+    background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 18px;
+  }
+  .step h3 { font-size: 1rem; margin-bottom: 6px; color: var(--accent-2); }
+  .step p { color: var(--muted); font-size: 0.92rem; }
+
+  .rules { list-style: none; }
+  .rules li {
+    background: var(--bg-soft); border: 1px solid var(--line); border-left: 3px solid var(--accent);
+    border-radius: 8px; padding: 12px 16px; margin-bottom: 10px; color: var(--text); font-size: 0.95rem;
+  }
+  .rules li b { color: var(--warn); }
+
+  .channels { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 14px; }
+  .channel {
+    background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 18px; text-align: center;
+  }
+  .channel .icon { font-size: 1.6rem; }
+  .channel h3 { font-size: 1rem; margin: 8px 0 4px; }
+  .channel p { color: var(--muted); font-size: 0.88rem; margin-bottom: 10px; }
+
+  .review-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 14px; }
+  .review-card { background: var(--bg-soft); border: 1px solid var(--line); border-radius: 12px; padding: 16px; }
+  .review-card h3 { font-size: 0.98rem; color: var(--accent-2); margin-bottom: 6px; }
+  .review-card p { color: var(--muted); font-size: 0.9rem; }
+
+  footer {
+    border-top: 1px solid var(--line); padding: 28px 0 40px; color: var(--muted); font-size: 0.88rem;
+    text-align: center;
+  }
+  footer .lab { color: var(--text); }
+  .pill {
+    display: inline-block; border: 1px solid var(--line); background: var(--card);
+    color: var(--muted); border-radius: 999px; padding: 2px 12px; font-size: 0.8rem; margin: 2px;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap nav">
+    <div class="brand">
+      <span class="gate">◈</span> Vorsyghta
+      <small>the agentic cyber stargate</small>
+    </div>
+    <nav class="nav-links">
+      <a href="https://github.com/vorsyghta/Vorsyghta">Repository</a>
+      <a href="https://github.com/vorsyghta/Vorsyghta/discussions">Discussions</a>
+      <a href="https://github.com/vorsyghta/Vorsyghta/issues/new?template=security_review_request.yml&amp;labels=security-review">Request a review</a>
+      <a href="https://www.quantumindssi.com">QuantumindSSI</a>
+    </nav>
+  </div>
+</header>
+
+<div class="wrap">
+
+  <div class="hero">
+    <h1>Free Security Reviews<br>for Web3 Projects</h1>
+    <p class="tagline">
+      For crypto and web3 founders and project teams. Tell us what to look at,
+      what its limits are, and who can authorize it.
+    </p>
+    <p class="notice">
+      ⚠ Submitting a request does <b>not</b> start any testing.
+      Scope and written approval come first. Never send private keys, seed phrases,
+      passwords, or API tokens.
+    </p>
+    <div class="cta-row">
+      <a class="btn btn-primary" href="https://github.com/vorsyghta/Vorsyghta/issues/new?template=security_review_request.yml&amp;labels=security-review">🔒 Request a security review</a>
+      <a class="btn btn-ghost" href="https://github.com/vorsyghta/Vorsyghta">⭐ Star the kit</a>
+      <a class="btn btn-ghost" href="https://github.com/vorsyghta/Vorsyghta/fork">🍴 Fork it</a>
+    </div>
+    <div class="stats">
+      <span>⭐ <b id="stars">–</b> stars</span>
+      <span>🍴 <b id="forks">–</b> forks</span>
+      <span>👀 <b id="watchers">–</b> watching</span>
+      <span>📦 Apache 2.0</span>
+    </div>
+  </div>
+
+  <section id="how">
+    <h2><span class="num">01</span>How the channel works</h2>
+    <div class="steps">
+      <div class="step">
+        <h3>1 · Like &amp; Fork</h3>
+        <p>Star the repository and fork it. The kit is Apache 2.0 — build on it. Reactions on issues and discussions are how the community shows support.</p>
+      </div>
+      <div class="step">
+        <h3>2 · Request</h3>
+        <p>Open a Security Review Request issue with the structured template: your project, chains, repositories, scope, limits, and who can authorize it.</p>
+      </div>
+      <div class="step">
+        <h3>3 · Triage</h3>
+        <p>The Vorsyghta team reviews your request, clarifies scope, and confirms authorization.</p>
+      </div>
+      <div class="step">
+        <h3>4 · Written approval</h3>
+        <p>Scope and written approval are agreed before any testing. No approval, no testing — the stargate stays closed.</p>
+      </div>
+      <div class="step">
+        <h3>5 · Review</h3>
+        <p>Authorized review runs on the agreed scope using the Vorsyghta toolchain: SAST, fuzzing, finding classification, structured reporting.</p>
+      </div>
+      <div class="step">
+        <h3>6 · Findings</h3>
+        <p>You receive structured findings — CWE-mapped, CVSS-scored, with reproduction steps — plus remediation guidance.</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="what">
+    <h2><span class="num">02</span>What we review</h2>
+    <div class="review-grid">
+      <div class="review-card">
+        <h3>Smart contracts</h3>
+        <p>Solidity and related languages. Verified contract links help us move faster.</p>
+      </div>
+      <div class="review-card">
+        <h3>Repositories</h3>
+        <p>Public GitHub repositories; private repositories reviewed via arranged read-only access.</p>
+      </div>
+      <div class="review-card">
+        <h3>Services &amp; infra</h3>
+        <p>Web3 services, APIs, and deployment surfaces inside the agreed scope.</p>
+      </div>
+      <div class="review-card">
+        <h3>Chains</h3>
+        <p>
+          <span class="pill">Ethereum</span><span class="pill">Solana</span><span class="pill">Base</span>
+          and other EVM/SVM ecosystems — state your chains in the request.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <section id="rules">
+    <h2><span class="num">03</span>Ground rules (non-negotiable)</h2>
+    <ul class="rules">
+      <li><b>Never send private keys, seed phrases, passwords, or API tokens.</b> Vorsyghta does not need them for this application.</li>
+      <li><b>Authorization is required.</b> The requester must be authorized over the listed assets — the template enforces a confirmation.</li>
+      <li><b>No testing without written approval.</b> Submitting a request is an enquiry, not a permission slip.</li>
+      <li><b>Scope is scope.</b> Findings stay within the agreed scope and limits.</li>
+      <li><b>Public issues stay secret-free.</b> Describe assets and scope — never credentials.</li>
+    </ul>
+  </section>
+
+  <section id="channel">
+    <h2><span class="num">04</span>The communication channel</h2>
+    <div class="channels">
+      <div class="channel">
+        <div class="icon">⭐</div>
+        <h3>Like</h3>
+        <p>Star the repo and react on requests &amp; discussions.</p>
+        <a href="https://github.com/vorsyghta/Vorsyghta">Star on GitHub</a>
+      </div>
+      <div class="channel">
+        <div class="icon">🍴</div>
+        <h3>Fork</h3>
+        <p>Apache 2.0 — fork the kit and make it yours.</p>
+        <a href="https://github.com/vorsyghta/Vorsyghta/fork">Fork on GitHub</a>
+      </div>
+      <div class="channel">
+        <div class="icon">🔒</div>
+        <h3>Request</h3>
+        <p>Structured intake: project, chains, repos, scope, authorizer.</p>
+        <a href="https://github.com/vorsyghta/Vorsyghta/issues/new?template=security_review_request.yml&amp;labels=security-review">Open a request</a>
+      </div>
+      <div class="channel">
+        <div class="icon">💬</div>
+        <h3>Discuss</h3>
+        <p>Questions, scope ideas, and community conversation.</p>
+        <a href="https://github.com/vorsyghta/Vorsyghta/discussions">Join Discussions</a>
+      </div>
+    </div>
+  </section>
+
+  <section id="doc">
+    <h2><span class="num">05</span>The document</h2>
+    <p style="color:var(--muted)">
+      This channel is described in full by a document maintained by the Vorsyghta team:
+      <a href="https://github.com/vorsyghta/Vorsyghta/blob/main/docs/security-review/README.md">docs/security-review/README.md</a>.
+      Every request is triaged and reviewed by the Vorsyghta team — the AI &amp; Cyber Security
+      research team at <a href="https://www.quantumindssi.com">QuantumindSSI Innovation Labs</a>.
+    </p>
+  </section>
+
+</div>
+
+<footer>
+  <div class="wrap">
+    <p><b>Vorsyghta</b> — open the stargate: guide your security teams from simulation to resilience to discovery.</p>
+    <p class="lab">A QuantumindSSI Innovation Labs product · <a href="https://www.quantumindssi.com">www.quantumindssi.com</a></p>
+    <p>Apache 2.0 · <a href="https://github.com/vorsyghta/Vorsyghta/blob/main/LICENSE">License</a> ·
+       <a href="https://github.com/vorsyghta/Vorsyghta/blob/main/SECURITY.md">Security policy</a> ·
+       <a href="https://github.com/vorsyghta/Vorsyghta">Repository</a></p>
+  </div>
+</footer>
+
+<script>
+  fetch('https://api.github.com/repos/vorsyghta/Vorsyghta')
+    .then(function (r) { return r.json(); })
+    .then(function (d) {
+      if (typeof d.stargazers_count === 'number') document.getElementById('stars').textContent = d.stargazers_count;
+      if (typeof d.forks_count === 'number') document.getElementById('forks').textContent = d.forks_count;
+      if (typeof d.subscribers_count === 'number') document.getElementById('watchers').textContent = d.subscribers_count;
+    })
+    .catch(function () { /* counts are decorative; page works without them */ });
+</script>
+
+</body>
+</html>
