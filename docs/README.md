@@ -4,6 +4,9 @@
 > core of the Vorsyghta platform: a template-driven threat simulation engine,
 > four colour teams (Red, Blue, White, Yellow), a zero-day research toolchain,
 > and a safety-first CLI command center.
+>
+> Vorsyghta is powered by [QuantumindSSI Innovation Labs](https://www.quantumindssi.com)
+> — a product of its AI & Cyber Security research team.
 
 ## Documentation Map
 

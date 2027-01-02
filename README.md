@@ -10,6 +10,8 @@
 
 > **Vorsyghta** (noun) — *a guide who leads the way.* We guide security teams from "we ran a phishing test once a year" to "we continuously simulate, detect, hunt, and prove our controls against realistic adversaries."
 
+**Vorsyghta is powered by [QuantumindSSI Innovation Labs](https://www.quantumindssi.com)** — a product of its AI & Cyber Security research team, and a standalone product in the QuantumindSSI portfolio. See [www.quantumindssi.com](https://www.quantumindssi.com) for full context.
+
 ---
 
 ## The Stargate & Command Center
@@ -250,6 +252,12 @@ pytest
 
 ---
 
+## About QuantumindSSI
+
+Vorsyghta is a standalone product from [QuantumindSSI Innovation Labs](https://www.quantumindssi.com), built by its AI & Cyber Security research team. QuantumindSSI is a sovereign AI compute and robotics company (London, United Kingdom) working across edge computing, humanoid robotics, managed private AI, and cognition research. Visit [www.quantumindssi.com](https://www.quantumindssi.com) for full context.
+
+---
+
 ## License
 
 Vorsyghta Community Edition is open-source under the **Apache License 2.0** — free to use, modify, and distribute, including commercially. See [`LICENSE`](LICENSE) and [`NOTICE`](NOTICE) for details.
@@ -259,3 +267,5 @@ Vorsyghta is an open-core project: certain advanced platform capabilities are of
 ---
 
 *Vorsyghta — open the stargate: guide your security teams from simulation to resilience to discovery.*
+
+*A QuantumindSSI Innovation Labs product — [www.quantumindssi.com](https://www.quantumindssi.com)*

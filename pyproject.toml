@@ -15,7 +15,7 @@ readme = "README.md"
 requires-python = ">=3.10,!=3.12.0,<4.0"
 license = "Apache-2.0"
 license-files = ["LICENSE"]
-authors = [{ name = "Vorsyghta Team" }]
+authors = [{ name = "QuantumindSSI Innovation Labs" }]
 dependencies = [
     "pydantic>=2.5.3",
     "pyyaml>=6.0.1",
