@@ -5,270 +5,620 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Free Security Reviews for Web3 Projects — Vorsyghta</title>
 <meta name="description" content="Vorsyghta offers free security reviews for crypto and web3 founders and project teams. Scope and written approval come first — submitting does not start any testing.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700;800;900&display=swap" rel="stylesheet">
 <style>
+  /* ===========================================================================
+     Vorsyghta design tokens — source: frontend/docs/UI-UX-KIT.md +
+     frontend/src/lib/design/tokens.ts (Futuristic Megastructures Control
+     Centre moodboard: deep slate midnight canvas, orange primary action,
+     cyan secondary signals, industrial grid overlays, steel borders).
+     =========================================================================== */
   :root {
-    --bg: #0b0e1a;
-    --bg-soft: #121629;
-    --card: #161b33;
-    --line: #262d4d;
-    --text: #e8eaf6;
-    --muted: #9aa3c7;
-    --accent: #7c6cff;
-    --accent-2: #38d9d9;
-    --warn: #ffb454;
-    --ok: #4ade80;
+    /* Structural base */
+    --midnight: #0b0f14;
+    --ink-violet: #1e293b;
+    --violet-deep: #2c3e50;
+    --violet-mid: #2bbfd7;
+    --violet-soft: #b9d4e2;
+    /* Surfaces */
+    --warm: #e8e0d5;
+    --warm-deep: #d8cfc2;
+    --paper: #f5f3f0;
+    --white: #ffffff;
+    /* Signal */
+    --lime: #ff7a1a;
+    --lime-dark: #7a3a00;
+    --pink: #4fb3c6;
+    --red: #b32638;
+    --green: #1f6a4a;
+    --amber: #f59e0b;
+    /* Hairlines & type */
+    --hairline-dark: #2c3e50;
+    --hairline-light: #d1c7b8;
+    --muted-dark: #6b7280;
+    --muted-light: #5c6a6e;
+    --radius-sm: 4px;
+    --radius-md: 8px;
+    --radius-lg: 16px;
+    --page-width: 1280px;
+    --font-sans: "Inter", "Segoe UI", system-ui, Helvetica, Arial, sans-serif;
+    --font-mono: "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace;
+    /* Provenance colors (tokens.ts) */
+    --prov-measured: #3fd6d0;
+    --prov-simulated: #ff8a00;
+    --prov-generated: #7fb3fa;
+    --prov-validated: #1f6a4a;
+    --prov-unavailable: #5c6a6e;
   }
+
   * { margin: 0; padding: 0; box-sizing: border-box; }
+
   body {
-    background: var(--bg);
-    color: var(--text);
-    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    background: var(--midnight);
+    color: var(--white);
+    font-family: var(--font-sans);
     line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
   }
-  a { color: var(--accent-2); text-decoration: none; }
+
+  a { color: var(--violet-mid); text-decoration: none; }
   a:hover { text-decoration: underline; }
-  .wrap { max-width: 960px; margin: 0 auto; padding: 0 24px; }
 
-  header {
-    border-bottom: 1px solid var(--line);
-    background: linear-gradient(180deg, #10142a 0%, var(--bg) 100%);
-    padding: 18px 0;
-    position: sticky; top: 0; z-index: 10;
-    backdrop-filter: blur(6px);
+  .page-width { max-width: var(--page-width); margin: 0 auto; padding: 0 28px; }
+
+  /* ---- Eyebrow (mono, uppercase, orange — globals.css .eyebrow) ---- */
+  .eyebrow {
+    margin: 0 0 1rem;
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    font-weight: 800;
+    letter-spacing: 0.13em;
+    line-height: 1.4;
+    text-transform: uppercase;
+    color: var(--lime);
   }
-  .nav { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
-  .brand { display: flex; align-items: baseline; gap: 10px; font-weight: 700; font-size: 1.25rem; letter-spacing: 0.4px; }
-  .brand .gate { color: var(--accent); }
-  .brand small { color: var(--muted); font-weight: 400; font-size: 0.75rem; }
-  .nav-links { display: flex; gap: 18px; flex-wrap: wrap; font-size: 0.92rem; }
+  .eyebrow--cyan { color: var(--violet-mid); }
 
-  .hero { padding: 72px 0 48px; text-align: center; }
-  .hero h1 {
-    font-size: clamp(1.9rem, 4.5vw, 3rem);
-    line-height: 1.15;
-    background: linear-gradient(90deg, var(--accent) 0%, var(--accent-2) 100%);
-    -webkit-background-clip: text; background-clip: text; color: transparent;
-    margin-bottom: 16px;
-  }
-  .hero p.tagline { color: var(--muted); font-size: 1.1rem; max-width: 640px; margin: 0 auto 10px; }
-  .hero p.notice {
-    color: var(--warn); font-size: 0.95rem; max-width: 640px; margin: 0 auto 28px;
-    border: 1px solid rgba(255,180,84,0.35); border-radius: 10px; padding: 10px 14px;
-    background: rgba(255,180,84,0.06);
-  }
-  .cta-row { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; margin-bottom: 22px; }
-  .btn {
-    display: inline-flex; align-items: center; gap: 8px;
-    padding: 12px 22px; border-radius: 10px; font-weight: 600; font-size: 0.98rem;
-    border: 1px solid var(--line); transition: transform .12s ease, box-shadow .12s ease;
-  }
-  .btn:hover { text-decoration: none; transform: translateY(-1px); }
-  .btn-primary { background: linear-gradient(90deg, var(--accent), #5a49e8); color: #fff; border: none; }
-  .btn-primary:hover { box-shadow: 0 6px 24px rgba(124,108,255,0.35); }
-  .btn-ghost { background: var(--card); color: var(--text); }
-  .stats { display: flex; gap: 26px; justify-content: center; color: var(--muted); font-size: 0.92rem; }
-  .stats b { color: var(--text); }
-
-  section { padding: 44px 0; }
-  h2 { font-size: 1.5rem; margin-bottom: 18px; color: var(--text); }
-  h2 .num { color: var(--accent); margin-right: 8px; }
-
-  .steps { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px; }
-  .step {
-    background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 18px;
-  }
-  .step h3 { font-size: 1rem; margin-bottom: 6px; color: var(--accent-2); }
-  .step p { color: var(--muted); font-size: 0.92rem; }
-
-  .rules { list-style: none; }
-  .rules li {
-    background: var(--bg-soft); border: 1px solid var(--line); border-left: 3px solid var(--accent);
-    border-radius: 8px; padding: 12px 16px; margin-bottom: 10px; color: var(--text); font-size: 0.95rem;
-  }
-  .rules li b { color: var(--warn); }
-
-  .channels { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 14px; }
-  .channel {
-    background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 18px; text-align: center;
-  }
-  .channel .icon { font-size: 1.6rem; }
-  .channel h3 { font-size: 1rem; margin: 8px 0 4px; }
-  .channel p { color: var(--muted); font-size: 0.88rem; margin-bottom: 10px; }
-
-  .review-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 14px; }
-  .review-card { background: var(--bg-soft); border: 1px solid var(--line); border-radius: 12px; padding: 16px; }
-  .review-card h3 { font-size: 0.98rem; color: var(--accent-2); margin-bottom: 6px; }
-  .review-card p { color: var(--muted); font-size: 0.9rem; }
-
-  footer {
-    border-top: 1px solid var(--line); padding: 28px 0 40px; color: var(--muted); font-size: 0.88rem;
+  /* ---- Buttons (globals.css .button family, uppercase industrial) ---- */
+  .button {
+    display: inline-flex;
+    min-height: 48px;
+    align-items: center;
+    justify-content: center;
+    padding: 0.75rem 1.1rem;
+    border: 2px solid transparent;
+    border-radius: var(--radius-sm);
+    cursor: pointer;
+    font-family: var(--font-sans);
+    font-size: 0.82rem;
+    font-weight: 850;
+    letter-spacing: 0.045em;
+    line-height: 1.1;
     text-align: center;
+    text-decoration: none;
+    text-transform: uppercase;
+    transition: transform 0.14s ease-out, box-shadow 0.14s ease-out, background-color 0.14s ease-out;
   }
-  footer .lab { color: var(--text); }
-  .pill {
-    display: inline-block; border: 1px solid var(--line); background: var(--card);
-    color: var(--muted); border-radius: 999px; padding: 2px 12px; font-size: 0.8rem; margin: 2px;
+  .button:hover { text-decoration: none; transform: translate(-2px, -2px); }
+  .button:active { transform: translate(0, 0); }
+  .button--small { min-height: 40px; padding: 0.55rem 0.85rem; font-size: 0.72rem; }
+
+  /* Orange primary action against midnight — hard cyan shadow (industrial) */
+  .button--orange {
+    border-color: var(--lime);
+    background: var(--lime);
+    color: var(--midnight);
+    box-shadow: 5px 5px 0 var(--pink);
+  }
+  .button--orange:hover { box-shadow: 7px 7px 0 var(--pink); }
+
+  /* Outline-dark variant (globals.css .button--outline-dark) */
+  .button--outline-dark {
+    border-color: var(--violet-mid);
+    background: transparent;
+    color: var(--white);
+  }
+  .button--outline-dark:hover { background: rgba(43, 191, 215, 0.08); }
+
+  /* Light variant for the warm polarity (globals.css .button--light) */
+  .button--light {
+    border-color: var(--white);
+    background: var(--white);
+    color: var(--midnight);
+    box-shadow: 4px 4px 0 var(--lime);
+  }
+  .button--light:hover { box-shadow: 6px 6px 0 var(--lime); }
+
+  .button-row { display: flex; flex-wrap: wrap; gap: 1rem; }
+
+  /* ---- Wordmark: CSS shape with orange border and rotation (UI-UX-KIT) ---- */
+  .wordmark { display: inline-flex; align-items: center; gap: 12px; text-decoration: none; }
+  .wordmark:hover { text-decoration: none; }
+  .wordmark__mark {
+    width: 16px; height: 16px;
+    border: 2px solid var(--lime);
+    transform: rotate(45deg);
+    display: inline-block;
+    flex: none;
+  }
+  .wordmark__text {
+    font-weight: 900; letter-spacing: 0.14em; text-transform: uppercase;
+    color: var(--white); font-size: 1.02rem;
+  }
+  .wordmark__sub {
+    font-family: var(--font-mono); font-size: 0.62rem; letter-spacing: 0.18em;
+    text-transform: uppercase; color: var(--muted-dark);
+  }
+
+  /* ---- Site header (sticky midnight, hairline border) ---- */
+  .site-header {
+    position: sticky; top: 0; z-index: 30;
+    border-bottom: 1px solid var(--hairline-dark);
+    background: rgba(11, 15, 20, 0.92);
+    backdrop-filter: blur(8px);
+  }
+  .site-header__inner {
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 16px; padding: 14px 0; flex-wrap: wrap;
+  }
+  .site-nav { display: flex; align-items: center; gap: 20px; flex-wrap: wrap; }
+  .site-nav a {
+    font-family: var(--font-mono); font-size: 0.72rem; font-weight: 700;
+    letter-spacing: 0.1em; text-transform: uppercase; color: var(--violet-soft);
+  }
+  .site-nav a:hover { color: var(--lime); text-decoration: none; }
+
+  /* ---- Hero (globals.css .hero: grid overlay, rotated shapes, mark) ---- */
+  .hero { position: relative; overflow: hidden; border-bottom: 1px solid var(--hairline-dark); }
+  .hero__grid {
+    position: absolute; inset: 0;
+    background-image:
+      linear-gradient(rgb(255 255 255 / 4%) 1px, transparent 1px),
+      linear-gradient(90deg, rgb(255 255 255 / 4%) 1px, transparent 1px);
+    background-size: 52px 52px;
+    mask-image: linear-gradient(to bottom, black, transparent 92%);
+    -webkit-mask-image: linear-gradient(to bottom, black, transparent 92%);
+  }
+  .hero::before, .hero::after {
+    position: absolute; z-index: 1;
+    width: 190px; height: 190px;
+    border: 2px solid var(--pink);
+    content: ""; opacity: 0.55;
+    transform: rotate(24deg);
+    pointer-events: none;
+  }
+  .hero::before { top: 6%; right: -110px; border-radius: 50%; }
+  .hero::after { bottom: -140px; left: 14%; border-color: var(--lime); }
+  .hero__content { position: relative; z-index: 2; padding: 84px 0 72px; max-width: 900px; }
+  .hero h1 {
+    font-weight: 900; letter-spacing: -0.045em; line-height: 0.95;
+    font-size: clamp(2.7rem, 6.4vw, 4.9rem);
+    color: var(--white);
+    margin: 0 0 24px;
+  }
+  .hero h1 mark {
+    display: inline-block;
+    padding: 0 0.09em 0.05em;
+    border-radius: var(--radius-sm);
+    background: var(--lime);
+    color: var(--midnight);
+    transform: rotate(-1deg);
+  }
+  .hero__lead {
+    max-width: 670px; margin: 0 0 22px;
+    color: var(--white); font-size: clamp(1.02rem, 1.8vw, 1.2rem); line-height: 1.65;
+  }
+  .hero__lead .muted { color: var(--violet-soft); }
+
+  /* Approval-first notice (amber signal) */
+  .notice {
+    display: flex; gap: 12px; align-items: flex-start;
+    max-width: 700px; margin: 0 0 30px;
+    border: 1px solid var(--amber);
+    border-left: 4px solid var(--amber);
+    border-radius: var(--radius-sm);
+    background: rgba(245, 158, 11, 0.07);
+    padding: 14px 16px;
+    color: var(--violet-soft); font-size: 0.92rem;
+  }
+  .notice b { color: var(--amber); }
+  .notice .icon { color: var(--amber); font-size: 1.1rem; line-height: 1.3; }
+
+  /* Stats strip */
+  .stats {
+    display: flex; gap: 26px; flex-wrap: wrap;
+    margin-top: 30px;
+    font-family: var(--font-mono); font-size: 0.78rem;
+    letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted-dark);
+  }
+  .stats b { color: var(--white); }
+  .stats .sep { color: var(--hairline-dark); }
+
+  /* ---- Sections ---- */
+  section { padding: 64px 0; }
+  .section-heading { margin-bottom: 34px; }
+  .section-heading h2 {
+    font-size: clamp(1.6rem, 3.4vw, 2.3rem);
+    font-weight: 900; letter-spacing: -0.03em; line-height: 1.05;
+    border-left: 4px solid var(--lime);
+    padding-left: 16px;
+  }
+
+  /* Console data panels (MoodCard: steel border + orange/cyan accent) */
+  .console-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)); gap: 16px; }
+  .console-card {
+    position: relative;
+    background: var(--ink-violet);
+    border: 1px solid var(--hairline-dark);
+    border-radius: var(--radius-md);
+    padding: 20px;
+    overflow: hidden;
+  }
+  .console-card::before {
+    content: ""; position: absolute; top: 0; left: 0; right: 0; height: 3px;
+    background: var(--lime);
+  }
+  .console-card--cyan::before { background: var(--violet-mid); }
+  .console-card .kicker {
+    font-family: var(--font-mono); font-size: 0.68rem; font-weight: 800;
+    letter-spacing: 0.14em; text-transform: uppercase; color: var(--lime);
+    margin-bottom: 8px;
+  }
+  .console-card--cyan .kicker { color: var(--violet-mid); }
+  .console-card h3 { font-size: 1.02rem; font-weight: 800; margin-bottom: 6px; color: var(--white); }
+  .console-card p { color: var(--muted-dark); font-size: 0.9rem; }
+  .console-card p b, .console-card p strong { color: var(--violet-soft); }
+
+  /* Status chips (globals.css .status-chip--*) */
+  .chip {
+    display: inline-block; margin-top: 12px;
+    font-family: var(--font-mono); font-size: 0.64rem; font-weight: 800;
+    letter-spacing: 0.12em; text-transform: uppercase;
+    border-radius: 999px; padding: 3px 10px;
+    border: 1px solid var(--hairline-dark);
+    color: var(--muted-dark);
+  }
+  .chip--good { color: var(--prov-measured); border-color: var(--prov-measured); }
+  .chip--warn { color: var(--amber); border-color: var(--amber); }
+  .chip--ok { color: #7ce0a8; border-color: var(--green); }
+
+  /* ---- Warm polarity band (two-polarity canvas: paper for transactional) ---- */
+  .section-warm {
+    background: var(--paper);
+    color: var(--ink-violet);
+    border-top: 1px solid var(--hairline-dark);
+    border-bottom: 1px solid var(--hairline-dark);
+  }
+  .section-warm .section-heading h2 { color: var(--midnight); }
+  .section-warm .eyebrow { color: var(--lime-dark); }
+  .rules { list-style: none; display: grid; gap: 12px; }
+  .rules li {
+    background: var(--white);
+    border: 1px solid var(--hairline-light);
+    border-left: 4px solid var(--lime);
+    border-radius: var(--radius-sm);
+    padding: 14px 18px;
+    font-size: 0.95rem;
+    color: var(--ink-violet);
+  }
+  .rules li b { color: var(--midnight); }
+  .rules li .mono {
+    font-family: var(--font-mono); font-size: 0.7rem; font-weight: 800;
+    letter-spacing: 0.12em; text-transform: uppercase; color: var(--lime-dark);
+    display: block; margin-bottom: 2px;
+  }
+
+  /* Channels (like / fork / request / discuss) */
+  .channel-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 16px; }
+  .channel-card {
+    background: var(--ink-violet); border: 1px solid var(--hairline-dark);
+    border-radius: var(--radius-md); padding: 22px 18px; text-align: center;
+  }
+  .channel-card .icon { font-size: 1.7rem; }
+  .channel-card h3 {
+    font-family: var(--font-mono); font-size: 0.78rem; font-weight: 800;
+    letter-spacing: 0.14em; text-transform: uppercase; color: var(--lime);
+    margin: 10px 0 6px;
+  }
+  .channel-card p { color: var(--muted-dark); font-size: 0.86rem; margin-bottom: 12px; }
+
+  /* Evidence contract panel (globals.css .evidence-contract) */
+  .evidence-contract {
+    position: relative;
+    padding: 22px;
+    border: 1px solid var(--violet-mid);
+    border-radius: var(--radius-md);
+    background: rgba(30, 41, 59, 0.8);
+    box-shadow: 11px 11px 0 rgba(79, 179, 198, 0.18);
+    transform: rotate(0.6deg);
+  }
+  .evidence-contract p { color: var(--violet-soft); font-size: 0.95rem; }
+  .evidence-contract a { font-weight: 700; }
+  .provenance-legend { display: flex; gap: 14px; flex-wrap: wrap; margin-top: 14px; }
+  .provenance-legend span {
+    font-family: var(--font-mono); font-size: 0.66rem; font-weight: 800;
+    letter-spacing: 0.1em; text-transform: uppercase;
+  }
+  .prov-measured { color: var(--prov-measured); }
+  .prov-simulated { color: var(--prov-simulated); }
+  .prov-generated { color: var(--prov-generated); }
+  .prov-validated { color: #7ce0a8; }
+  .prov-unavailable { color: var(--prov-unavailable); }
+
+  /* ---- Footer ---- */
+  .site-footer { border-top: 1px solid var(--hairline-dark); padding: 34px 0 44px; }
+  .site-footer__inner { display: grid; gap: 14px; }
+  .site-footer p { color: var(--muted-dark); font-size: 0.86rem; }
+  .site-footer .lab { color: var(--violet-soft); }
+  .footer-nav { display: flex; gap: 18px; flex-wrap: wrap; }
+  .footer-nav a {
+    font-family: var(--font-mono); font-size: 0.7rem; font-weight: 700;
+    letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted-dark);
+  }
+  .footer-nav a:hover { color: var(--lime); text-decoration: none; }
+
+  /* ---- Responsive (UI-UX-KIT breakpoints) ---- */
+  @media (max-width: 960px) {
+    .site-nav { gap: 14px; }
+    .console-grid, .channel-grid { grid-template-columns: 1fr 1fr; }
+  }
+  @media (max-width: 720px) {
+    .page-width { padding: 0 18px; }
+    .hero__content { padding: 56px 0 48px; }
+    .console-grid, .channel-grid { grid-template-columns: 1fr; }
+    .hero::before, .hero::after { width: 120px; height: 120px; }
+  }
+  @media (max-width: 430px) {
+    .hero h1 { font-size: 2.2rem; }
+    .stats { gap: 14px; }
   }
 </style>
 </head>
 <body>
 
-<header>
-  <div class="wrap nav">
-    <div class="brand">
-      <span class="gate">◈</span> Vorsyghta
-      <small>the agentic cyber stargate</small>
-    </div>
-    <nav class="nav-links">
-      <a href="https://github.com/vorsyghta/Vorsyghta">Repository</a>
+<header class="site-header">
+  <div class="page-width site-header__inner">
+    <a class="wordmark" href="https://github.com/vorsyghta/Vorsyghta">
+      <span class="wordmark__mark" aria-hidden="true"></span>
+      <span>
+        <span class="wordmark__text">Vorsyghta</span><br>
+        <span class="wordmark__sub">the agentic cyber stargate</span>
+      </span>
+    </a>
+    <nav class="site-nav" aria-label="Primary">
+      <a href="#how">Workflow</a>
+      <a href="#rules">Safety</a>
       <a href="https://github.com/vorsyghta/Vorsyghta/discussions">Discussions</a>
-      <a href="https://github.com/vorsyghta/Vorsyghta/issues/new?template=security_review_request.yml&amp;labels=security-review">Request a review</a>
-      <a href="https://www.quantumindssi.com">QuantumindSSI</a>
+      <a href="https://github.com/vorsyghta/Vorsyghta">Repository</a>
+      <a class="button button--orange button--small" href="https://github.com/vorsyghta/Vorsyghta/issues/new?template=security_review_request.yml&amp;labels=security-review">Request a review</a>
     </nav>
   </div>
 </header>
 
-<div class="wrap">
+<main>
 
+  <!-- ============================ HERO ============================ -->
   <div class="hero">
-    <h1>Free Security Reviews<br>for Web3 Projects</h1>
-    <p class="tagline">
-      For crypto and web3 founders and project teams. Tell us what to look at,
-      what its limits are, and who can authorize it.
-    </p>
-    <p class="notice">
-      ⚠ Submitting a request does <b>not</b> start any testing.
-      Scope and written approval come first. Never send private keys, seed phrases,
-      passwords, or API tokens.
-    </p>
-    <div class="cta-row">
-      <a class="btn btn-primary" href="https://github.com/vorsyghta/Vorsyghta/issues/new?template=security_review_request.yml&amp;labels=security-review">🔒 Request a security review</a>
-      <a class="btn btn-ghost" href="https://github.com/vorsyghta/Vorsyghta">⭐ Star the kit</a>
-      <a class="btn btn-ghost" href="https://github.com/vorsyghta/Vorsyghta/fork">🍴 Fork it</a>
-    </div>
-    <div class="stats">
-      <span>⭐ <b id="stars">–</b> stars</span>
-      <span>🍴 <b id="forks">–</b> forks</span>
-      <span>👀 <b id="watchers">–</b> watching</span>
-      <span>📦 Apache 2.0</span>
+    <div class="hero__grid" aria-hidden="true"></div>
+    <div class="page-width hero__content">
+      <p class="eyebrow">Free security reviews · For crypto &amp; web3 teams</p>
+      <h1>Submit your protocol.<br>Get a <mark>free security review</mark>.</h1>
+      <p class="hero__lead">
+        For crypto and web3 founders and project teams. Tell us what to look at,
+        what its limits are, and who can authorize it.
+        <span class="muted">Reviewed by the Vorsyghta team — the AI &amp; Cyber Security
+        research team at QuantumindSSI Innovation Labs.</span>
+      </p>
+      <div class="notice">
+        <span class="icon" aria-hidden="true">⚠</span>
+        <span><b>Submitting does not start any testing.</b> Scope and written approval come
+        first. Never send private keys, seed phrases, passwords, or API tokens — Vorsyghta
+        does not need them for this application.</span>
+      </div>
+      <div class="button-row">
+        <a class="button button--orange" href="https://github.com/vorsyghta/Vorsyghta/issues/new?template=security_review_request.yml&amp;labels=security-review">🔒 Request a security review</a>
+        <a class="button button--outline-dark" href="https://github.com/vorsyghta/Vorsyghta">⭐ Star the kit</a>
+        <a class="button button--outline-dark" href="https://github.com/vorsyghta/Vorsyghta/fork">🍴 Fork it</a>
+      </div>
+      <div class="stats" aria-label="Repository statistics">
+        <span>⭐ <b id="stars">–</b> stars</span>
+        <span class="sep">/</span>
+        <span>🍴 <b id="forks">–</b> forks</span>
+        <span class="sep">/</span>
+        <span>👀 <b id="watchers">–</b> watching</span>
+        <span class="sep">/</span>
+        <span>📦 Apache 2.0</span>
+      </div>
     </div>
   </div>
 
+  <!-- ========================= HOW IT WORKS ========================= -->
   <section id="how">
-    <h2><span class="num">01</span>How the channel works</h2>
-    <div class="steps">
-      <div class="step">
-        <h3>1 · Like &amp; Fork</h3>
-        <p>Star the repository and fork it. The kit is Apache 2.0 — build on it. Reactions on issues and discussions are how the community shows support.</p>
+    <div class="page-width">
+      <div class="section-heading">
+        <p class="eyebrow">01 / Workflow</p>
+        <h2>How the channel works</h2>
       </div>
-      <div class="step">
-        <h3>2 · Request</h3>
-        <p>Open a Security Review Request issue with the structured template: your project, chains, repositories, scope, limits, and who can authorize it.</p>
-      </div>
-      <div class="step">
-        <h3>3 · Triage</h3>
-        <p>The Vorsyghta team reviews your request, clarifies scope, and confirms authorization.</p>
-      </div>
-      <div class="step">
-        <h3>4 · Written approval</h3>
-        <p>Scope and written approval are agreed before any testing. No approval, no testing — the stargate stays closed.</p>
-      </div>
-      <div class="step">
-        <h3>5 · Review</h3>
-        <p>Authorized review runs on the agreed scope using the Vorsyghta toolchain: SAST, fuzzing, finding classification, structured reporting.</p>
-      </div>
-      <div class="step">
-        <h3>6 · Findings</h3>
-        <p>You receive structured findings — CWE-mapped, CVSS-scored, with reproduction steps — plus remediation guidance.</p>
-      </div>
-    </div>
-  </section>
-
-  <section id="what">
-    <h2><span class="num">02</span>What we review</h2>
-    <div class="review-grid">
-      <div class="review-card">
-        <h3>Smart contracts</h3>
-        <p>Solidity and related languages. Verified contract links help us move faster.</p>
-      </div>
-      <div class="review-card">
-        <h3>Repositories</h3>
-        <p>Public GitHub repositories; private repositories reviewed via arranged read-only access.</p>
-      </div>
-      <div class="review-card">
-        <h3>Services &amp; infra</h3>
-        <p>Web3 services, APIs, and deployment surfaces inside the agreed scope.</p>
-      </div>
-      <div class="review-card">
-        <h3>Chains</h3>
-        <p>
-          <span class="pill">Ethereum</span><span class="pill">Solana</span><span class="pill">Base</span>
-          and other EVM/SVM ecosystems — state your chains in the request.
-        </p>
+      <div class="console-grid">
+        <div class="console-card">
+          <p class="kicker">Step 01</p>
+          <h3>Like &amp; Fork</h3>
+          <p>Star the repository and fork it. The kit is <b>Apache 2.0</b> — build on it. Reactions on issues and discussions are how the community shows support.</p>
+        </div>
+        <div class="console-card">
+          <p class="kicker">Step 02</p>
+          <h3>Request</h3>
+          <p>Open a <b>Security Review Request</b> issue with the structured template: your project, chains, repositories, scope, limits, and who can authorize it.</p>
+          <span class="chip chip--good">Structured intake</span>
+        </div>
+        <div class="console-card console-card--cyan">
+          <p class="kicker">Step 03</p>
+          <h3>Triage</h3>
+          <p>The Vorsyghta team reviews your request, clarifies scope, and confirms authorization.</p>
+        </div>
+        <div class="console-card console-card--cyan">
+          <p class="kicker">Step 04</p>
+          <h3>Written approval</h3>
+          <p>Scope and written approval are agreed <b>before any testing</b>. No approval, no testing — the stargate stays closed.</p>
+          <span class="chip chip--warn">Approval gate</span>
+        </div>
+        <div class="console-card">
+          <p class="kicker">Step 05</p>
+          <h3>Review</h3>
+          <p>Authorized review runs on the agreed scope using the Vorsyghta toolchain: <b>SAST, fuzzing, finding classification, structured reporting</b>.</p>
+        </div>
+        <div class="console-card">
+          <p class="kicker">Step 06</p>
+          <h3>Findings</h3>
+          <p>You receive structured findings — <b>CWE-mapped, CVSS-scored</b>, with reproduction steps — plus remediation guidance.</p>
+          <span class="chip chip--ok">Evidence-first</span>
+        </div>
       </div>
     </div>
   </section>
 
-  <section id="rules">
-    <h2><span class="num">03</span>Ground rules (non-negotiable)</h2>
-    <ul class="rules">
-      <li><b>Never send private keys, seed phrases, passwords, or API tokens.</b> Vorsyghta does not need them for this application.</li>
-      <li><b>Authorization is required.</b> The requester must be authorized over the listed assets — the template enforces a confirmation.</li>
-      <li><b>No testing without written approval.</b> Submitting a request is an enquiry, not a permission slip.</li>
-      <li><b>Scope is scope.</b> Findings stay within the agreed scope and limits.</li>
-      <li><b>Public issues stay secret-free.</b> Describe assets and scope — never credentials.</li>
-    </ul>
+  <!-- ========================= WHAT WE REVIEW ========================= -->
+  <section id="what" style="border-top:1px solid var(--hairline-dark)">
+    <div class="page-width">
+      <div class="section-heading">
+        <p class="eyebrow eyebrow--cyan">02 / Scope</p>
+        <h2>What we review</h2>
+      </div>
+      <div class="console-grid">
+        <div class="console-card console-card--cyan">
+          <h3>Smart contracts</h3>
+          <p>Solidity and related languages. Verified contract links help us move faster.</p>
+        </div>
+        <div class="console-card console-card--cyan">
+          <h3>Repositories</h3>
+          <p>Public GitHub repositories; private repositories reviewed via arranged read-only access.</p>
+        </div>
+        <div class="console-card console-card--cyan">
+          <h3>Services &amp; infrastructure</h3>
+          <p>Web3 services, APIs, and deployment surfaces inside the agreed scope.</p>
+        </div>
+        <div class="console-card console-card--cyan">
+          <h3>Chains</h3>
+          <p>Ethereum · Solana · Base — and other EVM/SVM ecosystems. State your chains in the request.</p>
+        </div>
+      </div>
+    </div>
   </section>
 
+  <!-- ====================== GROUND RULES (warm) ====================== -->
+  <section id="rules" class="section-warm">
+    <div class="page-width">
+      <div class="section-heading">
+        <p class="eyebrow">03 / Safety</p>
+        <h2>Ground rules — non-negotiable</h2>
+      </div>
+      <ul class="rules">
+        <li>
+          <span class="mono">Rule 01 · Secrets</span>
+          <b>Never send private keys, seed phrases, passwords, or API tokens.</b>
+          Vorsyghta does not need them for this application — and no legitimate reviewer ever does at intake.
+        </li>
+        <li>
+          <span class="mono">Rule 02 · Authorization</span>
+          <b>Authorization is required.</b>
+          The requester must be authorized over the listed assets — the request template enforces a confirmation.
+        </li>
+        <li>
+          <span class="mono">Rule 03 · The gate</span>
+          <b>No testing without written approval.</b>
+          Submitting a request is an enquiry, not a permission slip.
+        </li>
+        <li>
+          <span class="mono">Rule 04 · Scope</span>
+          <b>Scope is scope.</b>
+          Findings stay within the agreed scope and limits.
+        </li>
+        <li>
+          <span class="mono">Rule 05 · Public channel</span>
+          <b>Public issues stay secret-free.</b>
+          Describe assets and scope — never credentials. Use contact details you are comfortable publishing.
+        </li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- ====================== THE CHANNEL ====================== -->
   <section id="channel">
-    <h2><span class="num">04</span>The communication channel</h2>
-    <div class="channels">
-      <div class="channel">
-        <div class="icon">⭐</div>
-        <h3>Like</h3>
-        <p>Star the repo and react on requests &amp; discussions.</p>
-        <a href="https://github.com/vorsyghta/Vorsyghta">Star on GitHub</a>
+    <div class="page-width">
+      <div class="section-heading">
+        <p class="eyebrow">04 / Community</p>
+        <h2>The communication channel</h2>
       </div>
-      <div class="channel">
-        <div class="icon">🍴</div>
-        <h3>Fork</h3>
-        <p>Apache 2.0 — fork the kit and make it yours.</p>
-        <a href="https://github.com/vorsyghta/Vorsyghta/fork">Fork on GitHub</a>
-      </div>
-      <div class="channel">
-        <div class="icon">🔒</div>
-        <h3>Request</h3>
-        <p>Structured intake: project, chains, repos, scope, authorizer.</p>
-        <a href="https://github.com/vorsyghta/Vorsyghta/issues/new?template=security_review_request.yml&amp;labels=security-review">Open a request</a>
-      </div>
-      <div class="channel">
-        <div class="icon">💬</div>
-        <h3>Discuss</h3>
-        <p>Questions, scope ideas, and community conversation.</p>
-        <a href="https://github.com/vorsyghta/Vorsyghta/discussions">Join Discussions</a>
+      <div class="channel-grid">
+        <div class="channel-card">
+          <div class="icon">⭐</div>
+          <h3>Like</h3>
+          <p>Star the repo and react on requests &amp; discussions.</p>
+          <a class="button button--outline-dark button--small" href="https://github.com/vorsyghta/Vorsyghta">Star</a>
+        </div>
+        <div class="channel-card">
+          <div class="icon">🍴</div>
+          <h3>Fork</h3>
+          <p>Apache 2.0 — fork the kit and make it yours.</p>
+          <a class="button button--outline-dark button--small" href="https://github.com/vorsyghta/Vorsyghta/fork">Fork</a>
+        </div>
+        <div class="channel-card">
+          <div class="icon">🔒</div>
+          <h3>Request</h3>
+          <p>Structured intake: project, chains, repos, scope, authorizer.</p>
+          <a class="button button--orange button--small" href="https://github.com/vorsyghta/Vorsyghta/issues/new?template=security_review_request.yml&amp;labels=security-review">Request</a>
+        </div>
+        <div class="channel-card">
+          <div class="icon">💬</div>
+          <h3>Discuss</h3>
+          <p>Questions, scope ideas, and community conversation.</p>
+          <a class="button button--outline-dark button--small" href="https://github.com/vorsyghta/Vorsyghta/discussions">Discuss</a>
+        </div>
       </div>
     </div>
   </section>
 
-  <section id="doc">
-    <h2><span class="num">05</span>The document</h2>
-    <p style="color:var(--muted)">
-      This channel is described in full by a document maintained by the Vorsyghta team:
-      <a href="https://github.com/vorsyghta/Vorsyghta/blob/main/docs/security-review/README.md">docs/security-review/README.md</a>.
-      Every request is triaged and reviewed by the Vorsyghta team — the AI &amp; Cyber Security
-      research team at <a href="https://www.quantumindssi.com">QuantumindSSI Innovation Labs</a>.
-    </p>
+  <!-- ====================== THE DOCUMENT ====================== -->
+  <section id="doc" style="border-top:1px solid var(--hairline-dark)">
+    <div class="page-width">
+      <div class="evidence-contract">
+        <p class="eyebrow eyebrow--cyan" style="margin-bottom:8px">05 / The document</p>
+        <p>
+          This channel is described in full by a document maintained by the Vorsyghta team:
+          <a href="https://github.com/vorsyghta/Vorsyghta/blob/main/docs/security-review/README.md">docs/security-review/README.md</a>.
+          Every request is triaged and reviewed by the Vorsyghta team — the AI &amp; Cyber Security
+          research team at <a href="https://www.quantumindssi.com">QuantumindSSI Innovation Labs</a>.
+        </p>
+        <div class="provenance-legend" aria-label="Evidence provenance">
+          <span class="prov-measured">■ Measured</span>
+          <span class="prov-simulated">■ Simulated</span>
+          <span class="prov-generated">■ Generated</span>
+          <span class="prov-validated">■ Validated</span>
+          <span class="prov-unavailable">■ Unavailable</span>
+        </div>
+      </div>
+    </div>
   </section>
 
-</div>
+</main>
 
-<footer>
-  <div class="wrap">
-    <p><b>Vorsyghta</b> — open the stargate: guide your security teams from simulation to resilience to discovery.</p>
+<footer class="site-footer">
+  <div class="page-width site-footer__inner">
+    <a class="wordmark" href="https://github.com/vorsyghta/Vorsyghta">
+      <span class="wordmark__mark" aria-hidden="true"></span>
+      <span class="wordmark__text">Vorsyghta</span>
+    </a>
+    <p>Open the stargate: guide your security teams from simulation to resilience to discovery.</p>
     <p class="lab">A QuantumindSSI Innovation Labs product · <a href="https://www.quantumindssi.com">www.quantumindssi.com</a></p>
-    <p>Apache 2.0 · <a href="https://github.com/vorsyghta/Vorsyghta/blob/main/LICENSE">License</a> ·
-       <a href="https://github.com/vorsyghta/Vorsyghta/blob/main/SECURITY.md">Security policy</a> ·
-       <a href="https://github.com/vorsyghta/Vorsyghta">Repository</a></p>
+    <nav class="footer-nav" aria-label="Footer">
+      <a href="https://github.com/vorsyghta/Vorsyghta">Repository</a>
+      <a href="https://github.com/vorsyghta/Vorsyghta/blob/main/LICENSE">Apache 2.0 License</a>
+      <a href="https://github.com/vorsyghta/Vorsyghta/blob/main/SECURITY.md">Security policy</a>
+      <a href="https://github.com/vorsyghta/Vorsyghta/discussions">Discussions</a>
+      <a href="https://github.com/vorsyghta/Vorsyghta/issues/new?template=security_review_request.yml&amp;labels=security-review">Request a review</a>
+    </nav>
   </div>
 </footer>
 
