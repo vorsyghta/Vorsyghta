@@ -1,0 +1,191 @@
+name: "🔒 Security Review Request (Web3)"
+description: >
+  Request a free security review of your crypto/web3 project. Submitting does NOT
+  start any testing — scope and written approval come first.
+title: "[SECURITY REVIEW] "
+labels: ["security-review"]
+assignees: []
+
+body:
+  - type: markdown
+    attributes:
+      value: |
+        ## Before you submit
+
+        - **Never send private keys, seed phrases, passwords, or API tokens.** Vorsyghta
+          does not need them for this application — and no legitimate reviewer ever does
+          at intake.
+        - **Submitting does not start any testing.** Scope and written approval come first.
+        - This issue is **public**. Share assets and scope only — use contact details you
+          are comfortable publishing (e.g., your GitHub profile).
+        - For vulnerabilities found in Vorsyghta itself, use the process in
+          [`SECURITY.md`](../../blob/main/SECURITY.md) instead.
+
+  - type: input
+    id: name
+    attributes:
+      label: Your name
+      placeholder: e.g. Ada Nakamura
+    validations:
+      required: true
+
+  - type: dropdown
+    id: role
+    attributes:
+      label: Your role
+      options:
+        - Founder
+        - CTO
+        - Lead developer
+        - Security engineer
+        - Other
+    validations:
+      required: true
+
+  - type: input
+    id: contact
+    attributes:
+      label: Contact (GitHub profile or business email)
+      description: Public issue — do not include secrets or private contact channels.
+      placeholder: "@your-github-handle or you@your-project.com"
+    validations:
+      required: true
+
+  - type: input
+    id: telegram_x
+    attributes:
+      label: Telegram or X (optional)
+      placeholder: "@handle"
+
+  - type: input
+    id: project_name
+    attributes:
+      label: Project name
+      placeholder: e.g. Acme Protocol
+    validations:
+      required: true
+
+  - type: input
+    id: website
+    attributes:
+      label: Website
+      placeholder: https://
+    validations:
+      required: true
+
+  - type: dropdown
+    id: category
+    attributes:
+      label: Category
+      options:
+        - DeFi
+        - NFT
+        - Infrastructure / Middleware
+        - Wallet / Custody
+        - Exchange / CeDeFi
+        - Gaming
+        - DAO / Governance
+        - Other
+    validations:
+      required: true
+
+  - type: checkboxes
+    id: chains
+    attributes:
+      label: Chains
+      options:
+        - label: Ethereum
+        - label: Solana
+        - label: Base
+        - label: Other (specify in description below)
+
+  - type: dropdown
+    id: stage
+    attributes:
+      label: Stage
+      options:
+        - Idea / Research
+        - Development
+        - Testnet
+        - Mainnet (pre-launch)
+        - Mainnet (live)
+    validations:
+      required: true
+
+  - type: input
+    id: launch_date
+    attributes:
+      label: Target launch date (optional)
+      placeholder: e.g. 2027-03-01
+
+  - type: textarea
+    id: repos
+    attributes:
+      label: GitHub repositories to review
+      description: One per line. For private repositories, we will arrange read-only access — **do not paste access tokens**.
+      placeholder: |
+        https://github.com/your-org/your-repo
+        https://github.com/your-org/contracts
+      render: text
+    validations:
+      required: true
+
+  - type: input
+    id: branch_commit
+    attributes:
+      label: Branch or commit to review (optional)
+      placeholder: e.g. main or 1a2b3c4
+
+  - type: textarea
+    id: contract_links
+    attributes:
+      label: Verified contract links (optional)
+      description: Etherscan/Solana explorers etc. — one per line.
+      render: text
+
+  - type: textarea
+    id: previous_audits
+    attributes:
+      label: Previous audits or known issues (optional)
+      description: Auditors, reports, and any issues you already know about.
+
+  - type: textarea
+    id: in_scope
+    attributes:
+      label: What is in scope?
+      description: Contracts, repositories, services, commit hash — be specific.
+      placeholder: e.g. staking contracts at commit 1a2b3c4, the vault service API
+    validations:
+      required: true
+
+  - type: textarea
+    id: excluded
+    attributes:
+      label: What is excluded?
+      value: "none"
+      description: Write "none" if nothing is excluded.
+
+  - type: textarea
+    id: worries
+    attributes:
+      label: What worries you most? (optional)
+      placeholder: e.g. admin key handling, oracle manipulation, upgrade path
+
+  - type: checkboxes
+    id: authorization
+    attributes:
+      label: Authorization & consent
+      options:
+        - label: I am authorized to request a security review of the assets listed above.
+          required: true
+        - label: Vorsyghta may use these details to assess this application and contact me.
+          required: true
+
+  - type: markdown
+    attributes:
+      value: |
+        ---
+        **What happens next:** the Vorsyghta team triages your request, clarifies scope,
+        and confirms authorization. **No testing starts until scope and written approval
+        are agreed.** Findings are delivered structured — CWE-mapped, CVSS-scored, with
+        reproduction steps.
