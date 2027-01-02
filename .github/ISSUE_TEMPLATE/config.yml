@@ -4,8 +4,8 @@ contact_links:
     url: mailto:vorsyghta@hotmail.com
     about: Please report security vulnerabilities via email. Do NOT create a public issue.
   - name: 💬 Community Discussions
-    url: https://github.com/QuantumindSSI/Vorsyghta/discussions
+    url: https://github.com/vorsyghta/Vorsyghta/discussions
     about: For questions, ideas, and general discussions
   - name: 📖 Documentation
-    url: https://github.com/QuantumindSSI/Vorsyghta/tree/main/docs
+    url: https://github.com/vorsyghta/Vorsyghta/tree/main/docs
     about: Check the documentation before opening an issue

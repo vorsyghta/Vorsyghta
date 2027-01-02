@@ -122,8 +122,6 @@ class LLMManager:
         except Exception as exc:  # noqa: BLE001 - reported, not hidden
             logger.debug("config.yaml llm block not loaded: %s", exc)
 
-        # Resolve Azure secrets from Key Vault when configured (production path).
-        LLMManager._resolve_azure_key_vault(llm_cfg.get("azure", {}))
         return llm_cfg
 
     @staticmethod
@@ -144,49 +142,6 @@ class LLMManager:
         if not value:
             return False
         return value.startswith(("your_", "change_this", "changeme", "CHANGE_ME"))
-
-    @staticmethod
-    def _resolve_azure_key_vault(azure_cfg: Dict[str, Any]) -> None:
-        """Populate the Azure config from Key Vault when a vault URL is set.
-
-        Mutates ``azure_cfg`` in place, filling api_key/endpoint/deployment/
-        api_version from the vorsyghta-kv secrets so the LLM uses the exact same
-        credentials as the production Container App. Also exports the matching
-        AZURE_OPENAI_* env vars so downstream env-driven paths agree.
-
-        Best-effort: any failure (no vault, no auth) leaves the config untouched
-        and the manager falls back to env vars / config values.
-        """
-        vault_url = (
-            azure_cfg.get("key_vault_url")
-            or os.getenv("AZURE_KEY_VAULT_URL")
-        )
-        if not vault_url:
-            return
-        # secret name -> (config key, env var)
-        mapping = {
-            "azure-openai-api-key": ("api_key", "AZURE_OPENAI_API_KEY"),
-            "azure-openai-endpoint": ("endpoint", "AZURE_OPENAI_ENDPOINT"),
-            "azure-openai-deployment": ("deployment", "AZURE_OPENAI_DEPLOYMENT"),
-            "azure-openai-api-version": ("api_version", "AZURE_OPENAI_API_VERSION"),
-        }
-        try:
-            from azure.identity import DefaultAzureCredential
-            from azure.keyvault.secrets import SecretClient
-
-            client = SecretClient(vault_url=vault_url, credential=DefaultAzureCredential())
-            for secret_name, (cfg_key, env_var) in mapping.items():
-                try:
-                    value = client.get_secret(secret_name).value
-                except Exception as exc:  # noqa: BLE001 - per-secret, reported
-                    logger.debug("KV secret %s not read: %s", secret_name, exc)
-                    continue
-                if value:
-                    azure_cfg[cfg_key] = value
-                    os.environ.setdefault(env_var, value)
-            logger.info("Azure LLM secrets resolved from Key Vault: %s", vault_url)
-        except Exception as exc:  # noqa: BLE001 - reported, not hidden
-            logger.warning("Key Vault resolution skipped (%s): %s", vault_url, exc)
 
     async def _get_session(self):
         """Get or create aiohttp session with connection pooling."""

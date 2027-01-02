@@ -87,6 +87,18 @@ MARKETING_*.md
 marketing/
 generated_content/
 
+# Internal workspace files - never part of the public community repo
+AGENTS.md
+ROLE_MAPPING.md
+backups/
+bsc_cwe_assessment.json
+demos/
+design-md/
+infra/
+juice_shop_assessment_results.json
+public/
+requirements-mcp.txt
+
 # Local tooling notes
 .agents/
 skills-lock.json
@@ -112,6 +124,7 @@ frontend/.vinext/
 
 # Test coverage artifacts
 coverage.xml
+htmlcov/
 
 # Linked worktrees are local state, never repo content
 .worktrees/

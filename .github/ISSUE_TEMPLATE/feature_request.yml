@@ -51,10 +51,11 @@ body:
       description: Which component would this feature affect?
       options:
         - CLI
-        - API
+        - Simulation Engine
         - LLM Integration
         - Template System
-        - RAG System
+        - Research Toolchain
+        - Threat Hunting
         - Safety Framework
         - Configuration
         - Documentation

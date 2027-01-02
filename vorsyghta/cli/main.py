@@ -380,6 +380,125 @@ def simulate(
 
 
 @cli.command()
+@click.argument('config_file', required=False)
+@click.option(
+    "--schema-only",
+    is_flag=True,
+    help="Validate schema only, skip semantic validation",
+)
+@click.option(
+    "--directory",
+    "-d",
+    help="Validate all YAML files in directory",
+)
+@click.option(
+    "--strict",
+    is_flag=True,
+    help="Enable strict validation mode",
+)
+def validate(config_file: Optional[str], schema_only: bool, directory: Optional[str], strict: bool) -> None:
+    """Validate threat scenario configurations against the YAML schema."""
+    from ..config.yaml_loader import YAMLConfigLoader, ConfigurationError, SchemaValidationError
+
+    loader = YAMLConfigLoader(strict_mode=strict, schema_validation=not schema_only)
+
+    if directory:
+        dir_path = Path(directory)
+        console.print(f"[blue]Validating all YAML files in:[/blue] {dir_path}")
+
+        try:
+            results = loader.validate_config_directory(dir_path)
+
+            total = results['total_files']
+            valid = results['valid_files']
+            invalid = results['invalid_files']
+
+            console.print("\n[bold cyan]Validation Summary[/bold cyan]")
+            console.print(f"Total Files: {total}")
+            console.print(f"Valid: [green]{valid}[/green]")
+            console.print(f"Invalid: [red]{invalid}[/red]")
+
+            if total > 0:
+                success_rate = (valid / total) * 100
+                if success_rate == 100:
+                    console.print(f"Success Rate: [green]{success_rate:.1f}%[/green]")
+                elif success_rate >= 80:
+                    console.print(f"Success Rate: [yellow]{success_rate:.1f}%[/yellow]")
+                else:
+                    console.print(f"Success Rate: [red]{success_rate:.1f}%[/red]")
+
+            if invalid > 0:
+                console.print("\n[bold red]Failed Validations:[/bold red]")
+                for file_path, file_result in results['files'].items():
+                    if file_result['status'] == 'invalid':
+                        console.print(f"  • {file_path}: {file_result['error'][:80]}...")
+
+        except ConfigurationError as e:
+            console.print(f"[red]Directory validation error:[/red] {e}")
+            return
+
+    elif config_file:
+        file_path = Path(config_file)
+        console.print(f"[blue]Validating configuration:[/blue] {file_path}")
+
+        if schema_only:
+            console.print("[dim]Schema validation only (semantic validation disabled)[/dim]")
+
+        try:
+            config = loader.load_config(file_path)
+            console.print("[green]Configuration loaded successfully[/green]")
+
+            if not schema_only:
+                scenario = loader.validate_threat_scenario(config)
+                console.print("[green]Schema validation passed[/green]")
+
+                metadata = scenario.metadata
+                console.print("\n[bold cyan]Scenario Summary:[/bold cyan]")
+                console.print(f"Name: [cyan]{metadata.name}[/cyan]")
+                threat_type_val = scenario.threat_type.value if hasattr(scenario.threat_type, 'value') else str(scenario.threat_type)
+                difficulty_val = scenario.difficulty_level.value if hasattr(scenario.difficulty_level, 'value') else scenario.difficulty_level
+                console.print(f"Threat Type: [yellow]{threat_type_val.replace('_', ' ').title()}[/yellow]")
+                console.print(f"Difficulty: [magenta]{difficulty_val}/10[/magenta]")
+                console.print(f"Duration: [blue]{scenario.estimated_duration} minutes[/blue]")
+                seniority_val = scenario.target_profile.seniority.value if hasattr(scenario.target_profile.seniority, 'value') else str(scenario.target_profile.seniority)
+                console.print(f"Target: [green]{scenario.target_profile.role} ({seniority_val.replace('_', ' ').title()})[/green]")
+
+        except ConfigurationError as e:
+            console.print(f"[red]Configuration Error:[/red] {e}")
+        except SchemaValidationError as e:
+            console.print(f"[red]Schema Validation Failed:[/red] {e}")
+            if e.errors:
+                console.print("\n[bold red]Validation Errors:[/bold red]")
+                for i, error in enumerate(e.errors[:10], 1):
+                    console.print(f"  {i}. [red]{error['location']}:[/red] {error['message']}")
+                if len(e.errors) > 10:
+                    console.print(f"  ... and {len(e.errors) - 10} more errors")
+
+    else:
+        current_dir = Path.cwd()
+        console.print(f"[blue]Validating YAML files in current directory:[/blue] {current_dir}")
+
+        yaml_files = list(current_dir.glob("*.yaml")) + list(current_dir.glob("*.yml"))
+
+        if not yaml_files:
+            console.print("[yellow]No YAML files found in current directory[/yellow]")
+            return
+
+        valid_count = 0
+        for yaml_file in yaml_files:
+            try:
+                config = loader.load_config(yaml_file)
+                if not schema_only:
+                    scenario = loader.validate_threat_scenario(config)
+                console.print(f"[green]PASS[/green] {yaml_file.name}")
+                valid_count += 1
+            except (ConfigurationError, SchemaValidationError) as e:
+                console.print(f"[red]FAIL[/red] {yaml_file.name}: {str(e)[:60]}...")
+
+        console.print(f"\n[cyan]Validated {valid_count}/{len(yaml_files)} files successfully[/cyan]")
+
+
+@cli.command()
 @click.option("--check-content", help="Check content against safety policies")
 @click.option("--policy", help="Specific policy to check against")
 def safety(check_content: Optional[str], policy: Optional[str]) -> None:

@@ -7,7 +7,7 @@
 
 ### Recommended Setup
 ```bash
-git clone https://github.com/QuantumindSSI/Vorsyghta
+git clone https://github.com/vorsyghta/Vorsyghta
 cd Vorsyghta
 python -m venv .venv
 source .venv/bin/activate

@@ -31,7 +31,7 @@ Comprehensive guide for contributing to Vorsyghta, understanding the architectur
 
 ```bash
 # Clone repository
-git clone https://github.com/QuantumindSSI/Vorsyghta.git
+git clone https://github.com/vorsyghta/Vorsyghta.git
 cd Vorsyghta
 
 # Create virtual environment
@@ -74,45 +74,50 @@ mkdocs                # Alternative docs
 
 ```
 Vorsyghta/
-├── src/
-│   └── vorsyghta/
-│       ├── __init__.py
-│       ├── __main__.py          # CLI entry point
-│       ├── api/                 # REST API
-│       │   ├── __init__.py
-│       │   └── main.py          # FastAPI application
-│       ├── cli/                 # Command-line interface
-│       │   ├── main.py          # CLI commands
-│       │   ├── templates.py     # Template management
-│       │   ├── simulate.py      # Simulation commands
-│       │   └── llm.py           # LLM commands
-│       ├── core/                # Core simulation engine
-│       │   ├── models.py        # Data models
-│       │   ├── simulator.py     # Simulation orchestration
-│       │   └── template_manager_pro.py
-│       ├── llm/                 # LLM integration
-│       │   ├── manager.py       # LLM provider manager
-│       │   ├── providers/       # Provider implementations
-│       │   ├── enhanced_prompts.py  # Prompt engineering
-│       │   ├── validation.py    # Content validation
-│       │   └── generation.py    # Content generation
-│       ├── config/              # Configuration management
-│       │   ├── loader.py
-│       │   ├── validator.py
-│       │   └── models.py
-│       ├── intelligence/        # Threat intelligence
-│       │   └── services.py
-│       ├── datasets/            # Dataset processors
-│       │   └── processors/
-│       └── utils/               # Utilities
-│           └── logging.py
-├── templates/                   # Scenario templates
+├── vorsyghta/
+│   ├── __init__.py
+│   ├── __main__.py              # CLI entry point
+│   ├── cli/                     # Command-line interface
+│   │   ├── main.py              # CLI commands (simulate, validate, safety, status)
+│   │   ├── hunt.py              # Threat hunting (CVE/KEV, hypotheses, sessions)
+│   │   └── research.py          # Research operations (engagements, disclosures)
+│   ├── core/                    # Core simulation engine
+│   │   ├── models.py            # Data models
+│   │   ├── simulator.py         # Simulation orchestration
+│   │   ├── output_models.py     # Validated output models
+│   │   ├── white_team.py        # White team governance (ROE, scope, risk)
+│   │   └── ai_planner.py        # Planning support
+│   ├── llm/                     # LLM integration
+│   │   ├── manager.py           # LLM provider manager
+│   │   ├── base.py              # Provider interface
+│   │   ├── dispatcher.py        # Request queue
+│   │   └── providers/           # Provider implementations
+│   ├── config/                  # Configuration management
+│   │   ├── loader.py
+│   │   ├── validator.py
+│   │   ├── yaml_loader.py
+│   │   └── models.py
+│   ├── safety/                  # Safety and ethics enforcement
+│   │   ├── content_filter.py    # Content filtering, PII detection, rate limiting
+│   │   └── models.py
+│   ├── research/                # Zero-day research toolchain
+│   │   ├── fuzzing_methods.py   # Fuzzing methods
+│   │   ├── finding_classifier.py# Finding classification
+│   │   ├── vuln_report.py       # CWE/CVSS vulnerability reports
+│   │   ├── engagement.py        # Engagement management
+│   │   ├── disclosure.py        # Disclosure workflow
+│   │   └── llm_mutator.py       # LLM-guided mutation
+│   ├── datasets/                # Dataset framework
+│   │   ├── base_processor.py
+│   │   └── manager.py
+│   └── utils/                   # Utilities
+│       └── logging.py
+├── templates/                   # Scenario templates (incl. sanctioned_targets/)
+├── docker/targets/              # Sanctioned target compose files
 ├── tests/                       # Test suite
-│   ├── unit/
-│   ├── integration/
-│   └── conftest.py
+│   └── unit/
 ├── config.yaml                  # Configuration
-└── requirements.txt             # Dependencies
+└── pyproject.toml               # Dependencies
 ```
 
 ### Core Components
@@ -122,7 +127,7 @@ Vorsyghta/
 The core threat simulation orchestrator:
 
 ```python
-class Vorsyghtaulator:
+class Simulator:
     """Main simulation engine."""
     
     async def execute_simulation(
@@ -410,7 +415,7 @@ async def llm_manager():
 
 1. **Fork Repository**
    ```bash
-   # Fork https://github.com/QuantumindSSI/Vorsyghta on GitHub, then clone your fork
+   # Fork https://github.com/vorsyghta/Vorsyghta on GitHub, then clone your fork
    git clone https://github.com/<your-username>/Vorsyghta.git
    ```
 
@@ -649,6 +654,6 @@ python -m twine upload dist/*
 
 ## Support
 
-- **Issues:** https://github.com/QuantumindSSI/Vorsyghta/issues
-- **Discussions:** https://github.com/QuantumindSSI/Vorsyghta/discussions
+- **Issues:** https://github.com/vorsyghta/Vorsyghta/issues
+- **Discussions:** https://github.com/vorsyghta/Vorsyghta/discussions
 - **Email:** vorsyghta@vorsyghta.com

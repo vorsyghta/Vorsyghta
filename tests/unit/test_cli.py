@@ -30,14 +30,6 @@ class TestCLI:
         assert result.exit_code == 0
         assert "Execute a threat simulation scenario" in result.output
     
-    def test_templates_command(self):
-        """Test templates command."""
-        runner = CliRunner()
-        result = runner.invoke(cli, ["templates", "list-all"])
-        assert result.exit_code == 0
-        # Accept either templates found or no templates directory message
-        assert "Threat Scenario Templates" in result.output or "No templates directory found" in result.output
-    
     def test_status_command(self):
         """Test status command."""
         runner = CliRunner()

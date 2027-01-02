@@ -555,5 +555,5 @@ custom_parameters:
 
 ## Support
 
-- **GitHub Issues:** https://github.com/QuantumindSSI/Vorsyghta/issues
+- **GitHub Issues:** https://github.com/vorsyghta/Vorsyghta/issues
 - **Email:** vorsyghta@hotmail.com

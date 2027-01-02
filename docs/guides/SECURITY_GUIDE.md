@@ -71,7 +71,7 @@ Vorsyghta implements defense-in-depth security:
 **IMPORTANT: Do NOT use GitHub Issues for security vulnerabilities**
 
 **Contact Information:**
-- **Email:** Vorsyghtagpt@hotmail.com
+- **Email:** vorsyghta@hotmail.com
 - **Subject Line:** `[SECURITY] Vorsyghta Vulnerability Report`
 - **PGP Key:** Available upon request
 
@@ -238,8 +238,8 @@ api:
 FROM python:3.11.6-slim
 
 # Run as non-root user
-RUN useradd -m -u 1000 Vorsyghtagpt
-USER Vorsyghtagpt
+RUN useradd -m -u 1000 vorsyghta
+USER vorsyghta
 
 # Read-only root filesystem
 VOLUME ["/app/logs", "/app/data"]
@@ -251,8 +251,8 @@ LABEL security.scan="enabled"
 ```yaml
 # docker-compose.yml
 services:
-  Vorsyghtagpt:
-    image: Vorsyghtagpt:latest
+  vorsyghta:
+    image: vorsyghta:latest
     read_only: true
     cap_drop:
       - ALL
@@ -277,10 +277,10 @@ export OPENROUTER_API_KEY="sk-or-v1-..."
 
 # Use secrets management
 # AWS Secrets Manager
-aws secretsmanager get-secret-value --secret-id Vorsyghtagpt/api-keys
+aws secretsmanager get-secret-value --secret-id vorsyghta/api-keys
 
 # HashiCorp Vault
-vault kv get secret/Vorsyghtagpt/api-keys
+vault kv get secret/vorsyghta/api-keys
 ```
 
 **DON'T:**
@@ -300,7 +300,7 @@ llm:
 export OPENROUTER_API_KEY="sk-or-v1-NEW_KEY"
 
 # 3. Test
-python3 -m Vorsyghtagpt llm test-providers
+vorsyghta status
 
 # 4. Revoke old key
 ```
@@ -308,15 +308,16 @@ python3 -m Vorsyghtagpt llm test-providers
 #### Monitoring
 
 ```python
-# Monitor API key usage
-from Vorsyghtagpt.utils.audit import APIKeyAuditor
+# Verify the configured provider is real (rejects placeholder credentials)
+from vorsyghta.llm.manager import LLMManager
 
-auditor = APIKeyAuditor()
-auditor.track_usage(api_key, endpoint, timestamp)
+manager = LLMManager()
+providers = manager.get_available_providers()
+if not providers:
+    raise SystemExit("No LLM provider configured — set an API key in .env")
 
-# Alert on suspicious activity
-if auditor.detect_anomaly(api_key):
-    alert_security_team()
+# Review which provider is active and how it is configured
+# $ vorsyghta status
 ```
 
 ### Key Segregation
@@ -358,24 +359,27 @@ simulation:
 #### Layer 2: Post-Generation
 
 ```python
-from Vorsyghtagpt.llm.validation import ContentValidator
+from vorsyghta.safety.content_filter import ContentFilter, FilterConfig
 
-validator = ContentValidator(safety_level="STRICT")
-result = validator.validate_content(generated_content)
+content_filter = ContentFilter(FilterConfig())
+result = content_filter.filter(generated_content)
 
 if not result.is_safe:
-    # Block unsafe content
-    raise ContentSafetyViolation(result.violations)
+    # Block unsafe content and report the detected categories
+    raise ValueError(
+        f"Content blocked: risk={result.risk_level.name}, "
+        f"categories={[c.value for c in result.categories_detected]}"
+    )
 ```
 
 #### Layer 3: Human Review
 
 ```bash
 # Always review generated content
-python3 -m Vorsyghtagpt simulate -s template.yaml --preview
+python3 -m vorsyghta simulate -s template.yaml --preview
 
 # Manual approval before use
-python3 -m Vorsyghtagpt simulate -s template.yaml --require-approval
+python3 -m vorsyghta simulate -s template.yaml --require-approval
 ```
 
 ### Educational Disclaimers
@@ -438,13 +442,13 @@ User rights implementation:
 
 ```bash
 # Right to know
-python3 -m Vorsyghtagpt data export-user-data --user-id USER_ID
+python3 -m vorsyghta data export-user-data --user-id USER_ID
 
 # Right to delete
-python3 -m Vorsyghtagpt data delete-user-data --user-id USER_ID
+python3 -m vorsyghta data delete-user-data --user-id USER_ID
 
 # Right to opt-out
-python3 -m Vorsyghtagpt data opt-out --user-id USER_ID
+python3 -m vorsyghta data opt-out --user-id USER_ID
 ```
 
 ### SOC 2 Controls
@@ -512,7 +516,7 @@ except Exception as e:
 
 ```bash
 # 1. Keep software updated
-pip install --upgrade Vorsyghtagpt
+pip install --upgrade vorsyghta
 
 # 2. Regular security scans
 bandit -r src/
@@ -522,7 +526,7 @@ safety check
 pip-audit
 
 # 4. Container scanning
-trivy image Vorsyghtagpt:latest
+trivy image vorsyghta:latest
 ```
 
 ### Monitoring
@@ -561,13 +565,13 @@ monitoring:
 ```bash
 # Immediate actions
 # 1. Rotate compromised API keys
-python3 -m Vorsyghtagpt security rotate-keys --emergency
+python3 -m vorsyghta security rotate-keys --emergency
 
 # 2. Block malicious IPs
-python3 -m Vorsyghtagpt security block-ip 192.168.1.100
+python3 -m vorsyghta security block-ip 192.168.1.100
 
 # 3. Isolate affected systems
-docker-compose down Vorsyghtagpt-api
+docker-compose down vorsyghta-api
 ```
 
 #### Phase 3: Investigation
@@ -605,7 +609,7 @@ bandit -r src/ -o bandit-report.html
 safety check --json > safety-report.json
 
 # Container scanning
-trivy image Vorsyghtagpt:latest
+trivy image vorsyghta:latest
 
 # License compliance
 pip-licenses --format=html > licenses.html
@@ -632,10 +636,10 @@ pip-licenses --format=html > licenses.html
 ## Contact
 
 **Security Team:**
-- **Email:** Vorsyghtagpt@hotmail.com
+- **Email:** vorsyghta@hotmail.com
 - **PGP Key:** Available upon request
 - **Response Time:** 48 hours maximum
 
 **General Support:**
-- **GitHub Issues:** https://github.com/QuantumindSSI/Vorsyghta/issues
-- **Discussions:** https://github.com/QuantumindSSI/Vorsyghta/discussions
+- **GitHub Issues:** https://github.com/vorsyghta/Vorsyghta/issues
+- **Discussions:** https://github.com/vorsyghta/Vorsyghta/discussions

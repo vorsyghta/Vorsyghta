@@ -30,7 +30,7 @@ Complete guide for installing, configuring, and using Vorsyghta for threat simul
 ### Step 1: Clone Repository
 
 ```bash
-git clone https://github.com/QuantumindSSI/Vorsyghta.git
+git clone https://github.com/vorsyghta/Vorsyghta.git
 cd Vorsyghta
 ```
 
@@ -70,8 +70,8 @@ export ANTHROPIC_API_KEY="your-api-key-here"
 ### Step 5: Verify Installation
 
 ```bash
-python3 -m Vorsyghta --version
-python3 -m Vorsyghta templates list
+vorsyghta --version
+vorsyghta status
 ```
 
 ---
@@ -86,7 +86,7 @@ source .venv/bin/activate  # macOS/Linux
 .\.venv\Scripts\Activate.ps1  # Windows
 
 # Run a phishing simulation
-python3 -m Vorsyghta simulate -s templates/executive_phishing.yaml
+vorsyghta simulate -s templates/executive_phishing.yaml
 
 # View generated content
 ls generated_content/
@@ -96,10 +96,10 @@ ls generated_content/
 
 ```bash
 # Dry run validates configuration without LLM calls
-python3 -m Vorsyghta simulate -s templates/executive_phishing.yaml --dry-run
+vorsyghta simulate -s templates/executive_phishing.yaml --dry-run
 
 # Preview scenario details
-python3 -m Vorsyghta simulate -s templates/finance_bec.yaml --preview
+vorsyghta simulate -s templates/finance_bec.yaml --preview
 ```
 
 ---
@@ -160,7 +160,7 @@ export VORSYGHTA_OUTPUT_DIR="./my_output"
 Available for all commands:
 
 ```bash
-python3 -m Vorsyghta [OPTIONS] COMMAND [ARGS]
+vorsyghta [OPTIONS] COMMAND [ARGS]
 
 Options:
   --version           Show version and exit
@@ -174,7 +174,7 @@ Options:
 #### Run Simulation
 
 ```bash
-python3 -m Vorsyghta simulate [OPTIONS]
+vorsyghta simulate [OPTIONS]
 
 Options:
   -s, --scenario PATH     Scenario template file (required)
@@ -185,103 +185,90 @@ Options:
 
 Examples:
   # Basic execution
-  python3 -m Vorsyghta simulate -s templates/executive_phishing.yaml
+  vorsyghta simulate -s templates/executive_phishing.yaml
   
   # Dry run
-  python3 -m Vorsyghta simulate -s templates/finance_bec.yaml --dry-run
+  vorsyghta simulate -s templates/finance_bec.yaml --dry-run
   
   # JSON output
-  python3 -m Vorsyghta simulate -s templates/it_helpdesk.yaml -o json
+  vorsyghta simulate -s templates/it_helpdesk_impersonation.yaml -o json
 ```
 
-### Template Commands
+### Validation Commands
 
-#### List Templates
+#### Validate Scenario Configurations
 
 ```bash
-python3 -m Vorsyghta templates list
+# Validate a single YAML scenario
+vorsyghta validate templates/executive_phishing.yaml
 
-# List with validation
-python3 -m Vorsyghta templates list --validate
+# Schema-only validation (skip semantic checks)
+vorsyghta validate templates/executive_phishing.yaml --schema-only
 
-# Tree format
-python3 -m Vorsyghta templates list --format tree
+# Validate every YAML file in a directory
+vorsyghta validate --directory templates/
+
+# Strict validation mode
+vorsyghta validate --directory templates/ --strict
 ```
 
-#### Show Template Details
+### Hunt Commands
+
+#### CVE / KEV Intelligence Lookups
 
 ```bash
-python3 -m Vorsyghta templates show TEMPLATE_NAME
+# Look up a CVE in the NVD
+vorsyghta hunt cve CVE-2024-1234
 
-# Example
-python3 -m Vorsyghta templates show executive_phishing
+# Check the CISA Known Exploited Vulnerabilities catalogue
+vorsyghta hunt kev --days 30 --limit 25
+
+# Filter KEV to a specific CVE
+vorsyghta hunt kev --cve CVE-2024-1234
+
+# Generate a hunt hypothesis from a technique ID
+vorsyghta hunt hypothesis T1566.001
+
+# Manage hunt sessions
+vorsyghta hunt session list
 ```
 
-#### Validate Templates
+### Research Commands
+
+#### Engagement Management
 
 ```bash
-# Validate single template
-python3 -m Vorsyghta templates show executive_phishing --validate
+# Create and manage research engagements
+vorsyghta research engagement create --client "Acme" --name "Q1 Web Pentest" ...
+vorsyghta research engagement list
+vorsyghta research engagement show ENGAGEMENT_ID
+vorsyghta research engagement authorize ENGAGEMENT_ID --target http://localhost:3000
 
-# Validate all templates
-python3 -m Vorsyghta templates validate-all
+# Export engagement records
+vorsyghta research engagement export ENGAGEMENT_ID
 ```
 
-#### Create Template
+#### Disclosure Workflow
 
 ```bash
-# Copy existing template
-python3 -m Vorsyghta templates copy executive_phishing.yaml my_phishing.yaml
-
-# Edit the new template
-nano templates/my_phishing.yaml
+# Track vulnerability disclosures (CVE coordination, vendor notification, embargo)
+vorsyghta research disclosure create ...
+vorsyghta research disclosure list
+vorsyghta research disclosure notify-vendor DISCLOSURE_ID
+vorsyghta research disclosure request-cve DISCLOSURE_ID
 ```
 
-### LLM Commands
-
-#### Test LLM Providers
+### Safety & Status Commands
 
 ```bash
-python3 -m Vorsyghta llm test-providers
+# Check content against safety policies
+vorsyghta safety --check-content "some generated content"
 
-# Test specific provider
-python3 -m Vorsyghta llm test-providers --provider openrouter
-```
+# Show system status (CLI, config engine, LLM provider, simulation engine)
+vorsyghta status
 
-#### Generate Content
-
-```bash
-python3 -m Vorsyghta llm generate templates/executive_phishing.yaml
-
-# Specify content type
-python3 -m Vorsyghta llm generate \
-    --content-type email_phishing \
-    templates/executive_phishing.yaml
-```
-
-### Intelligence Commands
-
-#### Query Threat Intelligence
-
-```bash
-python3 -m Vorsyghta intel query "phishing techniques"
-
-# Get MITRE ATT&CK mapping
-python3 -m Vorsyghta intel mitre T1566.001
-```
-
-### Deployment Commands
-
-#### Start API Server
-
-```bash
-python3 -m Vorsyghta deploy start-api
-
-# Custom port
-python3 -m Vorsyghta deploy start-api --port 8080
-
-# With workers
-python3 -m Vorsyghta deploy start-api --workers 4
+# Include environment variable status
+vorsyghta status --env
 ```
 
 ---
@@ -345,7 +332,7 @@ behavioral_pattern:
 
 5. **Validate:**
    ```bash
-   python3 -m Vorsyghta templates show my_scenario --validate
+   vorsyghta templates show my_scenario --validate
    ```
 
 ### Available Templates
@@ -404,10 +391,10 @@ source .venv/bin/activate  # macOS/Linux
 **Solution:** Use full path from project root
 ```bash
 # Correct
-python3 -m Vorsyghta simulate -s templates/executive_phishing.yaml
+vorsyghta simulate -s templates/executive_phishing.yaml
 
 # Wrong
-python3 -m Vorsyghta simulate -s executive_phishing.yaml
+vorsyghta simulate -s executive_phishing.yaml
 ```
 
 ### "API Authentication Error"
@@ -418,8 +405,8 @@ python3 -m Vorsyghta simulate -s executive_phishing.yaml
 ```bash
 export OPENROUTER_API_KEY="your-key-here"
 
-# Verify
-python3 -m Vorsyghta llm test-providers
+# Verify the provider is detected
+vorsyghta status
 ```
 
 ### Template Validation Errors
@@ -429,7 +416,7 @@ python3 -m Vorsyghta llm test-providers
 **Solution:** Check validation output
 ```bash
 # See detailed errors
-python3 -m Vorsyghta templates show my_template --validate
+vorsyghta templates show my_template --validate
 
 # Common issues:
 # - Missing required fields
@@ -448,11 +435,11 @@ python3 -m Vorsyghta templates show my_template --validate
 4. Reduce max_tokens in config.yaml
 
 ```bash
-# Test provider
-python3 -m Vorsyghta llm test-providers
+# Check which provider is active
+vorsyghta status
 
 # Use dry-run to test template
-python3 -m Vorsyghta simulate -s template.yaml --dry-run
+vorsyghta simulate -s template.yaml --dry-run
 ```
 
 ### "ModuleNotFoundError"
@@ -484,6 +471,6 @@ pip list | grep Vorsyghta
 
 ## Support
 
-- **GitHub Issues:** https://github.com/QuantumindSSI/Vorsyghta/issues
+- **GitHub Issues:** https://github.com/vorsyghta/Vorsyghta/issues
 - **Email:** Vorsyghta@hotmail.com
 - **Documentation:** Project README.md

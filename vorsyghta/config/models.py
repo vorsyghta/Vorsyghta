@@ -29,6 +29,7 @@ class ThreatType(str, Enum):
     PHYSICAL_SECURITY = "physical_security"
     VISHING = "voice_phishing"
     SMISHING = "sms_phishing"
+    WEB_APPLICATION_EXPLOITATION = "web_application_exploitation"
 
 
 class DeliveryVector(str, Enum):

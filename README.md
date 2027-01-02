@@ -1,95 +1,45 @@
 # Vorsyghta — Community Edition
 
-**The agentic cyber stargate: simulate adversaries, defend with evidence, and hunt zero-days — through one command center, from one portal.**
-
-**Why teams use it**
-
-- 🎯 **One command center, four colour teams** — `vorsyghta simulate` runs threat scenarios through White (rules of engagement), Yellow (provisioning), Red (attack), and Blue (defence) over one typed event bus.
-- 🧠 **Intelligence aimed at the real organisation** — MITRE ATT&CK v14 coverage, threat hunting hypotheses, and responsible disclosure workflow.
-- 🔬 **Beyond known CVEs** — fuzzing, SAST, crash triage, LLM-guided mutation, and a responsible-disclosure workflow.
-- 🛡️ **Evidence, not theatre** — every result carries provenance (measured · simulated · AI-generated · fallback).
-- 🔓 **Open core, Apache 2.0** — free to use, modify, and distribute, including commercially.
+**The agentic cyber stargate: simulate adversaries, defend with evidence, and hunt zero-days — through one command center.**
 
 [![Python 3.11+](https://img.shields.io/badge/python-3.11+-blue.svg)](https://www.python.org/downloads/)
 [![License: Apache 2.0](https://img.shields.io/badge/license-Apache%202.0-green.svg)](LICENSE)
-[![MITRE ATT&CK](https://img.shields.io/badge/MITRE-ATT%26CK%20v14-red.svg)](https://attack.mitre.org/)
+[![Tests](https://img.shields.io/badge/tests-112%20passing-brightgreen.svg)](tests/)
 [![PRs Welcome](https://img.shields.io/badge/PRs-welcome-brightgreen.svg)](docs/community/CONTRIBUTING.md)
+[![Code of Conduct](https://img.shields.io/badge/CoC-Contributor%20Covenant-blue.svg)](docs/community/CODE_OF_CONDUCT.md)
 
-> **Vorsyghta** (noun) — *a guide who leads the way.* We guide security teams from "we ran a phishing test once a year" to "we continuously simulate, detect, hunt, discover zero-days, and prove our controls against realistic adversaries."
+> **Vorsyghta** (noun) — *a guide who leads the way.* We guide security teams from "we ran a phishing test once a year" to "we continuously simulate, detect, hunt, and prove our controls against realistic adversaries."
 
 ---
 
 ## The Stargate & Command Center
 
-Vorsyghta is the **stargate** — the gate between an organisation and its own adversarially tested posture. The **command center** is where your security operation runs: colour teams, one event bus, one workspace. The **portal** is how you get in — trial, workspace, evidence, and auditor access from a single entry point.
+Vorsyghta is the **stargate** — the gate between an organisation and its own adversarially tested posture. The **command center** is where your security operation runs: four colour teams, one CLI, one workspace.
 
-The stargate is fail-closed: it only opens for authorized work. It is built for authorized security testing, training, control validation, compliance, and vulnerability research — never for malicious activity.
-
----
-
-## Platform Scope — Community Edition
-
-Vorsyghta Community Edition is the open-source core of the Vorsyghta platform. It ships with **four colour teams** and the foundational toolchain:
-
-| # | Capability | What it delivers | Status |
-|---|---|---|---|
-| **1** | **Four colour teams** | White (rules of engagement & scope), Yellow (provisioning & infrastructure), Red (threat simulation & attack), Blue (defence & detection) | **Shipped** |
-| **2** | **Threat simulation engine** | LLM-driven scenario generation, YAML template system, execution pipeline | **Shipped** |
-| **3** | **Zero-day research** | Fuzzing, finding classification, vulnerability reporting, disclosure workflow | **Shipped** |
-| **4** | **Command center & CLI** | Single command-line interface, configuration, safety guardrails, audit trail | **Shipped** |
-
-The remaining three colour teams (Purple, Green, Orange, Black), the intelligence stack, VM-based autonomous attack agent, MCP server, RAG, RLHF, Django REST API, RBAC, enterprise integrations, and quantum/PQC modules are **commercial** and available in the Vorsyghta-Master repository under a separate commercial license.
+The stargate is **fail-closed**: it only opens for authorized work. Vorsyghta is built for authorized security testing, training, control validation, and vulnerability research — never for malicious activity. Every generated result carries provenance (measured · simulated · AI-generated · fallback), and every simulation runs through the safety framework before anything is emitted.
 
 ---
 
-## What Vorsyghta Actually Is
+## What You Get
 
-Vorsyghta is not just a phishing simulator or a training platform. It is the **agentic cyber stargate** — one command center for your security operation.
-
-### 1. Threat Simulation & Red Team Operations
-
-LLM-driven agents plan and execute threat scenarios across the MITRE ATT&CK kill chain — phishing, social engineering, credential stuffing — against sanctioned targets (e.g., OWASP Juice Shop). The simulation adapts based on live results.
-
-**What's implemented:**
-- **Simulation engine** (`vorsyghta/core/simulator.py`) — scenario orchestration and execution
-- **White team** (`vorsyghta/core/white_team.py`) — rules of engagement, scope enforcement, risk governance
-- **Red team** (`vorsyghta/cli/hunt.py`, `vorsyghta/cli/research.py`) — threat hunting, CVE/KEV intelligence, hunt hypotheses
-- **Blue team** — detection rule points, log analysis, safety checking
-- **Yellow team** — Docker/provisioning basics, template validation, health checks
-- **MCP-compatible LLM providers** — OpenAI, Anthropic, OpenRouter, Ollama, Azure, NVIDIA
-
-### 2. Zero-Day Vulnerability Research
-
-Vorsyghta's discovery toolchain extends beyond known-vulnerability scanning into finding new vulnerabilities.
-
-**What's implemented:**
-- **Fuzzing methods** (`vorsyghta/research/fuzzing_methods.py`) — stateful session fuzzing, race condition fuzzing, IDOR fuzzing, SpEL injection fuzzing
-- **Finding classification** (`vorsyghta/research/finding_classifier.py`) — classify and score discovered findings
-- **Vulnerability reporting** (`vorsyghta/research/vuln_report.py`) — structured findings with CWE, CVSS, reproduction steps
-- **Engagement management** (`vorsyghta/research/engagement.py`) — rules of engagement, target inventories, authorization
-- **Disclosure workflow** (`vorsyghta/research/disclosure.py`) — CVE coordination, vendor notification, embargo tracking
-- **LLM-guided mutation** (`vorsyghta/research/llm_mutator.py`) — grammar-aware and protocol-aware mutation strategies
-
-### 3. Command Center & Safety
-
-- **CLI** (`vorsyghta/cli/main.py`) — `simulate`, `validate`, `safety`, `status`, `hunt`, `research` commands
-- **Configuration** (`vorsyghta/config/`) — YAML-based configuration system
-- **Safety primitives** (`vorsyghta/safety/`) — content filter, safety models, guardrails
-- **Utilities** (`vorsyghta/utils/`) — logging, auto content saver
-- **Datasets** (`vorsyghta/datasets/`) — basic dataset processing framework
+| # | Capability | What it delivers |
+|---|------------|------------------|
+| **1** | **Four colour teams** | White (rules of engagement & governance), Yellow (templates & sanctioned-target provisioning), Red (threat hunting & research operations), Blue (safety guardrails) |
+| **2** | **Threat simulation engine** | LLM-driven scenario generation, version-controllable YAML templates, validated execution pipeline |
+| **3** | **Zero-day research toolchain** | Fuzzing methods, finding classification, CWE/CVSS vulnerability reporting, engagement management, responsible-disclosure workflow |
+| **4** | **Threat hunting CLI** | CVE lookups (NVD), CISA KEV checks, MITRE-based hunt hypotheses, hunt sessions |
+| **5** | **Command center & safety** | Single CLI, YAML configuration, content filtering with PII detection, rate limiting, authorization validation |
 
 ---
 
 ## The Colour Teams
 
-| Team | Role | Mission | Status |
-|------|------|---------|--------|
-| 🔴 **Red** | Offense | Threat simulation and attack scenarios on sanctioned targets | Implemented |
-| 🔵 **Blue** | Defence | Detection points, log analysis, safety checking | Implemented |
-| ⚪ **White** | Governance | Rules of engagement, scope enforcement, risk governance | Implemented |
-| 🟡 **Yellow** | Builders | Provisioning, infrastructure validation, health checks | Implemented |
-
-The Purple (coaching), Green (remediation), Orange (code review), and Black (scoring) teams are commercial modules in Vorsyghta-Master.
+| Team | Role | Mission | Community Status |
+|------|------|---------|------------------|
+| 🔴 **Red** | Offense | Threat hunting, CVE/KEV intelligence lookups, zero-day research operations, engagement & disclosure management | Implemented (`hunt`, `research` CLI) |
+| 🔵 **Blue** | Defence | Content safety filtering, PII detection, responsible-use guardrails, kill switch | Implemented (`safety` module) |
+| ⚪ **White** | Governance | Rules of engagement, scope enforcement, risk governance, exercise authorization | Implemented (`core/white_team.py`) |
+| 🟡 **Yellow** | Builders | Scenario template system, YAML validation, sanctioned-target provisioning (Docker) | Implemented (`templates/`, `docker/targets/`) |
 
 ---
 
@@ -98,8 +48,8 @@ The Purple (coaching), Green (remediation), Orange (code review), and Black (sco
 ### Prerequisites
 
 - Python 3.11+
-- An LLM provider key (OpenAI, Anthropic, OpenRouter, Azure, NVIDIA) **or** a local Ollama instance
-- For VM-based operations: Docker, Proxmox VE, or libvirt/KVM
+- An LLM provider key (OpenRouter, OpenAI, Anthropic, Azure OpenAI, or NVIDIA) **or** a local [Ollama](https://ollama.com) instance
+- Docker (optional — only for the sanctioned-target pipeline)
 
 ### Install
 
@@ -116,14 +66,16 @@ pip install -e .
 ### Configure
 
 ```bash
-# Copy environment template
+# Copy the environment template
 cp .env.example .env
 
 # Set at least one LLM provider key
 export OPENROUTER_API_KEY="your-key-here"
 # export OPENAI_API_KEY="..."
 # export ANTHROPIC_API_KEY="..."
-# export AZURE_OPENAI_API_KEY="..."
+
+# Generate a secret key
+openssl rand -hex 32   # -> VORSYGHTA_SECRET_KEY in .env
 
 # Edit config.yaml to select your provider and safety settings
 ```
@@ -132,18 +84,24 @@ export OPENROUTER_API_KEY="your-key-here"
 
 ```bash
 vorsyghta --help
-vorsyghta templates validate-all
-vorsyghta simulate -s templates/sanctioned_targets/juice_shop_web_pentest.yaml --dry-run
+
+# Validate a scenario without executing (no API calls)
+vorsyghta simulate -s templates/executive_phishing.yaml --dry-run
+
+# Run it live
 vorsyghta simulate -s templates/executive_phishing.yaml
+
+# Validate every YAML scenario in a directory
+vorsyghta validate --directory templates/
 ```
 
-### Run the Sanctioned Target Pipeline (OWASP Juice Shop)
+### Validate Against a Sanctioned Target (OWASP Juice Shop)
 
-To validate the simulation engine against a target with known ground truth:
+To prove the toolchain actually finds vulnerabilities, run it against a target with **known ground truth** (~100 documented challenges):
 
 ```bash
-# 1. Bring up Juice Shop target
-bash scripts/run_sanctioned_target.sh --target juice-shop --keep
+# 1. Bring up the sanctioned target
+docker compose -f docker/targets/juice-shop.yml up -d
 
 # 2. Run the simulation against it
 vorsyghta simulate \
@@ -152,16 +110,33 @@ vorsyghta simulate \
   -o juice_shop_findings.json
 
 # 3. Tear down when done
-bash scripts/run_sanctioned_target.sh --down
+docker compose -f docker/targets/juice-shop.yml down
 ```
 
-> **Caveat:** Juice Shop has known, intentional vulnerabilities. It validates the simulation pipeline — it is **not** zero-day research. Genuine zero-day work targets real software in a sanctioned engagement scope.
+> **Caveat:** Juice Shop has *known, intentional* vulnerabilities. It validates the *discovery pipeline* (find → triage → structured CWE/CVSS report) — it is **not** zero-day research. Genuine zero-day work targets real software in a sanctioned engagement scope and uses the `research disclosure` workflow for responsible disclosure.
+
+---
+
+## Command Center (CLI)
+
+| Command | Purpose |
+|---------|---------|
+| `vorsyghta simulate` | Execute a threat simulation scenario (`--dry-run`, `--preview`, JSON/YAML/report output) |
+| `vorsyghta validate` | Validate YAML scenario configurations against the schema |
+| `vorsyghta hunt cve` | Look up a CVE in the NVD |
+| `vorsyghta hunt kev` | Check the CISA Known Exploited Vulnerabilities catalogue |
+| `vorsyghta hunt hypothesis` | Generate MITRE-based hunt hypotheses |
+| `vorsyghta hunt session` | Manage hunt sessions |
+| `vorsyghta research engagement` | Manage research engagements (create, authorize, list, export) |
+| `vorsyghta research disclosure` | Track vulnerability disclosures (vendor notification, CVE coordination) |
+| `vorsyghta safety` | Check content against safety policies |
+| `vorsyghta status` | Show system status (CLI, config, LLM provider, simulation engine) |
 
 ---
 
 ## Template System
 
-Threat scenarios are defined as version-controllable YAML — readable by humans, diffable in git, and validated by the CLI:
+Threat scenarios are version-controllable YAML — readable by humans, diffable in git, and validated by the CLI:
 
 ```yaml
 template_id: executive_phishing_v1
@@ -185,14 +160,16 @@ safety:
   disclaimer_required: true
 ```
 
+Ready-made scenarios ship in [`templates/`](templates/) — executive phishing, BEC, smishing, supply-chain compromise, IT-helpdesk impersonation, and sanctioned-target pipelines.
+
 ---
 
-## Discovery Toolchain Details
+## Research Toolchain
 
-### Fuzzing Tools
+### Fuzzing Methods
 
-| Tool | Use Case |
-|------|----------|
+| Method | Use Case |
+|--------|----------|
 | Stateful Session Fuzzer | Session-based HTTP fuzzing |
 | Race Condition Fuzzer | Concurrent request testing |
 | Java Deserialization Fuzzer | Deserialization vulnerability detection |
@@ -211,16 +188,17 @@ safety:
 | `crash_guided` | Use previous crash info to explore similar code paths |
 | `combined` | Use multiple strategies together |
 
+Findings flow through classification → structured CWE/CVSS reports → engagement records → disclosure workflow, all auditable on disk as JSON.
+
 ---
 
 ## Security, Safety & Responsible Use
 
 Vorsyghta is a **defensive** security platform, and the stargate is fail-closed: the gate only opens for authorized work.
 
-- **Safety framework** — content filtering, unsafe-keyword blocking, PII masking, command safety gate, rate limiting, scenario approval for destructive operations, full audit logging.
-- **Authorized use cases** — security awareness training, authorized red/purple team exercises, control validation, compliance evidence, vulnerability research under authorized scope, research and education.
+- **Safety framework** — content filtering with blocklist patterns, risk-level scoring, PII detection (SSN, credit cards, and more), kill switch, rate limiting, and authorization token validation. Generated content passes the filter before it is emitted.
+- **Authorized use cases** — security awareness training, authorized red team exercises, control validation, compliance evidence, vulnerability research under authorized scope, research and education.
 - **Prohibited use cases** — actual attacks, unauthorized access, harassment, bypassing security controls, any illegal activity.
-- **Compliance mappings** — GDPR, PCI-DSS, SOC 2, ISO 27001.
 
 See [`SECURITY.md`](SECURITY.md) for vulnerability reporting.
 
@@ -230,14 +208,12 @@ See [`SECURITY.md`](SECURITY.md) for vulnerability reporting.
 
 - **Language:** Python 3.11+
 - **CLI:** Click, Rich
-- **LLM providers:** OpenAI, Anthropic, OpenRouter, Azure OpenAI, NVIDIA, Ollama (local/offline)
+- **LLM providers:** OpenAI, Anthropic, OpenRouter, Azure OpenAI, NVIDIA, Ollama (local/offline), Hugging Face, llama.cpp, pydantic-ai
 - **Async:** asyncio, aiohttp, httpx
-- **Configuration:** Pydantic v2, YAML schemas
 - **Validation & config:** Pydantic v2, YAML schemas
-- **Observability:** structlog, Prometheus client
-- **Security:** python-jose, passlib/bcrypt, cryptography, Bandit
-- **Deployment:** Docker, Docker Compose
-- **Code quality:** black, isort, flake8, mypy, pre-commit, pytest
+- **Observability:** structlog
+- **Security:** Bandit (CI), content filter, rate limiting
+- **Code quality:** black, isort, ruff, mypy, pre-commit, pytest
 
 ---
 
@@ -245,41 +221,40 @@ See [`SECURITY.md`](SECURITY.md) for vulnerability reporting.
 
 | Topic | Link |
 |-------|------|
-| User guide | [`docs/community/CONTRIBUTING.md`](docs/community/CONTRIBUTING.md) |
-| Security guide | [`SECURITY.md`](SECURITY.md) |
-| Licensing & component matrix | [`docs/licensing/COMPONENT_MATRIX.md`](docs/licensing/COMPONENT_MATRIX.md) |
+| User guide | [`docs/guides/USER_GUIDE.md`](docs/guides/USER_GUIDE.md) |
+| Developer guide | [`docs/guides/DEVELOPER_GUIDE.md`](docs/guides/DEVELOPER_GUIDE.md) |
+| Security guide | [`docs/guides/SECURITY_GUIDE.md`](docs/guides/SECURITY_GUIDE.md) |
+| Configuration reference | [`docs/reference/CONFIGURATION_REFERENCE.md`](docs/reference/CONFIGURATION_REFERENCE.md) |
+| Development setup | [`docs/dev-setup.md`](docs/dev-setup.md) |
+| Docs index | [`docs/README.md`](docs/README.md) |
 
 ---
 
 ## Contributing
 
-We welcome contributions to the open-source core. The commercial modules are not accepting external contributions at this time.
+We welcome contributions to the community edition. Please read the guidelines first:
 
 - **Contributing guide:** [`docs/community/CONTRIBUTING.md`](docs/community/CONTRIBUTING.md)
 - **Code of Conduct:** [`docs/community/CODE_OF_CONDUCT.md`](docs/community/CODE_OF_CONDUCT.md)
 - **Security policy:** [`SECURITY.md`](SECURITY.md)
 - **Issues & feature requests:** [GitHub Issues](https://github.com/vorsyghta/Vorsyghta/issues)
-- **Discussions:** [GitHub Discussions](https://github.com/vorsyghta/Vorsyghta/discussions)
 
 ```bash
 # Dev setup
 git clone https://github.com/vorsyghta/Vorsyghta.git && cd Vorsyghta
 python -m venv .venv && source .venv/bin/activate
-pip install -e .
+pip install -e ".[dev,test]"
 pre-commit install
 pytest
 ```
 
 ---
 
-## Licensing
+## License
 
-Vorsyghta Community Edition is **open-source** under the **Apache License 2.0**.
+Vorsyghta Community Edition is open-source under the **Apache License 2.0** — free to use, modify, and distribute, including commercially. See [`LICENSE`](LICENSE) and [`NOTICE`](NOTICE) for details.
 
-- **Open source core** — see [`LICENSE`](LICENSE) (Apache 2.0). Free to use, modify, and distribute, including commercially.
-- **Commercial modules** — see [`docs/licensing/COMPONENT_MATRIX.md`](docs/licensing/COMPONENT_MATRIX.md) for the full component-by-component breakdown and commercial terms. Commercial modules are available in the Vorsyghta-Master repository under a separate commercial license agreement. Contact **commercial@vorsyghta.io** for licensing.
-
-The open-source core is licensed under **Apache 2.0**. Commercial modules are separately licensed. See [`LICENSE`](LICENSE) and [`docs/licensing/COMPONENT_MATRIX.md`](docs/licensing/COMPONENT_MATRIX.md) for details.
+Vorsyghta is an open-core project: certain advanced platform capabilities are offered under a commercial license. See [`LICENSE`](LICENSE) for the full licensing statement.
 
 ---
 

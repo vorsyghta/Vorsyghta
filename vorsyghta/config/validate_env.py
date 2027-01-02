@@ -76,15 +76,7 @@ API_KEY_VARS = [
 ]
 
 # Production-required variables
-PRODUCTION_VARS = [
-    EnvVar(
-        name="DATABASE_URL",
-        required_in_production=True,
-        pattern=r"^postgres(ql)?://",
-        description="PostgreSQL connection string",
-    ),
-    EnvVar(name="REDIS_URL", required_in_production=True, pattern=r"^redis://", description="Redis connection string"),
-]
+PRODUCTION_VARS: list = []
 
 # Security configuration variables
 SECURITY_VARS = [

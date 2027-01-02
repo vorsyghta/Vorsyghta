@@ -65,10 +65,11 @@ body:
       description: Which component is affected?
       options:
         - CLI
-        - API
+        - Simulation Engine
         - LLM Integration
         - Template System
-        - RAG System
+        - Research Toolchain
+        - Threat Hunting
         - Safety Framework
         - Configuration
         - Documentation

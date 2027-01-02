@@ -12,7 +12,7 @@ Please read and follow our [Code of Conduct](CODE_OF_CONDUCT.md) to ensure a wel
 
 1. **Fork and Clone the Repository**
    ```bash
-   # Fork https://github.com/QuantumindSSI/Vorsyghta first, then clone your fork
+   # Fork https://github.com/vorsyghta/Vorsyghta first, then clone your fork
    git clone https://github.com/your-username/Vorsyghta.git
    cd Vorsyghta
    ```
@@ -35,7 +35,7 @@ Please read and follow our [Code of Conduct](CODE_OF_CONDUCT.md) to ensure a wel
    pip install -e .
 
    # Install development dependencies
-   pip install pytest pytest-asyncio pytest-cov pytest-mock black flake8 mypy pre-commit isort bandit safety coverage
+   pip install pytest pytest-asyncio pytest-cov pytest-mock black ruff mypy pre-commit isort bandit coverage
    ```
 
    **Alternative: Using Poetry (if installed)**
@@ -98,16 +98,15 @@ git checkout -b feature/your-feature-name
 
 ```bash
 # Format code
-python -m black src/ tests/
-python -m isort src/ tests/
+python -m black vorsyghta/ tests/
+python -m isort vorsyghta/ tests/
 
 # Run linting
-python -m flake8 src/ tests/
-python -m mypy src/
+python -m ruff check vorsyghta/ tests/
+python -m mypy vorsyghta/
 
 # Run security checks
-python -m bandit -r src/
-python -m safety check
+python -m bandit -r vorsyghta/ -c pyproject.toml
 
 # Run all pre-commit checks (if pre-commit is set up)
 pre-commit run --all-files
@@ -120,7 +119,7 @@ pre-commit run --all-files
 python -m pytest
 
 # Run with coverage
-python -m pytest --cov=src/vorsyghta --cov-report=html
+python -m pytest --cov=vorsyghta --cov-report=html
 
 # Run specific test types
 python -m pytest -m unit          # Unit tests only
@@ -226,8 +225,8 @@ tests/
 import pytest
 from unittest.mock import AsyncMock, patch
 
-from Vorsyghta.core.simulator import Simulator
-from Vorsyghta.config.models import ThreatScenario
+from vorsyghta.core.simulator import Simulator
+from vorsyghta.core.models import ThreatScenario
 
 @pytest.mark.asyncio
 async def test_threat_simulation_success():
@@ -238,14 +237,14 @@ async def test_threat_simulation_success():
         threat_type="phishing",
         # ... other fields
     )
-    
-    with patch('Vorsyghta.llm.manager.LLMManager') as mock_llm:
+
+    with patch('vorsyghta.llm.manager.LLMManager') as mock_llm:
         mock_llm.generate.return_value = "Generated threat content"
         simulator = Simulator(mock_llm)
-        
+
         # Act
         result = await simulator.execute_simulation(scenario)
-        
+
         # Assert
         assert result.status == "completed"
         assert result.content is not None
@@ -258,19 +257,20 @@ Understanding the project structure helps in making targeted contributions:
 
 ```
 vorsyghta/
-├── src/vorsyghta/          # Main application code
-│   ├── api/               # REST API endpoints
-│   ├── cli/               # Command-line interface
-│   ├── config/            # Configuration management
-│   ├── core/              # Core simulation logic
-│   ├── llm/               # LLM integration layer
-│   ├── safety/            # Safety and ethics enforcement
-│   └── utils/             # Utility functions
-├── tests/                 # Test suite
-├── docs/                  # Documentation
-├── templates/             # Threat scenario templates
-├── docker/                # Docker configuration
-└── scripts/               # Development scripts
+├── vorsyghta/               # Main application code
+│   ├── cli/                # Command-line interface
+│   ├── config/             # Configuration management
+│   ├── core/               # Core simulation logic + White team governance
+│   ├── datasets/           # Dataset processing framework
+│   ├── llm/                # LLM provider abstraction
+│   ├── research/           # Zero-day research toolchain
+│   ├── safety/             # Safety and ethics enforcement
+│   └── utils/              # Utility functions
+├── tests/                  # Test suite
+├── docs/                   # Documentation
+├── templates/              # Threat scenario templates
+├── docker/targets/         # Sanctioned target compose files
+└── scripts/                # Development scripts
 ```
 
 ## Areas for Contribution
@@ -288,7 +288,7 @@ vorsyghta/
 - **Testing**: Increase test coverage and add edge case testing
 
 ### Feature Requests
-Check our [GitHub Issues](https://github.com/QuantumindSSI/Vorsyghta/issues) for current feature requests and bug reports.
+Check our [GitHub Issues](https://github.com/vorsyghta/Vorsyghta/issues) for current feature requests and bug reports.
 
 ## Release Process
 
